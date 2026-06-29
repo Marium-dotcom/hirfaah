@@ -2,6 +2,8 @@ import express from 'express';
 import cors from 'cors';
 import userRoutes from "./routes/user.routes.js";
 import categoryRoutes from "./routes/category.routes.js";
+import storeRoutes from "./routes/store.routes.js";
+import productRoutes from "./routes/product.routes.js";
 import errorHandler, { notFound } from "./middlewares/errorHandler.middleware.js";
 
 const app = express();
@@ -12,6 +14,8 @@ app.use(express.json());
 
 app.use("/api/users", userRoutes);
 app.use("/api/categories", categoryRoutes);
+app.use("/api/stores", storeRoutes);
+app.use("/api/products", productRoutes);
 
 app.get('/', (req, res) => {
   res.json({ message: 'Store API is running' });

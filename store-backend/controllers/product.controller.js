@@ -1,0 +1,399 @@
+import Product from "../models/product.model.js";
+import Store from "../models/store.model.js";
+import Category from "../models/category.model.js";
+
+export const createProduct = async (req, res) => {
+  try {
+    const sellerId = req.user._id;
+
+    const store = await Store.findOne({ owner: sellerId });
+    if (!store) {
+      return res.status(404).json({
+        success: false,
+        message: "Store not found. Create your store first.",
+      });
+    }
+
+    const {
+      name,
+      slug,
+      shortDescription,
+      description,
+      images,
+      price,
+      compareAtPrice,
+      stock,
+      sku,
+      brand,
+      tags,
+      category,
+      isActive,
+    } = req.body;
+
+    const finalSlug = typeof slug === "string" ? slug.trim().toLowerCase() : "";
+
+    if (
+      !name ||
+      !finalSlug ||
+      !description ||
+      !category ||
+      price === undefined ||
+      stock === undefined
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Name, slug, description, category, price and stock are required",
+      });
+    }
+
+    const categoryExists = await Category.findById(category);
+    if (!categoryExists) {
+      return res.status(404).json({
+        success: false,
+        message: "Category not found",
+      });
+    }
+
+    const existingSlug = await Product.findOne({ slug: finalSlug });
+    if (existingSlug) {
+      return res.status(400).json({
+        success: false,
+        message: "Product slug already exists",
+      });
+    }
+
+    const product = await Product.create({
+      seller: sellerId,
+      store: store._id,
+      category,
+      name,
+      slug: finalSlug,
+      shortDescription,
+      description,
+      images,
+      price,
+      compareAtPrice,
+      stock,
+      sku,
+      brand,
+      tags,
+      isActive,
+    });
+
+    const populatedProduct = await Product.findById(product._id)
+      .populate("seller", "name email")
+      .populate("store", "name slug")
+      .populate("category", "name slug");
+
+    res.status(201).json({
+      success: true,
+      message: "Product created successfully",
+      product: populatedProduct,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to create product",
+      error: error.message,
+    });
+  }
+};
+
+export const getAllProducts = async (req, res) => {
+  try {
+    const query = { isActive: true };
+
+    if (req.query.category) query.category = req.query.category;
+    if (req.query.store) query.store = req.query.store;
+    if (req.query.featured) query.isFeatured = req.query.featured === "true";
+
+    if (req.query.search) {
+      query.$text = { $search: req.query.search };
+    }
+
+    if (req.query.minPrice || req.query.maxPrice) {
+      query.price = {};
+      if (req.query.minPrice) query.price.$gte = Number(req.query.minPrice);
+      if (req.query.maxPrice) query.price.$lte = Number(req.query.maxPrice);
+    }
+
+    const products = await Product.find(query)
+      .populate("store", "name slug")
+      .populate("category", "name slug")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      count: products.length,
+      products,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch products",
+      error: error.message,
+    });
+  }
+};
+
+export const getMyProducts = async (req, res) => {
+  try {
+    const store = await Store.findOne({ owner: req.user._id });
+
+    if (!store) {
+      return res.status(404).json({
+        success: false,
+        message: "Store not found",
+      });
+    }
+
+    const products = await Product.find({ store: store._id })
+      .populate("category", "name slug")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      count: products.length,
+      products,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch your products",
+      error: error.message,
+    });
+  }
+};
+
+export const getProductsByStore = async (req, res) => {
+  try {
+    const store = await Store.findById(req.params.storeId);
+
+    if (!store) {
+      return res.status(404).json({
+        success: false,
+        message: "Store not found",
+      });
+    }
+
+    const products = await Product.find({ store: store._id })
+      .populate("category", "name slug")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      count: products.length,
+      products,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch store products",
+      error: error.message,
+    });
+  }
+};
+
+export const getProductBySlug = async (req, res) => {
+  try {
+    const product = await Product.findOne({
+      slug: req.params.slug,
+      isActive: true,
+    })
+      .populate("store", "name slug")
+      .populate("category", "name slug")
+      .populate("seller", "name");
+
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      product,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch product",
+      error: error.message,
+    });
+  }
+};
+
+export const updateMyProduct = async (req, res) => {
+  try {
+    const store = await Store.findOne({ owner: req.user._id });
+
+    if (!store) {
+      return res.status(404).json({
+        success: false,
+        message: "Store not found",
+      });
+    }
+
+    const product = await Product.findOne({
+      _id: req.params.id,
+      store: store._id,
+    });
+
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found or not authorized",
+      });
+    }
+
+    const {
+      name,
+      slug,
+      shortDescription,
+      description,
+      images,
+      price,
+      compareAtPrice,
+      stock,
+      sku,
+      brand,
+      tags,
+      category,
+      isActive,
+    } = req.body;
+
+    if (category !== undefined) {
+      const categoryExists = await Category.findById(category);
+      if (!categoryExists) {
+        return res.status(404).json({
+          success: false,
+          message: "Category not found",
+        });
+      }
+      product.category = category;
+    }
+
+    if (name !== undefined) product.name = name;
+    if (shortDescription !== undefined) product.shortDescription = shortDescription;
+    if (description !== undefined) product.description = description;
+    if (images !== undefined) product.images = images;
+    if (price !== undefined) product.price = price;
+    if (compareAtPrice !== undefined) product.compareAtPrice = compareAtPrice;
+    if (stock !== undefined) product.stock = stock;
+    if (sku !== undefined) product.sku = sku;
+    if (brand !== undefined) product.brand = brand;
+    if (tags !== undefined) product.tags = tags;
+    if (isActive !== undefined) product.isActive = isActive;
+
+    if (slug !== undefined) {
+      const nextSlug = typeof slug === "string" ? slug.trim().toLowerCase() : "";
+
+      if (!nextSlug) {
+        return res.status(400).json({
+          success: false,
+          message: "Product slug is required",
+        });
+      }
+
+      const slugExists = await Product.findOne({
+        slug: nextSlug,
+        _id: { $ne: product._id },
+      });
+
+      if (slugExists) {
+        return res.status(400).json({
+          success: false,
+          message: "Product slug already exists",
+        });
+      }
+
+      product.slug = nextSlug;
+    }
+
+    const updatedProduct = await product.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Product updated successfully",
+      product: updatedProduct,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to update product",
+      error: error.message,
+    });
+  }
+};
+
+export const updateProductStatus = async (req, res) => {
+  try {
+    const { isAccepted, isActive, isFeatured } = req.body;
+
+    const product = await Product.findById(req.params.id);
+
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found",
+      });
+    }
+
+    if (isAccepted !== undefined) product.isAccepted = isAccepted;
+    if (isActive !== undefined) product.isActive = isActive;
+    if (isFeatured !== undefined) product.isFeatured = isFeatured;
+
+    await product.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Product status updated successfully",
+      product,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to update product status",
+      error: error.message,
+    });
+  }
+};
+
+export const deleteMyProduct = async (req, res) => {
+  try {
+    const store = await Store.findOne({ owner: req.user._id });
+
+    if (!store) {
+      return res.status(404).json({
+        success: false,
+        message: "Store not found",
+      });
+    }
+
+    const product = await Product.findOne({
+      _id: req.params.id,
+      store: store._id,
+    });
+
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found or not authorized",
+      });
+    }
+
+    await product.deleteOne();
+
+    res.status(200).json({
+      success: true,
+      message: "Product deleted successfully",
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to delete product",
+      error: error.message,
+    });
+  }
+};

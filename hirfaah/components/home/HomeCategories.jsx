@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { FiGrid, FiArrowRight } from "react-icons/fi";
 import Link from "next/link";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { FiArrowRight, FiGrid } from "react-icons/fi";
+import { getCategories } from "@/lib/api/categories";
 
 export default function HomeCategories() {
   const [categories, setCategories] = useState([]);
@@ -14,16 +13,11 @@ export default function HomeCategories() {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const res = await fetch(`${API_URL}/categories`);
-        const data = await res.json();
-
-        if (!res.ok) {
-          throw new Error(data.message || "Failed to fetch categories");
-        }
+        const data = await getCategories();
 
         setCategories(data.categories || []);
       } catch (err) {
-        setError(err.message || "Something went wrong");
+        setError(err.message || "Something went wrong while fetching categories");
       } finally {
         setLoading(false);
       }
@@ -61,12 +55,13 @@ export default function HomeCategories() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[...Array(4)].map((_, index) => (
-              <div
-                key={index}
-                className="border border-border bg-white p-5"
-              >
-                <div className="h-5 w-32 bg-primary/20" />
-                <div className="mt-3 h-4 w-24 bg-primary/10" />
+              <div key={index} className="overflow-hidden border border-border bg-white">
+                <div className="h-40 w-full animate-pulse bg-primary/10" />
+                <div className="space-y-2 p-4">
+                  <div className="h-4 w-32 animate-pulse bg-primary/20" />
+                  <div className="h-3 w-24 animate-pulse bg-primary/10" />
+                  <div className="h-3 w-20 animate-pulse bg-primary/10" />
+                </div>
               </div>
             ))}
           </div>
@@ -79,7 +74,7 @@ export default function HomeCategories() {
     return (
       <section className="bg-bg py-10">
         <div className="mx-auto max-w-6xl px-4">
-          <div className="border border-red-300 bg-red-50 p-4 text-sm text-red-700">
+          <div className="border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
             {error}
           </div>
         </div>
@@ -90,51 +85,71 @@ export default function HomeCategories() {
   return (
     <section className="bg-bg py-10">
       <div className="mx-auto max-w-6xl px-4">
-        <div className="mb-6 flex items-center justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-semibold text-text">Shop by category</h2>
-            <p className="mt-2 text-sm text-muted">
-              Browse the main categories available in the store.
-            </p>
-          </div>
+        <div className="mb-6">
+          <h2 className="text-2xl font-semibold text-text">Shop by category</h2>
+          <p className="mt-2 text-sm text-muted">
+            Browse the main categories available in the store.
+          </p>
         </div>
 
         {rootCategories.length === 0 ? (
-          <div className="border border-border bg-white p-6 text-sm text-muted">
+          <div className="border border-border bg-white px-4 py-6 text-sm text-muted">
             No categories found.
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {rootCategories.map((category) => (
-              <Link
+              <CategoryCard
                 key={category._id}
-                href={`/categories/${category.slug}`}
-                className="group border border-border bg-white p-5 transition hover:border-primary"
-              >
-                <div className="mb-4 flex h-12 w-12 items-center justify-center border border-border bg-primary/10 text-text">
-                  <FiGrid size={20} />
-                </div>
-
-                <h3 className="text-lg font-semibold text-text">
-                  {category.name}
-                </h3>
-
-                <p className="mt-2 text-sm text-muted">
-                  {childCountMap[category._id] || 0} subcategories
-                </p>
-
-                <div className="mt-4 flex items-center gap-2 text-sm font-medium text-text">
-                  <span>Explore</span>
-                  <FiArrowRight
-                    size={16}
-                    className="transition group-hover:translate-x-1"
-                  />
-                </div>
-              </Link>
+                category={category}
+                childCount={childCountMap[category._id] || 0}
+              />
             ))}
           </div>
         )}
       </div>
     </section>
+  );
+}
+
+function CategoryCard({ category, childCount }) {
+  const [imgError, setImgError] = useState(false);
+
+  return (
+    <Link
+      href={`/categories/${category.slug}`}
+      className="group overflow-hidden border border-border bg-white transition hover:border-primary"
+    >
+      <div className="relative h-44 w-full overflow-hidden bg-primary/10">
+        {category.image && !imgError ? (
+          <img
+            src={category.image}
+            alt={category.name}
+            onError={() => setImgError(true)}
+            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center">
+            <FiGrid size={34} className="text-text" />
+          </div>
+        )}
+      </div>
+
+      <div className="p-4">
+        <h3 className="text-base font-semibold text-text">{category.name}</h3>
+
+        <p className="mt-1 text-sm text-muted">
+          {childCount} subcategories
+        </p>
+
+        <div className="mt-3 flex items-center gap-2 text-sm font-medium text-text">
+          <span>Explore</span>
+          <FiArrowRight
+            size={16}
+            className="transition duration-300 group-hover:translate-x-1"
+          />
+        </div>
+      </div>
+    </Link>
   );
 }

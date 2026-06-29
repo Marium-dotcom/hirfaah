@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { FiFolder, FiLink, FiImage, FiList } from "react-icons/fi";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+import { createCategory, getCategories } from "@/lib/api/categories";
 
 const slugify = (value) =>
   value
@@ -31,12 +30,7 @@ export default function CreateCategoryForm() {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const res = await fetch(`${API_URL}/categories`);
-        const data = await res.json();
-
-        if (!res.ok) {
-          throw new Error(data.message || "Failed to load categories");
-        }
+        const data = await getCategories();
 
         setCategories(data.categories || []);
       } catch (err) {
@@ -74,12 +68,6 @@ export default function CreateCategoryForm() {
     setError("");
 
     try {
-      const token = localStorage.getItem("token");
-
-      if (!token) {
-        throw new Error("No token found. Please login first.");
-      }
-
       const payload = {
         name: formData.name.trim(),
         slug: formData.slug.trim().toLowerCase(),
@@ -88,20 +76,7 @@ export default function CreateCategoryForm() {
         isActive: formData.isActive,
       };
 
-      const res = await fetch(`${API_URL}/categories`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.message || "Failed to create category");
-      }
+      const data = await createCategory(payload);
 
       setMessage(data.message || "Category created successfully");
       setFormData({

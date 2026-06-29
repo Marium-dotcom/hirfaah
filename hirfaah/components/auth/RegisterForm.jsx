@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { FiUser, FiMail, FiLock, FiEye, FiEyeOff } from "react-icons/fi";
+import { registerUser } from "@/lib/api/auth";
 
 export default function RegisterForm() {
   const [formData, setFormData] = useState({
@@ -30,22 +31,7 @@ export default function RegisterForm() {
     setError("");
 
     try {
-      const res =
-       await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/users/register`,
-        {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.message || "Registration failed");
-      }
+      const data = await registerUser(formData);
 
       setMessage(data.message || "Registered successfully");
       setFormData({

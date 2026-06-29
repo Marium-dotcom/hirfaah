@@ -1,0 +1,166 @@
+import mongoose from "mongoose";
+
+const productImageSchema = new mongoose.Schema(
+  {
+    url: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    public_id: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+  },
+  { _id: false }
+);
+
+const productSchema = new mongoose.Schema(
+  {
+    seller: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
+    },
+
+    store: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Store",
+      required: true,
+      index: true,
+    },
+
+    category: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Category",
+      required: true,
+      index: true,
+    },
+
+    name: {
+      type: String,
+      required: [true, "Product name is required"],
+      trim: true,
+      minlength: 2,
+      maxlength: 120,
+    },
+
+    slug: {
+      type: String,
+      required: [true, "Product slug is required"],
+      trim: true,
+      lowercase: true,
+      unique: true,
+      index: true,
+    },
+
+    shortDescription: {
+      type: String,
+      trim: true,
+      maxlength: 300,
+      default: "",
+    },
+
+    description: {
+      type: String,
+      required: [true, "Product description is required"],
+      trim: true,
+      maxlength: 5000,
+    },
+
+    images: {
+      type: [productImageSchema],
+      validate: {
+        validator: function (arr) {
+          return arr && arr.length > 0;
+        },
+        message: "At least one product image is required",
+      },
+    },
+
+    price: {
+      type: Number,
+      required: [true, "Product price is required"],
+      min: [0, "Price cannot be negative"],
+    },
+
+    compareAtPrice: {
+      type: Number,
+      min: [0, "Compare price cannot be negative"],
+      default: 0,
+    },
+
+    stock: {
+      type: Number,
+      required: [true, "Product stock is required"],
+      min: [0, "Stock cannot be negative"],
+      default: 0,
+    },
+
+    sku: {
+      type: String,
+      trim: true,
+      default: "",
+      index: true,
+    },
+
+    brand: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    tags: [
+      {
+        type: String,
+        trim: true,
+        lowercase: true,
+      },
+    ],
+
+    isActive: {
+      type: Boolean,
+      default: true,
+      index: true,
+    },
+
+    isAccepted: {
+      type: Boolean,
+      default: false,
+    },
+
+    isFeatured: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+
+    averageRating: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 5,
+    },
+
+    totalReviews: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    salesCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+  },
+  { timestamps: true }
+);
+
+productSchema.index({ name: "text", shortDescription: "text", description: "text" });
+
+const Product = mongoose.model("Product", productSchema);
+
+export default Product;
