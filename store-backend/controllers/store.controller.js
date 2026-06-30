@@ -220,11 +220,18 @@ export const updateMyStore = async (req, res) => {
       store.isFeatured = isFeatured;
     }
 
+    if (req.user.role !== "admin") {
+      store.status = "pending";
+    }
+
     const updatedStore = await store.save();
 
     res.status(200).json({
       success: true,
-      message: "Store updated successfully",
+      message:
+        req.user.role !== "admin"
+          ? "Store updated successfully. Your changes are pending admin review."
+          : "Store updated successfully",
       store: updatedStore,
     });
   } catch (error) {

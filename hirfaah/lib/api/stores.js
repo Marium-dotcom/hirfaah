@@ -4,6 +4,10 @@ export const getStores = (options) => {
   return apiRequest("/stores", options);
 };
 
+export const getApprovedStores = (options) => {
+  return apiRequest("/stores?status=approved&isActive=true", options);
+};
+
 export const getStoreBySlug = async (slug, options) => {
   try {
     const data = await apiRequest(`/stores/slug/${slug}`, options);

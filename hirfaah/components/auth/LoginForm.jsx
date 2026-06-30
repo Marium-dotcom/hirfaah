@@ -41,7 +41,7 @@ export default function LoginForm() {
 
       // TODO: redirect user based on role
       if (data.user.role === "admin") router.push("/admin-dashboard");
-      if (data.user.role === "seller") router.push("/seller-dashboard");
+      if (data.user.role === "seller") router.push("/seller/dashboard");
       if (data.user.role === "user") router.push("/");
     } catch (err) {
       setError(err.message || "Something went wrong");
