@@ -83,7 +83,7 @@ export default function HomeCategories() {
   }
 
   return (
-    <section className="bg-bg py-10">
+    <section id="categories" className="bg-bg py-10">
       <div className="mx-auto max-w-6xl px-4">
         <div className="mb-6">
           <h2 className="text-2xl font-semibold text-text">Shop by category</h2>

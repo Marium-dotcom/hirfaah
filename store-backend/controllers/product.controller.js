@@ -199,6 +199,7 @@ export const getProductBySlug = async (req, res) => {
     const product = await Product.findOne({
       slug: req.params.slug,
       isActive: true,
+      isAccepted: true,
     })
       .populate("store", "name slug")
       .populate("category", "name slug")

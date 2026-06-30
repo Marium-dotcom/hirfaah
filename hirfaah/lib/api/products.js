@@ -8,6 +8,16 @@ export const getProducts = (params = {}, options) => {
   return apiRequest(`/products${query ? `?${query}` : ""}`, options);
 };
 
+export const getProductBySlug = async (slug, options) => {
+  try {
+    const data = await apiRequest(`/products/slug/${slug}`, options);
+
+    return data?.product || null;
+  } catch {
+    return null;
+  }
+};
+
 export const createProduct = (payload) => {
   return apiRequest("/products", {
     method: "POST",
