@@ -20,3 +20,7 @@ export const saveAuthSession = ({ token, user }) => {
   localStorage.setItem("token", token);
   localStorage.setItem("user", JSON.stringify(user));
 };
+
+export const getCurrentUser = () => {
+  return apiRequest("/users/me", { auth: true });
+};

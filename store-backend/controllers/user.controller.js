@@ -23,6 +23,7 @@ const sendAuthResponse = (res, statusCode, user, message) => {
       store: user.store,
       isActive: user.isActive,
       isVerified: user.isVerified,
+      isAccepted: user.isAccepted,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     },
@@ -146,6 +147,43 @@ export const getMe = async (req, res) => {
 
     return res.status(200).json({
       success: true,
+      user,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Server error",
+    });
+  }
+};
+
+export const updateUserAcceptance = async (req, res) => {
+  try {
+    const { isAccepted } = req.body;
+
+    if (typeof isAccepted !== "boolean") {
+      return res.status(400).json({
+        success: false,
+        message: "isAccepted must be a boolean",
+      });
+    }
+
+    const user = await User.findByIdAndUpdate(
+      req.params.id,
+      { isAccepted },
+      { new: true }
+    );
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "User acceptance status updated successfully",
       user,
     });
   } catch (error) {
