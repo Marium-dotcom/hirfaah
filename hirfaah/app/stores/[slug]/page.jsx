@@ -56,7 +56,7 @@ export default async function StoreDetailsPage({ params }) {
         </div>
 
         <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-start">
-          <div className="-mt-16 h-24 w-24 shrink-0 overflow-hidden border-4 border-white bg-primary/10 sm:-mt-20 sm:h-28 sm:w-28">
+          <div className="h-24 w-24 shrink-0 overflow-hidden border border-border bg-primary/10 sm:h-28 sm:w-28">
             {store.logo?.url ? (
               <img
                 src={store.logo.url}
