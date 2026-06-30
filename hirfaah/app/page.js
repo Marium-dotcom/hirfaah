@@ -1,12 +1,15 @@
+import AboutUs from "@/components/home/AboutUs";
+import BecomeASeller from "@/components/home/BecomeASeller";
 import HomeCategories from "@/components/home/HomeCategories";
-import Image from "next/image";
+import OurServices from "@/components/home/OurServices";
 
 export default function Home() {
   return (
-    <div className="">
-      <main className="min-h-screen bg-bg">
+    <main className="min-h-screen bg-bg">
       <HomeCategories />
+      <AboutUs />
+      <OurServices />
+      <BecomeASeller />
     </main>
-    </div>
   );
 }

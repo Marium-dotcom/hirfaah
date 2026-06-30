@@ -1,7 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import {
+  FiBook,
+  FiChevronDown,
+  FiChevronRight,
+  FiFolder,
+} from "react-icons/fi";
 import { deleteCategory, getCategories } from "@/lib/api/categories";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 
@@ -12,6 +18,41 @@ export default function CategoriesList() {
   const [message, setMessage] = useState("");
   const [pendingId, setPendingId] = useState(null);
   const [categoryToDelete, setCategoryToDelete] = useState(null);
+  const [expandedIds, setExpandedIds] = useState(new Set());
+
+  const parentCategories = useMemo(
+    () => categories.filter((category) => !category.parent),
+    [categories]
+  );
+
+  const childrenByParentId = useMemo(() => {
+    const map = new Map();
+
+    categories.forEach((category) => {
+      if (!category.parent) return;
+
+      const parentId = category.parent._id || category.parent;
+      const siblings = map.get(parentId) || [];
+      siblings.push(category);
+      map.set(parentId, siblings);
+    });
+
+    return map;
+  }, [categories]);
+
+  const toggleExpanded = (categoryId) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+
+      if (next.has(categoryId)) {
+        next.delete(categoryId);
+      } else {
+        next.add(categoryId);
+      }
+
+      return next;
+    });
+  };
 
   const fetchCategories = async () => {
     setLoading(true);
@@ -90,46 +131,96 @@ export default function CategoriesList() {
       ) : categories.length === 0 ? (
         <p className="text-sm text-muted">No categories found.</p>
       ) : (
-        <div className="overflow-x-auto border border-border bg-white">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-border bg-bg text-text">
-              <tr>
-                <th className="px-4 py-3 font-medium">Name</th>
-                <th className="px-4 py-3 font-medium">Slug</th>
-                <th className="px-4 py-3 font-medium">Parent</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {categories.map((category) => {
-                const isPending = pendingId === category._id;
+        <div className="border border-border bg-white">
+          {parentCategories.map((category) => {
+            const children = childrenByParentId.get(category._id) || [];
+            const hasChildren = children.length > 0;
+            const isExpanded = expandedIds.has(category._id);
+            const isPending = pendingId === category._id;
 
-                return (
-                  <tr key={category._id} className="border-b border-border">
-                    <td className="px-4 py-3 text-text">{category.name}</td>
-                    <td className="px-4 py-3 text-muted">{category.slug}</td>
-                    <td className="px-4 py-3 text-muted">
-                      {category.parent?.name || "—"}
-                    </td>
-                    <td className="px-4 py-3 text-muted">
-                      {category.isActive ? "Active" : "Inactive"}
-                    </td>
-                    <td className="px-4 py-3">
+            return (
+              <div key={category._id} className="border-b border-border last:border-b-0">
+                <div className="flex items-center justify-between gap-4 px-4 py-3">
+                  <div className="flex min-w-0 items-center gap-2">
+                    {hasChildren ? (
                       <button
                         type="button"
-                        disabled={isPending}
-                        onClick={() => setCategoryToDelete(category)}
-                        className="border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
+                        onClick={() => toggleExpanded(category._id)}
+                        className="text-muted"
+                        aria-label={isExpanded ? "Collapse" : "Expand"}
                       >
-                        Delete
+                        {isExpanded ? (
+                          <FiChevronDown size={18} />
+                        ) : (
+                          <FiChevronRight size={18} />
+                        )}
                       </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                    ) : (
+                      <span className="w-4.5" />
+                    )}
+                    <FiFolder size={18} className="shrink-0 text-secondary" />
+                    <span className="truncate font-medium text-text">
+                      {category.name}
+                    </span>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-4">
+                    <span className="hidden text-xs text-muted sm:inline">
+                      {category.slug}
+                    </span>
+                    <span className="text-xs text-muted">
+                      {category.isActive ? "Active" : "Inactive"}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={isPending}
+                      onClick={() => setCategoryToDelete(category)}
+                      className="border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+
+                {hasChildren && isExpanded && (
+                  <div>
+                    {children.map((child) => {
+                      const isChildPending = pendingId === child._id;
+
+                      return (
+                        <div
+                          key={child._id}
+                          className="flex items-center justify-between gap-4 border-t border-border px-4 py-3 pl-12"
+                        >
+                          <div className="flex min-w-0 items-center gap-2">
+                            <FiBook size={18} className="shrink-0 text-muted" />
+                            <span className="truncate text-text">{child.name}</span>
+                          </div>
+
+                          <div className="flex shrink-0 items-center gap-4">
+                            <span className="hidden text-xs text-muted sm:inline">
+                              {child.slug}
+                            </span>
+                            <span className="text-xs text-muted">
+                              {child.isActive ? "Active" : "Inactive"}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={isChildPending}
+                              onClick={() => setCategoryToDelete(child)}
+                              className="border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
 
