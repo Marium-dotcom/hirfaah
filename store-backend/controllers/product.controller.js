@@ -101,7 +101,7 @@ export const createProduct = async (req, res) => {
 
 export const getAllProducts = async (req, res) => {
   try {
-    const query = { isActive: true };
+    const query = { isActive: true, isAccepted: true };
 
     if (req.query.category) query.category = req.query.category;
     if (req.query.store) query.store = req.query.store;

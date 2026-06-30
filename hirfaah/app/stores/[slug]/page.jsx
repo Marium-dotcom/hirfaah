@@ -1,5 +1,7 @@
-import { FiFacebook, FiGlobe, FiHome, FiInstagram, FiMapPin, FiPhone, FiTwitter } from "react-icons/fi";
+import Link from "next/link";
+import { FiFacebook, FiGlobe, FiHome, FiInstagram, FiMapPin, FiPhone, FiShoppingBag, FiTwitter } from "react-icons/fi";
 import { getStoreBySlug } from "@/lib/api/stores";
+import { getProducts } from "@/lib/api/products";
 
 export default async function StoreDetailsPage({ params }) {
   const { slug } = await params;
@@ -29,6 +31,12 @@ export default async function StoreDetailsPage({ params }) {
     { key: "twitter", icon: FiTwitter, href: store.socialLinks?.twitter },
     { key: "website", icon: FiGlobe, href: store.socialLinks?.website },
   ].filter((link) => link.href);
+
+  const productsData = await getProducts(
+    { store: store._id },
+    { cache: "no-store" }
+  ).catch(() => null);
+  const products = productsData?.products || [];
 
   return (
     <main className="min-h-screen bg-bg px-4 py-10">
@@ -142,6 +150,59 @@ export default async function StoreDetailsPage({ params }) {
           </div>
         )}
       </div>
+
+      <div className="mx-auto mt-10 max-w-5xl">
+        <h2 className="text-2xl font-semibold text-text">Products</h2>
+        <p className="mt-2 text-sm text-muted">
+          Handmade pieces from {store.name}.
+        </p>
+
+        {products.length === 0 ? (
+          <div className="mt-6 border border-border bg-white px-4 py-6 text-sm text-muted">
+            This store has no products yet.
+          </div>
+        ) : (
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {products.map((product) => (
+              <ProductCard key={product._id} product={product} />
+            ))}
+          </div>
+        )}
+      </div>
     </main>
+  );
+}
+
+function ProductCard({ product }) {
+  const image = product.images?.[0]?.url;
+
+  return (
+    <Link
+      href={`/products/${product.slug}`}
+      className="group overflow-hidden border border-border bg-white transition hover:border-primary"
+    >
+      <div className="relative h-44 w-full overflow-hidden bg-primary/10">
+        {image ? (
+          <img
+            src={image}
+            alt={product.name}
+            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center">
+            <FiShoppingBag size={28} className="text-text" />
+          </div>
+        )}
+      </div>
+
+      <div className="p-4">
+        <h3 className="truncate text-base font-semibold text-text">
+          {product.name}
+        </h3>
+        <p className="mt-1 text-sm font-medium text-secondary">
+          {product.price} EGP
+        </p>
+      </div>
+    </Link>
   );
 }
