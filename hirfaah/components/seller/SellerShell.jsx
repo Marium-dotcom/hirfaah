@@ -70,9 +70,9 @@ export default function SellerShell({ children }) {
   }
 
   return (
-    <main className="flex min-h-screen flex-col bg-bg sm:flex-row">
+    <div className="flex min-h-screen bg-bg">
       <SellerSidebar />
-      <div className="flex-1 px-4 py-10">{children}</div>
-    </main>
+      <main className="flex-1 px-4 py-10">{children}</main>
+    </div>
   );
 }

@@ -26,7 +26,6 @@ const emptyForm = {
   sku: "",
   brand: "",
   tags: "",
-  isActive: true,
 };
 
 const inputClass =
@@ -113,7 +112,6 @@ export default function ProductForm() {
           .map((tag) => tag.trim().toLowerCase())
           .filter(Boolean),
         images,
-        isActive: formData.isActive,
       };
 
       await createProduct(payload);
@@ -283,19 +281,6 @@ export default function ProductForm() {
         <div className="md:col-span-2">
           <label className={labelClass}>Product images</label>
           <ProductImageUploader images={images} onChange={setImages} />
-        </div>
-
-        <div className="md:col-span-2">
-          <label className="flex items-center gap-3 border border-border px-4 py-3 text-sm text-text">
-            <input
-              name="isActive"
-              type="checkbox"
-              checked={formData.isActive}
-              onChange={handleChange}
-              className="h-4 w-4 accent-primary"
-            />
-            <span>Active product</span>
-          </label>
         </div>
 
         {message && (

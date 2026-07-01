@@ -3,6 +3,7 @@ import {
   createProduct,
   getAllProducts,
   getMyProducts,
+  getMyProductById,
   getProductsByStore,
   getProductBySlug,
   updateMyProduct,
@@ -15,6 +16,7 @@ const router = express.Router();
 
 router.get("/", getAllProducts);
 router.get("/my-products", protect, authorize("seller", "admin"), getMyProducts);
+router.get("/my-products/:id", protect, authorize("seller", "admin"), getMyProductById);
 router.get("/slug/:slug", getProductBySlug);
 router.get(
   "/store/:storeId",

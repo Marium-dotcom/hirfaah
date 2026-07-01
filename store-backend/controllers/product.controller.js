@@ -103,7 +103,11 @@ export const getAllProducts = async (req, res) => {
   try {
     const query = { isActive: true, isAccepted: true };
 
-    if (req.query.category) query.category = req.query.category;
+    if (req.query.categories) {
+      query.category = { $in: req.query.categories.split(",").filter(Boolean) };
+    } else if (req.query.category) {
+      query.category = req.query.category;
+    }
     if (req.query.store) query.store = req.query.store;
     if (req.query.featured) query.isFeatured = req.query.featured === "true";
 
@@ -162,6 +166,27 @@ export const getMyProducts = async (req, res) => {
       message: "Failed to fetch your products",
       error: error.message,
     });
+  }
+};
+
+export const getMyProductById = async (req, res) => {
+  try {
+    const store = await Store.findOne({ owner: req.user._id });
+
+    if (!store) {
+      return res.status(404).json({ success: false, message: "Store not found" });
+    }
+
+    const product = await Product.findOne({ _id: req.params.id, store: store._id })
+      .populate("category", "name slug _id");
+
+    if (!product) {
+      return res.status(404).json({ success: false, message: "Product not found or not authorized" });
+    }
+
+    res.status(200).json({ success: true, product });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Failed to fetch product", error: error.message });
   }
 };
 
@@ -261,7 +286,6 @@ export const updateMyProduct = async (req, res) => {
       brand,
       tags,
       category,
-      isActive,
     } = req.body;
 
     if (category !== undefined) {
@@ -285,7 +309,8 @@ export const updateMyProduct = async (req, res) => {
     if (sku !== undefined) product.sku = sku;
     if (brand !== undefined) product.brand = brand;
     if (tags !== undefined) product.tags = tags;
-    if (isActive !== undefined) product.isActive = isActive;
+    // Any edit by the seller resets acceptance so admin can re-review
+    product.isAccepted = false;
 
     if (slug !== undefined) {
       const nextSlug = typeof slug === "string" ? slug.trim().toLowerCase() : "";

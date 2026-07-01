@@ -30,6 +30,15 @@ export const getMyProducts = (options) => {
   return apiRequest("/products/my-products", { ...options, auth: true });
 };
 
+export const getMyProductById = async (id) => {
+  try {
+    const data = await apiRequest(`/products/my-products/${id}`, { auth: true });
+    return data?.product || null;
+  } catch {
+    return null;
+  }
+};
+
 export const getProductsByStore = (storeId, options) => {
   return apiRequest(`/products/store/${storeId}`, { ...options, auth: true });
 };

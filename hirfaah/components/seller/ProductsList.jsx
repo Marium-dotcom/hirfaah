@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { FiEdit2 } from "react-icons/fi";
 import { deleteMyProduct, getMyProducts } from "@/lib/api/products";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 
@@ -125,14 +126,23 @@ export default function ProductsList() {
                           : "Inactive"}
                     </td>
                     <td className="px-4 py-3">
-                      <button
-                        type="button"
-                        disabled={isPending}
-                        onClick={() => setProductToDelete(product)}
-                        className="border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
-                      >
-                        Delete
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href={`/seller/products/${product._id}/edit`}
+                          className="flex items-center gap-1 border border-border px-3 py-1.5 text-xs font-medium text-muted transition hover:border-primary hover:text-text"
+                        >
+                          <FiEdit2 size={12} />
+                          Edit
+                        </Link>
+                        <button
+                          type="button"
+                          disabled={isPending}
+                          onClick={() => setProductToDelete(product)}
+                          className="border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );
