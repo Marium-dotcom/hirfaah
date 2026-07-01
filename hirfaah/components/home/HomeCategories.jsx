@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { FiArrowRight, FiGrid } from "react-icons/fi";
 import { getCategories } from "@/lib/api/categories";
+import CategoryCard from "@/components/shared/CategoryCard";
 
 export default function HomeCategories() {
   const [categories, setCategories] = useState([]);
@@ -103,6 +102,7 @@ export default function HomeCategories() {
                 key={category._id}
                 category={category}
                 childCount={childCountMap[category._id] || 0}
+                subcategories={[]}
               />
             ))}
           </div>
@@ -112,44 +112,3 @@ export default function HomeCategories() {
   );
 }
 
-function CategoryCard({ category, childCount }) {
-  const [imgError, setImgError] = useState(false);
-
-  return (
-    <Link
-      href={`/categories/${category.slug}`}
-      className="group overflow-hidden border border-border bg-white transition hover:border-primary"
-    >
-      <div className="relative h-44 w-full overflow-hidden bg-primary/10">
-        {category.image && !imgError ? (
-          <img
-            src={category.image}
-            alt={category.name}
-            onError={() => setImgError(true)}
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center">
-            <FiGrid size={34} className="text-text" />
-          </div>
-        )}
-      </div>
-
-      <div className="p-4">
-        <h3 className="text-base font-semibold text-text">{category.name}</h3>
-
-        <p className="mt-1 text-sm text-muted">
-          {childCount} subcategories
-        </p>
-
-        <div className="mt-3 flex items-center gap-2 text-sm font-medium text-text">
-          <span>Explore</span>
-          <FiArrowRight
-            size={16}
-            className="transition duration-300 group-hover:translate-x-1"
-          />
-        </div>
-      </div>
-    </Link>
-  );
-}

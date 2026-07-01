@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getCategories } from "@/lib/api/categories";
 import { createProduct } from "@/lib/api/products";
+import ProductImageUploader from "@/components/shared/ProductImageUploader";
 
 const slugify = (value) =>
   value
@@ -25,8 +26,6 @@ const emptyForm = {
   sku: "",
   brand: "",
   tags: "",
-  imageUrl: "",
-  imagePublicId: "",
   isActive: true,
 };
 
@@ -38,6 +37,7 @@ const labelClass = "mb-2 block text-sm font-medium text-text";
 export default function ProductForm() {
   const router = useRouter();
   const [formData, setFormData] = useState(emptyForm);
+  const [images, setImages] = useState([]);
   const [categories, setCategories] = useState([]);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -88,6 +88,12 @@ export default function ProductForm() {
     setMessage("");
     setError("");
 
+    if (images.length === 0) {
+      setError("Please upload at least one product image.");
+      setLoading(false);
+      return;
+    }
+
     try {
       const payload = {
         name: formData.name.trim(),
@@ -106,14 +112,7 @@ export default function ProductForm() {
           .split(",")
           .map((tag) => tag.trim().toLowerCase())
           .filter(Boolean),
-        images: formData.imageUrl.trim()
-          ? [
-              {
-                url: formData.imageUrl.trim(),
-                public_id: formData.imagePublicId.trim(),
-              },
-            ]
-          : [],
+        images,
         isActive: formData.isActive,
       };
 
@@ -281,27 +280,9 @@ export default function ProductForm() {
           />
         </div>
 
-        <div className="md:col-span-1">
-          <label className={labelClass}>Image URL</label>
-          <input
-            name="imageUrl"
-            value={formData.imageUrl}
-            onChange={handleChange}
-            placeholder="https://example.com/image.jpg"
-            required
-            className={inputClass}
-          />
-        </div>
-
-        <div className="md:col-span-1">
-          <label className={labelClass}>Image public ID</label>
-          <input
-            name="imagePublicId"
-            value={formData.imagePublicId}
-            onChange={handleChange}
-            placeholder="products/image-1"
-            className={inputClass}
-          />
+        <div className="md:col-span-2">
+          <label className={labelClass}>Product images</label>
+          <ProductImageUploader images={images} onChange={setImages} />
         </div>
 
         <div className="md:col-span-2">
