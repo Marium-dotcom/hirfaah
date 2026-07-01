@@ -8,6 +8,10 @@ export const getApprovedStores = (options) => {
   return apiRequest("/stores?status=approved&isActive=true", options);
 };
 
+export const getFeaturedStores = (options) => {
+  return apiRequest("/stores?status=approved&isActive=true&featured=true", options);
+};
+
 export const getStoreBySlug = async (slug, options) => {
   try {
     const data = await apiRequest(`/stores/slug/${slug}`, options);

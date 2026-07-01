@@ -1,7 +1,7 @@
-import Link from "next/link";
-import { FiFacebook, FiGlobe, FiHome, FiInstagram, FiMapPin, FiPhone, FiShoppingBag, FiTwitter } from "react-icons/fi";
+import { FiFacebook, FiGlobe, FiHome, FiInstagram, FiMapPin, FiPhone, FiTwitter } from "react-icons/fi";
 import { getStoreBySlug } from "@/lib/api/stores";
 import { getProducts } from "@/lib/api/products";
+import ProductCard from "@/components/products/ProductCard";
 
 export default async function StoreDetailsPage({ params }) {
   const { slug } = await params;
@@ -173,36 +173,3 @@ export default async function StoreDetailsPage({ params }) {
   );
 }
 
-function ProductCard({ product }) {
-  const image = product.images?.[0]?.url;
-
-  return (
-    <Link
-      href={`/products/${product.slug}`}
-      className="group overflow-hidden border border-border bg-white transition hover:border-primary"
-    >
-      <div className="relative h-44 w-full overflow-hidden bg-primary/10">
-        {image ? (
-          <img
-            src={image}
-            alt={product.name}
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center">
-            <FiShoppingBag size={28} className="text-text" />
-          </div>
-        )}
-      </div>
-
-      <div className="p-4">
-        <h3 className="truncate text-base font-semibold text-text">
-          {product.name}
-        </h3>
-        <p className="mt-1 text-sm font-medium text-secondary">
-          {product.price} EGP
-        </p>
-      </div>
-    </Link>
-  );
-}
