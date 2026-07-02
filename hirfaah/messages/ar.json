@@ -46,6 +46,23 @@
     "cta": "عرض الكل",
     "loading": "جاري تحميل المتاجر..."
   },
+  "categoryDetails": {
+    "notFound": {
+      "title": "الفئة غير موجودة",
+      "description": "الفئة التي تبحث عنها غير موجودة."
+    },
+    "breadcrumb": {
+      "categories": "الفئات"
+    },
+    "results": "{count} نتيجة",
+    "subcategories": {
+      "showMore": "عرض المزيد ({count})"
+    },
+    "empty": {
+      "title": "لا توجد منتجات بعد",
+      "description": "عد قريباً للاطلاع على المنتجات الجديدة."
+    }
+  },
   "productDetails": {
     "notFound": {
       "title": "المنتج غير موجود",

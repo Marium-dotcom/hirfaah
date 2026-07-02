@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+// import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { useTranslations } from "next-intl";
 
 const SLIDE_IMAGES = [
@@ -74,14 +74,13 @@ export default function HeroCarousel() {
           </div>
         </div>
       </div>
-
+{/* 
       <button
         type="button"
         onClick={() => goTo(activeIndex - 1)}
         aria-label="Previous slide"
         className="absolute inset-s-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center border border-white/40 bg-black/30 text-white transition hover:bg-black/50"
       >
-        <FiChevronLeft size={20} />
       </button>
 
       <button
@@ -90,8 +89,7 @@ export default function HeroCarousel() {
         aria-label="Next slide"
         className="absolute inset-e-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center border border-white/40 bg-black/30 text-white transition hover:bg-black/50"
       >
-        <FiChevronRight size={20} />
-      </button>
+      </button> */}
 
       <div className="absolute bottom-6 left-1/2 flex -translate-x-1/2 items-center gap-2">
         {slides.map((slide, index) => (

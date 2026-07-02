@@ -53,7 +53,7 @@ export const createCategory = async (req, res, next) => {
 export const getCategories = async (req, res, next) => {
   try {
     const categories = await Category.find()
-      .populate("parent", "name slug")
+      .populate("parent", "name nameAr slug")
       .sort({ createdAt: -1 });
 
     return res.status(200).json({
@@ -70,7 +70,7 @@ export const getCategoryById = async (req, res, next) => {
   try {
     const category = await Category.findById(req.params.id).populate(
       "parent",
-      "name slug"
+      "name nameAr slug"
     );
 
     if (!category) {
@@ -207,7 +207,7 @@ export const deleteCategory = async (req, res, next) => {
 export const getCategoryBySlug = async (req, res) => {
   const category = await Category.findOne({ slug: req.params.slug }).populate(
     "parent",
-    "name slug"
+    "name nameAr slug"
   );
 
   if (!category) {

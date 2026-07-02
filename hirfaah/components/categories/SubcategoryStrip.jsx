@@ -3,11 +3,15 @@
 import Link from "next/link";
 import { useState } from "react";
 import { FiGrid } from "react-icons/fi";
+import { useLocale, useTranslations } from "next-intl";
+import { loc } from "@/lib/i18n";
 
 const INITIAL_SHOW = 6;
 
 function SubcategoryItem({ category }) {
+  const locale = useLocale();
   const [imgError, setImgError] = useState(false);
+  const name = loc(category, "name", locale);
 
   return (
     <Link
@@ -18,7 +22,7 @@ function SubcategoryItem({ category }) {
         {category.image && !imgError ? (
           <img
             src={category.image}
-            alt={category.name}
+            alt={name}
             onError={() => setImgError(true)}
             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
           />
@@ -29,13 +33,14 @@ function SubcategoryItem({ category }) {
         )}
       </div>
       <span className="text-sm font-semibold text-text group-hover:text-primary transition-colors leading-tight">
-        {category.name}
+        {name}
       </span>
     </Link>
   );
 }
 
 export default function SubcategoryStrip({ subcategories }) {
+  const t = useTranslations("categoryDetails.subcategories");
   const [showAll, setShowAll] = useState(false);
   if (!subcategories.length) return null;
 
@@ -57,7 +62,7 @@ export default function SubcategoryStrip({ subcategories }) {
             onClick={() => setShowAll(true)}
             className="rounded-full border border-border bg-bg px-6 py-2.5 text-sm font-semibold text-text transition hover:border-primary hover:text-primary"
           >
-            Show more ({hidden})
+            {t("showMore", { count: hidden })}
           </button>
         </div>
       )}

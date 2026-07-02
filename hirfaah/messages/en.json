@@ -46,6 +46,23 @@
     "cta": "View all",
     "loading": "Loading stores..."
   },
+  "categoryDetails": {
+    "notFound": {
+      "title": "Category not found",
+      "description": "The category you are looking for does not exist."
+    },
+    "breadcrumb": {
+      "categories": "Categories"
+    },
+    "results": "{count} results",
+    "subcategories": {
+      "showMore": "Show more ({count})"
+    },
+    "empty": {
+      "title": "No products yet",
+      "description": "Check back soon for new arrivals."
+    }
+  },
   "productDetails": {
     "notFound": {
       "title": "Product not found",
