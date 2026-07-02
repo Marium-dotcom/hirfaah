@@ -1,29 +1,37 @@
 import { FiFacebook, FiGlobe, FiHome, FiInstagram, FiMapPin, FiPhone, FiTwitter } from "react-icons/fi";
+import { getLocale, getTranslations } from "next-intl/server";
 import { getStoreBySlug } from "@/lib/api/stores";
 import { getProducts } from "@/lib/api/products";
 import ProductCard from "@/components/products/ProductCard";
+import { loc } from "@/lib/i18n";
 
 export default async function StoreDetailsPage({ params }) {
   const { slug } = await params;
+  const locale = await getLocale();
+  const t = await getTranslations("storeDetails");
   const store = await getStoreBySlug(slug, { cache: "no-store" });
 
   if (!store) {
     return (
       <main className="min-h-screen bg-bg px-4 py-10">
         <div className="mx-auto max-w-5xl border border-border bg-white p-6">
-          <h1 className="text-2xl font-semibold text-text">Store not found</h1>
+          <h1 className="text-2xl font-semibold text-text">{t("notFound.title")}</h1>
           <p className="mt-2 text-sm text-muted">
-            The store you are looking for does not exist.
+            {t("notFound.description")}
           </p>
         </div>
       </main>
     );
   }
 
+  const storeName = loc(store, "name", locale);
+  const storeDescription = loc(store, "description", locale);
   const address = store.address || {};
-  const addressLine = [address.street, address.area, address.city, address.country]
+  const country =
+    address.country === "Egypt" ? t("address.egypt") : address.country;
+  const addressLine = [address.street, address.area, address.city, country]
     .filter(Boolean)
-    .join(", ");
+    .join(locale === "ar" ? "، " : ", ");
 
   const socialLinks = [
     { key: "facebook", icon: FiFacebook, href: store.socialLinks?.facebook },
@@ -45,7 +53,7 @@ export default async function StoreDetailsPage({ params }) {
           {store.banner?.url ? (
             <img
               src={store.banner.url}
-              alt={store.name}
+              alt={storeName}
               className="h-full w-full object-cover"
             />
           ) : (
@@ -60,7 +68,7 @@ export default async function StoreDetailsPage({ params }) {
             {store.logo?.url ? (
               <img
                 src={store.logo.url}
-                alt={`${store.name} logo`}
+                alt={t("logoAlt", { storeName })}
                 className="h-full w-full object-cover"
               />
             ) : (
@@ -71,15 +79,17 @@ export default async function StoreDetailsPage({ params }) {
           </div>
 
           <div className="min-w-0 flex-1">
-            <h1 className="text-3xl font-semibold text-text">{store.name}</h1>
+            <h1 className="text-3xl font-semibold text-text">{storeName}</h1>
 
             {store.owner?.name && (
-              <p className="mt-1 text-sm text-muted">By {store.owner.name}</p>
+              <p className="mt-1 text-sm text-muted">
+                {t("byOwner", { ownerName: store.owner.name })}
+              </p>
             )}
 
-            {store.description && (
+            {storeDescription && (
               <p className="mt-4 text-sm leading-relaxed text-muted">
-                {store.description}
+                {storeDescription}
               </p>
             )}
 
@@ -107,6 +117,7 @@ export default async function StoreDetailsPage({ params }) {
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={t(`social.${key}`)}
                     className="flex h-9 w-9 items-center justify-center border border-border text-text transition hover:border-primary"
                   >
                     <Icon size={16} />
@@ -123,7 +134,9 @@ export default async function StoreDetailsPage({ params }) {
           <div className="grid grid-cols-1 gap-4 border-t border-border p-6 sm:grid-cols-3">
             {store.policies?.shippingPolicy && (
               <div>
-                <h3 className="text-sm font-semibold text-text">Shipping</h3>
+                <h3 className="text-sm font-semibold text-text">
+                  {t("policies.shipping")}
+                </h3>
                 <p className="mt-1 text-sm text-muted">
                   {store.policies.shippingPolicy}
                 </p>
@@ -132,7 +145,9 @@ export default async function StoreDetailsPage({ params }) {
 
             {store.policies?.returnPolicy && (
               <div>
-                <h3 className="text-sm font-semibold text-text">Returns</h3>
+                <h3 className="text-sm font-semibold text-text">
+                  {t("policies.returns")}
+                </h3>
                 <p className="mt-1 text-sm text-muted">
                   {store.policies.returnPolicy}
                 </p>
@@ -141,7 +156,9 @@ export default async function StoreDetailsPage({ params }) {
 
             {store.policies?.warrantyPolicy && (
               <div>
-                <h3 className="text-sm font-semibold text-text">Warranty</h3>
+                <h3 className="text-sm font-semibold text-text">
+                  {t("policies.warranty")}
+                </h3>
                 <p className="mt-1 text-sm text-muted">
                   {store.policies.warrantyPolicy}
                 </p>
@@ -152,14 +169,14 @@ export default async function StoreDetailsPage({ params }) {
       </div>
 
       <div className="mx-auto mt-10 max-w-5xl">
-        <h2 className="text-2xl font-semibold text-text">Products</h2>
+        <h2 className="text-2xl font-semibold text-text">{t("products.title")}</h2>
         <p className="mt-2 text-sm text-muted">
-          Handmade pieces from {store.name}.
+          {t("products.subtitle", { storeName })}
         </p>
 
         {products.length === 0 ? (
           <div className="mt-6 border border-border bg-white px-4 py-6 text-sm text-muted">
-            This store has no products yet.
+            {t("products.empty")}
           </div>
         ) : (
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -172,4 +189,3 @@ export default async function StoreDetailsPage({ params }) {
     </main>
   );
 }
-

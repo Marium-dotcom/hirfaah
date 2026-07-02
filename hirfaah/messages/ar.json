@@ -46,6 +46,52 @@
     "cta": "عرض الكل",
     "loading": "جاري تحميل المتاجر..."
   },
+  "productDetails": {
+    "notFound": {
+      "title": "المنتج غير موجود",
+      "description": "المنتج الذي تبحث عنه غير موجود."
+    },
+    "breadcrumb": {
+      "home": "الرئيسية"
+    },
+    "currency": {
+      "egp": "جنيه"
+    },
+    "stock": {
+      "inStock": "متوفر ({stock} قطعة)",
+      "outOfStock": "غير متوفر"
+    },
+    "soldBy": "يباع بواسطة",
+    "sku": "رمز المنتج",
+    "description": "الوصف"
+  },
+  "storeDetails": {
+    "notFound": {
+      "title": "المتجر غير موجود",
+      "description": "المتجر الذي تبحث عنه غير موجود."
+    },
+    "byOwner": "بواسطة {ownerName}",
+    "logoAlt": "شعار {storeName}",
+    "address": {
+      "egypt": "مصر"
+    },
+    "social": {
+      "facebook": "فتح صفحة فيسبوك",
+      "instagram": "فتح حساب إنستجرام",
+      "twitter": "فتح حساب تويتر",
+      "website": "فتح الموقع الإلكتروني"
+    },
+    "policies": {
+      "shipping": "الشحن",
+      "returns": "الإرجاع",
+      "warranty": "الضمان"
+    },
+    "products": {
+      "title": "المنتجات",
+      "subtitle": "قطع يدوية من {storeName}.",
+      "empty": "لا توجد منتجات في هذا المتجر بعد."
+    }
+  },
   "about": {
     "label": "قصتنا",
     "title": "سوق لأمهر الأيدي المصرية",

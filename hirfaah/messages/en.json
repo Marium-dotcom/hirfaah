@@ -46,6 +46,52 @@
     "cta": "View all",
     "loading": "Loading stores..."
   },
+  "productDetails": {
+    "notFound": {
+      "title": "Product not found",
+      "description": "The product you are looking for does not exist."
+    },
+    "breadcrumb": {
+      "home": "Home"
+    },
+    "currency": {
+      "egp": "EGP"
+    },
+    "stock": {
+      "inStock": "In stock ({stock} available)",
+      "outOfStock": "Out of stock"
+    },
+    "soldBy": "Sold by",
+    "sku": "SKU",
+    "description": "Description"
+  },
+  "storeDetails": {
+    "notFound": {
+      "title": "Store not found",
+      "description": "The store you are looking for does not exist."
+    },
+    "byOwner": "By {ownerName}",
+    "logoAlt": "{storeName} logo",
+    "address": {
+      "egypt": "Egypt"
+    },
+    "social": {
+      "facebook": "Open Facebook page",
+      "instagram": "Open Instagram profile",
+      "twitter": "Open Twitter profile",
+      "website": "Open website"
+    },
+    "policies": {
+      "shipping": "Shipping",
+      "returns": "Returns",
+      "warranty": "Warranty"
+    },
+    "products": {
+      "title": "Products",
+      "subtitle": "Handmade pieces from {storeName}.",
+      "empty": "This store has no products yet."
+    }
+  },
   "about": {
     "label": "Our story",
     "title": "A marketplace for Egypt's finest hands",

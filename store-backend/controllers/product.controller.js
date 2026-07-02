@@ -232,8 +232,8 @@ export const getProductBySlug = async (req, res) => {
       isActive: true,
       isAccepted: true,
     })
-      .populate("store", "name slug")
-      .populate("category", "name slug")
+      .populate("store", "name nameAr slug")
+      .populate("category", "name nameAr slug")
       .populate("seller", "name");
 
     if (!product) {

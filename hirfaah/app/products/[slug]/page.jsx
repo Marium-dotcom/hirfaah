@@ -1,25 +1,36 @@
 import Link from "next/link";
 import { FiHome, FiPackage, FiTag } from "react-icons/fi";
+import { getLocale, getTranslations } from "next-intl/server";
 import { getProductBySlug } from "@/lib/api/products";
 import ProductGallery from "@/components/products/ProductGallery";
+import { loc } from "@/lib/i18n";
 
 export default async function ProductDetailsPage({ params }) {
   const { slug } = await params;
+  const locale = await getLocale();
+  const t = await getTranslations("productDetails");
   const product = await getProductBySlug(slug, { cache: "no-store" });
 
   if (!product) {
     return (
       <main className="min-h-screen bg-bg px-4 py-10">
         <div className="mx-auto max-w-5xl border border-border bg-white p-6">
-          <h1 className="text-2xl font-semibold text-text">Product not found</h1>
+          <h1 className="text-2xl font-semibold text-text">
+            {t("notFound.title")}
+          </h1>
           <p className="mt-2 text-sm text-muted">
-            The product you are looking for does not exist.
+            {t("notFound.description")}
           </p>
         </div>
       </main>
     );
   }
 
+  const productName = loc(product, "name", locale);
+  const shortDescription = loc(product, "shortDescription", locale);
+  const description = loc(product, "description", locale);
+  const categoryName = loc(product.category, "name", locale);
+  const storeName = loc(product.store, "name", locale);
   const hasDiscount = product.compareAtPrice > product.price;
   const inStock = product.stock > 0;
 
@@ -28,7 +39,7 @@ export default async function ProductDetailsPage({ params }) {
       <div className="mx-auto max-w-5xl">
         <nav className="mb-6 flex items-center gap-2 text-xs text-muted">
           <Link href="/" className="hover:text-text">
-            Home
+            {t("breadcrumb.home")}
           </Link>
           {product.category?.slug && (
             <>
@@ -37,16 +48,16 @@ export default async function ProductDetailsPage({ params }) {
                 href={`/categories/${product.category.slug}`}
                 className="hover:text-text"
               >
-                {product.category.name}
+                {categoryName}
               </Link>
             </>
           )}
           <span>/</span>
-          <span className="text-text">{product.name}</span>
+          <span className="text-text">{productName}</span>
         </nav>
 
         <div className="grid grid-cols-1 gap-10 border border-border bg-white p-6 lg:grid-cols-2">
-          <ProductGallery images={product.images || []} name={product.name} />
+          <ProductGallery images={product.images || []} name={productName} />
 
           <div>
             {product.brand && (
@@ -56,22 +67,22 @@ export default async function ProductDetailsPage({ params }) {
             )}
 
             <h1 className="mt-2 text-3xl font-semibold text-text">
-              {product.name}
+              {productName}
             </h1>
 
-            {product.shortDescription && (
+            {shortDescription && (
               <p className="mt-3 text-sm leading-relaxed text-muted">
-                {product.shortDescription}
+                {shortDescription}
               </p>
             )}
 
             <div className="mt-5 flex items-baseline gap-3">
               <span className="text-2xl font-semibold text-text">
-                {product.price} EGP
+                {product.price} {t("currency.egp")}
               </span>
               {hasDiscount && (
                 <span className="text-sm text-muted line-through">
-                  {product.compareAtPrice} EGP
+                  {product.compareAtPrice} {t("currency.egp")}
                 </span>
               )}
             </div>
@@ -81,7 +92,9 @@ export default async function ProductDetailsPage({ params }) {
                 inStock ? "text-secondary" : "text-red-600"
               }`}
             >
-              {inStock ? `In stock (${product.stock} available)` : "Out of stock"}
+              {inStock
+                ? t("stock.inStock", { stock: product.stock })
+                : t("stock.outOfStock")}
             </p>
 
             {product.store?.slug && (
@@ -93,9 +106,9 @@ export default async function ProductDetailsPage({ params }) {
                   <FiHome size={18} className="text-secondary" />
                 </div>
                 <div>
-                  <p className="text-xs text-muted">Sold by</p>
+                  <p className="text-xs text-muted">{t("soldBy")}</p>
                   <p className="text-sm font-medium text-text">
-                    {product.store.name}
+                    {storeName}
                   </p>
                 </div>
               </Link>
@@ -118,16 +131,18 @@ export default async function ProductDetailsPage({ params }) {
             {product.sku && (
               <p className="mt-4 flex items-center gap-2 text-xs text-muted">
                 <FiPackage size={14} />
-                SKU: {product.sku}
+                {t("sku")}: {product.sku}
               </p>
             )}
           </div>
         </div>
 
         <div className="mt-6 border border-border bg-white p-6">
-          <h2 className="text-lg font-semibold text-text">Description</h2>
+          <h2 className="text-lg font-semibold text-text">
+            {t("description")}
+          </h2>
           <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-muted">
-            {product.description}
+            {description}
           </p>
         </div>
       </div>
