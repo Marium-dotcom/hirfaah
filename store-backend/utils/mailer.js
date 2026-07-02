@@ -110,3 +110,144 @@ export const sendOrderConfirmation = async (order) => {
     html,
   });
 };
+
+const buildItemRows = (items, showStore = false) =>
+  items
+    .map(
+      (i) => `
+      <tr>
+        <td style="padding:8px 12px;border-bottom:1px solid #f0ede8;">${i.name}</td>
+        ${showStore ? `<td style="padding:8px 12px;border-bottom:1px solid #f0ede8;color:#6b6b6b;">${i.storeName || "—"}</td>` : ""}
+        <td style="padding:8px 12px;border-bottom:1px solid #f0ede8;text-align:center;">${i.qty}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid #f0ede8;text-align:right;">${(i.price * i.qty).toFixed(2)} EGP</td>
+      </tr>`
+    )
+    .join("");
+
+const emailWrapper = (body) => `
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/></head>
+<body style="margin:0;padding:0;background:#f5f2ee;font-family:'Segoe UI',Arial,sans-serif;color:#1a1a1a;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f5f2ee;padding:40px 0;">
+    <tr><td align="center">
+      <table width="600" cellpadding="0" cellspacing="0" style="background:#ffffff;max-width:600px;width:100%;">
+        <tr>
+          <td style="background:#c8a84b;padding:24px 32px;text-align:center;">
+            <p style="margin:0;font-size:22px;font-weight:700;color:#1a1a1a;letter-spacing:1px;">حِرفة &nbsp;Hirfaah</p>
+            <p style="margin:6px 0 0;font-size:12px;color:#1a1a1a;opacity:0.75;letter-spacing:2px;text-transform:uppercase;">Egyptian Handmade Marketplace</p>
+          </td>
+        </tr>
+        <tr><td style="padding:36px 32px 24px;">${body}</td></tr>
+        <tr>
+          <td style="background:#f5f2ee;padding:20px 32px;text-align:center;">
+            <p style="margin:0;font-size:12px;color:#9b9b9b;">© ${new Date().getFullYear()} Hirfaah. All rights reserved.</p>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+
+export const sendSellerNotification = async (sellerName, sellerEmail, sellerItems, order) => {
+  const transporter = getTransporter();
+  const { orderNumber, customer, address } = order;
+  const sellerTotal = sellerItems.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+  const body = `
+    <h1 style="margin:0 0 8px;font-size:22px;font-weight:600;">You have a new order!</h1>
+    <p style="margin:0 0 24px;font-size:14px;color:#6b6b6b;">
+      Hi ${sellerName}, a customer just purchased your product(s) on Hirfaah.
+    </p>
+
+    <p style="margin:0 0 6px;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;letter-spacing:1px;">Order Number</p>
+    <p style="margin:0 0 24px;font-size:13px;font-family:monospace;background:#f5f2ee;padding:8px 12px;display:inline-block;">${orderNumber}</p>
+
+    <p style="margin:0 0 6px;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;letter-spacing:1px;">Store</p>
+    <p style="margin:0 0 24px;font-size:14px;">${sellerItems[0]?.storeName || "—"}</p>
+
+    <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #f0ede8;margin-bottom:24px;">
+      <thead>
+        <tr style="background:#f5f2ee;">
+          <th style="padding:10px 12px;text-align:left;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;">Item</th>
+          <th style="padding:10px 12px;text-align:center;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;">Qty</th>
+          <th style="padding:10px 12px;text-align:right;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;">Price</th>
+        </tr>
+      </thead>
+      <tbody>${buildItemRows(sellerItems)}</tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2" style="padding:12px;text-align:right;font-weight:600;font-size:14px;">Your Total</td>
+          <td style="padding:12px;text-align:right;font-weight:700;font-size:15px;color:#c8a84b;">${sellerTotal.toFixed(2)} EGP</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <p style="margin:0 0 6px;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;letter-spacing:1px;">Customer</p>
+    <p style="margin:0 0 4px;font-size:14px;">${customer.fullName}</p>
+    <p style="margin:0 0 4px;font-size:14px;">${customer.phone}</p>
+    <p style="margin:0 0 24px;font-size:14px;">${customer.email}</p>
+
+    <p style="margin:0 0 6px;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;letter-spacing:1px;">Delivery Address</p>
+    <p style="margin:0 0 4px;font-size:14px;">${address.street}${address.building ? ", " + address.building : ""}</p>
+    <p style="margin:0 0 32px;font-size:14px;">${address.city}, ${address.governorate}</p>
+
+    <p style="margin:0;font-size:14px;color:#6b6b6b;">Please prepare the item(s) for delivery as soon as possible.</p>`;
+
+  await transporter.sendMail({
+    from: `"Hirfaah" <${process.env.SMTP_USER}>`,
+    to: sellerEmail,
+    subject: `New order ${orderNumber} — Hirfaah`,
+    html: emailWrapper(body),
+  });
+};
+
+export const sendAdminNotification = async (order, enrichedItems) => {
+  const adminEmail = process.env.ADMIN_EMAIL;
+  if (!adminEmail) return;
+
+  const transporter = getTransporter();
+  const { orderNumber, customer, address, total } = order;
+  const displayItems = enrichedItems ?? order.items;
+
+  const body = `
+    <h1 style="margin:0 0 8px;font-size:22px;font-weight:600;">New Order Received</h1>
+    <p style="margin:0 0 24px;font-size:14px;color:#6b6b6b;">A new order has been placed on Hirfaah.</p>
+
+    <p style="margin:0 0 6px;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;letter-spacing:1px;">Order Number</p>
+    <p style="margin:0 0 24px;font-size:13px;font-family:monospace;background:#f5f2ee;padding:8px 12px;display:inline-block;">${orderNumber}</p>
+
+    <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #f0ede8;margin-bottom:24px;">
+      <thead>
+        <tr style="background:#f5f2ee;">
+          <th style="padding:10px 12px;text-align:left;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;">Item</th>
+          <th style="padding:10px 12px;text-align:left;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;">Store</th>
+          <th style="padding:10px 12px;text-align:center;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;">Qty</th>
+          <th style="padding:10px 12px;text-align:right;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;">Price</th>
+        </tr>
+      </thead>
+      <tbody>${buildItemRows(displayItems, true)}</tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3" style="padding:12px;text-align:right;font-weight:600;font-size:14px;">Total</td>
+          <td style="padding:12px;text-align:right;font-weight:700;font-size:15px;color:#c8a84b;">${total.toFixed(2)} EGP</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <p style="margin:0 0 6px;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;letter-spacing:1px;">Customer</p>
+    <p style="margin:0 0 4px;font-size:14px;">${customer.fullName} — ${customer.phone}</p>
+    <p style="margin:0 0 24px;font-size:14px;">${customer.email}</p>
+
+    <p style="margin:0 0 6px;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;letter-spacing:1px;">Delivery Address</p>
+    <p style="margin:0 0 4px;font-size:14px;">${address.street}${address.building ? ", " + address.building : ""}</p>
+    <p style="margin:0;font-size:14px;">${address.city}, ${address.governorate}</p>`;
+
+  await transporter.sendMail({
+    from: `"Hirfaah" <${process.env.SMTP_USER}>`,
+    to: adminEmail,
+    subject: `New order ${orderNumber} — Hirfaah`,
+    html: emailWrapper(body),
+  });
+};

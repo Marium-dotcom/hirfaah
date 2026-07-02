@@ -1,6 +1,6 @@
 import Order from "../models/order.model.js";
 import Product from "../models/product.model.js";
-import { sendOrderConfirmation } from "../utils/mailer.js";
+import { sendOrderConfirmation, sendSellerNotification, sendAdminNotification } from "../utils/mailer.js";
 
 export const placeOrder = async (req, res, next) => {
   try {
@@ -51,10 +51,54 @@ export const placeOrder = async (req, res, next) => {
       paymentMethod: paymentMethod || "cod",
     });
 
-    // Send confirmation email without blocking the response
-    sendOrderConfirmation(order).catch((err) =>
-      console.error("Failed to send order confirmation email:", err.message)
-    );
+    // Fire all notification emails without blocking the response
+    Promise.allSettled([
+      sendOrderConfirmation(order),
+      Product.find({ _id: { $in: items.map((i) => i.product) } })
+        .populate("store", "name")
+        .then((products) => {
+          const enrichedItems = items.map((item) => {
+            const product = products.find(
+              (p) => String(p._id) === String(item.product)
+            );
+            return { ...item.toObject?.() ?? item, storeName: product?.store?.name || "" };
+          });
+          return sendAdminNotification(order, enrichedItems);
+        }),
+      // Look up each unique seller and notify them of their items
+      Product.find({ _id: { $in: items.map((i) => i.product) } })
+        .populate("seller", "name email")
+        .populate("store", "name")
+        .then((products) => {
+          // Group order items by seller email, attaching store name to each item
+          const sellerMap = new Map();
+          for (const product of products) {
+            if (!product.seller?.email) continue;
+            const orderItem = items.find(
+              (i) => String(i.product) === String(product._id)
+            );
+            if (!orderItem) continue;
+            const key = product.seller.email;
+            if (!sellerMap.has(key)) {
+              sellerMap.set(key, { name: product.seller.name, items: [] });
+            }
+            sellerMap.get(key).items.push({
+              ...orderItem.toObject?.() ?? orderItem,
+              storeName: product.store?.name || "",
+            });
+          }
+          return Promise.allSettled(
+            [...sellerMap.entries()].map(([email, { name, items: sellerItems }]) =>
+              sendSellerNotification(name, email, sellerItems, order)
+            )
+          );
+        }),
+    ]).then((results) => {
+      results.forEach((r) => {
+        if (r.status === "rejected")
+          console.error("Notification email failed:", r.reason?.message);
+      });
+    });
 
     return res.status(201).json({ success: true, order });
   } catch (error) {

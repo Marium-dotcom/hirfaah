@@ -11,6 +11,7 @@ export default function ProductCard({ product }) {
   const locale = useLocale();
   const image = product.images?.[0]?.url;
 
+  const isOutOfStock = product.stock === 0;
   const hasDiscount =
     product.compareAtPrice && product.compareAtPrice > product.price;
   const discountPct = hasDiscount
@@ -34,8 +35,17 @@ export default function ProductCard({ product }) {
             </div>
           )}
 
+          {/* Out of stock overlay */}
+          {isOutOfStock && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+              <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-text">
+                {locale === "ar" ? "نفذ المخزون" : "Out of stock"}
+              </span>
+            </div>
+          )}
+
           {/* Discount badge */}
-          {discountPct > 0 && (
+          {discountPct > 0 && !isOutOfStock && (
             <span className="absolute left-2 top-2 rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-white">
               {discountPct}% off
             </span>
@@ -75,7 +85,8 @@ export default function ProductCard({ product }) {
       <div className="mt-auto px-3 pb-3 pt-1">
         <button
           onClick={() => addToCart(product)}
-          className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-primary py-2 text-xs font-semibold text-primary transition hover:bg-primary hover:text-white"
+          disabled={isOutOfStock}
+          className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-primary py-2 text-xs font-semibold text-primary transition hover:bg-primary hover:text-white disabled:cursor-not-allowed disabled:border-border disabled:text-muted disabled:hover:bg-transparent"
         >
           <FiShoppingCart size={13} />
           {locale === "ar" ? "أضف للسلة" : "Add to cart"}
