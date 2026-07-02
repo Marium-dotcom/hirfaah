@@ -2,6 +2,43 @@ import Product from "../models/product.model.js";
 import Store from "../models/store.model.js";
 import Category from "../models/category.model.js";
 
+const slugify = (value) =>
+  String(value || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const getUniqueProductSlug = async (baseSlug, excludeProductId) => {
+  const slugPattern = new RegExp(`^${escapeRegex(baseSlug)}(?:-\\d+)?$`);
+  const query = { slug: slugPattern };
+
+  if (excludeProductId) {
+    query._id = { $ne: excludeProductId };
+  }
+
+  const existingProducts = await Product.find(query).select("slug").lean();
+  const usedSlugs = new Set(existingProducts.map((product) => product.slug));
+
+  if (!usedSlugs.has(baseSlug)) {
+    return baseSlug;
+  }
+
+  let suffix = 2;
+  let nextSlug = `${baseSlug}-${suffix}`;
+
+  while (usedSlugs.has(nextSlug)) {
+    suffix += 1;
+    nextSlug = `${baseSlug}-${suffix}`;
+  }
+
+  return nextSlug;
+};
+
 export const createProduct = async (req, res) => {
   try {
     const sellerId = req.user._id;
@@ -33,11 +70,11 @@ export const createProduct = async (req, res) => {
       isActive,
     } = req.body;
 
-    const finalSlug = typeof slug === "string" ? slug.trim().toLowerCase() : "";
+    const baseSlug = slugify(slug || name);
 
     if (
       !name ||
-      !finalSlug ||
+      !baseSlug ||
       !description ||
       !category ||
       price === undefined ||
@@ -45,7 +82,7 @@ export const createProduct = async (req, res) => {
     ) {
       return res.status(400).json({
         success: false,
-        message: "Name, slug, description, category, price and stock are required",
+        message: "Name, description, category, price and stock are required",
       });
     }
 
@@ -57,13 +94,7 @@ export const createProduct = async (req, res) => {
       });
     }
 
-    const existingSlug = await Product.findOne({ slug: finalSlug });
-    if (existingSlug) {
-      return res.status(400).json({
-        success: false,
-        message: "Product slug already exists",
-      });
-    }
+    const finalSlug = await getUniqueProductSlug(baseSlug);
 
     const product = await Product.create({
       seller: sellerId,
@@ -325,7 +356,7 @@ export const updateMyProduct = async (req, res) => {
     product.isAccepted = false;
 
     if (slug !== undefined) {
-      const nextSlug = typeof slug === "string" ? slug.trim().toLowerCase() : "";
+      const nextSlug = slugify(slug || product.name);
 
       if (!nextSlug) {
         return res.status(400).json({
@@ -334,19 +365,7 @@ export const updateMyProduct = async (req, res) => {
         });
       }
 
-      const slugExists = await Product.findOne({
-        slug: nextSlug,
-        _id: { $ne: product._id },
-      });
-
-      if (slugExists) {
-        return res.status(400).json({
-          success: false,
-          message: "Product slug already exists",
-        });
-      }
-
-      product.slug = nextSlug;
+      product.slug = await getUniqueProductSlug(nextSlug, product._id);
     }
 
     const updatedProduct = await product.save();
@@ -438,15 +457,11 @@ export const adminUpdateProduct = async (req, res) => {
     if (isFeatured !== undefined) product.isFeatured = isFeatured;
 
     if (slug !== undefined) {
-      const nextSlug = typeof slug === "string" ? slug.trim().toLowerCase() : "";
+      const nextSlug = slugify(slug || product.name);
       if (!nextSlug) {
         return res.status(400).json({ success: false, message: "Product slug is required" });
       }
-      const slugExists = await Product.findOne({ slug: nextSlug, _id: { $ne: product._id } });
-      if (slugExists) {
-        return res.status(400).json({ success: false, message: "Product slug already exists" });
-      }
-      product.slug = nextSlug;
+      product.slug = await getUniqueProductSlug(nextSlug, product._id);
     }
 
     const updatedProduct = await product.save();
