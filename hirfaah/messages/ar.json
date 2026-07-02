@@ -4,7 +4,9 @@
     "stores": "المتاجر",
     "categories": "الفئات",
     "login": "تسجيل الدخول",
-    "register": "إنشاء حساب"
+    "register": "إنشاء حساب",
+    "hello": "مرحباً، {name}",
+    "logout": "تسجيل الخروج"
   },
   "hero": {
     "badge": "حِرفة",

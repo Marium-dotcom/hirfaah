@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FiMenu, FiShoppingCart, FiX } from "react-icons/fi";
 import { useCart } from "@/context/CartContext";
 import { useTranslations } from "next-intl";
@@ -12,7 +12,22 @@ export default function Navbar() {
   const { cartCount } = useCart();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [user, setUser] = useState(null);
   const t = useTranslations("nav");
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("user");
+      if (stored) setUser(JSON.parse(stored));
+    } catch {}
+  }, []);
+
+  const logout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    setUser(null);
+    setMenuOpen(false);
+  };
 
   const NAV_LINKS = [
     { href: "/", label: t("home") },
@@ -61,18 +76,34 @@ export default function Navbar() {
           </Link>
 
           <div className="hidden items-center gap-2 lg:flex">
-            <Link
-              href="/login"
-              className="text-sm font-medium text-muted transition hover:text-primary"
-            >
-              {t("login")}
-            </Link>
-            <Link
-              href="/register"
-              className="border border-primary bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
-            >
-              {t("register")}
-            </Link>
+            {user ? (
+              <>
+                <span className="text-sm font-medium text-text">
+                  {t("hello", { name: user.name })}
+                </span>
+                <button
+                  onClick={logout}
+                  className="text-sm font-medium text-muted transition hover:text-primary"
+                >
+                  {t("logout")}
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="text-sm font-medium text-muted transition hover:text-primary"
+                >
+                  {t("login")}
+                </Link>
+                <Link
+                  href="/register"
+                  className="border border-primary bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+                >
+                  {t("register")}
+                </Link>
+              </>
+            )}
           </div>
 
           <button
@@ -101,21 +132,37 @@ export default function Navbar() {
               </Link>
             ))}
 
-            <div className="mt-2 flex gap-2 border-t border-border pt-3">
-              <Link
-                href="/login"
-                onClick={() => setMenuOpen(false)}
-                className="flex-1 border border-border py-2 text-center text-sm font-medium text-text transition hover:border-primary"
-              >
-                {t("login")}
-              </Link>
-              <Link
-                href="/register"
-                onClick={() => setMenuOpen(false)}
-                className="flex-1 border border-primary bg-primary py-2 text-center text-sm font-semibold text-white transition hover:opacity-90"
-              >
-                {t("register")}
-              </Link>
+            <div className="mt-2 border-t border-border pt-3">
+              {user ? (
+                <div className="flex flex-col gap-2">
+                  <p className="text-sm font-medium text-text">
+                    {t("hello", { name: user.name })}
+                  </p>
+                  <button
+                    onClick={logout}
+                    className="w-full border border-border py-2 text-center text-sm font-medium text-text transition hover:border-primary hover:text-primary"
+                  >
+                    {t("logout")}
+                  </button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <Link
+                    href="/login"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex-1 border border-border py-2 text-center text-sm font-medium text-text transition hover:border-primary"
+                  >
+                    {t("login")}
+                  </Link>
+                  <Link
+                    href="/register"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex-1 border border-primary bg-primary py-2 text-center text-sm font-semibold text-white transition hover:opacity-90"
+                  >
+                    {t("register")}
+                  </Link>
+                </div>
+              )}
             </div>
           </nav>
         </div>

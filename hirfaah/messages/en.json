@@ -4,7 +4,9 @@
     "stores": "Stores",
     "categories": "Categories",
     "login": "Login",
-    "register": "Register"
+    "register": "Register",
+    "hello": "Hello, {name}",
+    "logout": "Logout"
   },
   "hero": {
     "badge": "Hirfaah",
