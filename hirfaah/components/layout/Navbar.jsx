@@ -5,17 +5,20 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { FiMenu, FiShoppingCart, FiX } from "react-icons/fi";
 import { useCart } from "@/context/CartContext";
-
-const NAV_LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/stores", label: "Stores" },
-  { href: "/categories", label: "Categories" },
-];
+import { useTranslations } from "next-intl";
+import LocaleSwitcher from "./LocaleSwitcher";
 
 export default function Navbar() {
   const { cartCount } = useCart();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const t = useTranslations("nav");
+
+  const NAV_LINKS = [
+    { href: "/", label: t("home") },
+    { href: "/stores", label: t("stores") },
+    { href: "/categories", label: t("categories") },
+  ];
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-white">
@@ -26,11 +29,11 @@ export default function Navbar() {
           className="text-xl font-bold tracking-tight text-text hover:text-primary transition-colors"
         >
           حِرفة
-          <span className="ml-1 text-primary">Hirfaah</span>
+          <span className="ms-1 text-primary">Hirfaah</span>
         </Link>
 
         {/* Desktop nav */}
-        <nav className=" items-center gap-6 md:flex">
+        <nav className="items-center gap-6 md:flex">
           {NAV_LINKS.map(({ href, label }) => (
             <Link
               key={href}
@@ -45,7 +48,10 @@ export default function Navbar() {
         </nav>
 
         {/* Right side */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
+          {/* Language toggle */}
+          <LocaleSwitcher />
+
           {/* Cart */}
           <Link
             href="/cart"
@@ -65,15 +71,14 @@ export default function Navbar() {
               href="/login"
               className="text-sm font-medium text-muted transition hover:text-primary"
             >
-              Login
+              {t("login")}
             </Link>
             <Link
               href="/register"
               className="border border-primary bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
             >
-              Register
+              {t("register")}
             </Link>
-
           </div>
 
           {/* Mobile menu toggle */}
@@ -109,14 +114,14 @@ export default function Navbar() {
                 onClick={() => setMenuOpen(false)}
                 className="flex-1 border border-border py-2 text-center text-sm font-medium text-text transition hover:border-primary"
               >
-                Login
+                {t("login")}
               </Link>
               <Link
                 href="/register"
                 onClick={() => setMenuOpen(false)}
                 className="flex-1 border border-primary bg-primary py-2 text-center text-sm font-semibold text-white transition hover:opacity-90"
               >
-                Register
+                {t("register")}
               </Link>
             </div>
           </nav>

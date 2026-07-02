@@ -10,6 +10,20 @@ const categorySchema = new mongoose.Schema(
       maxlength: 50,
     },
 
+    nameAr: {
+      type: String,
+      trim: true,
+      maxlength: 50,
+      default: "",
+    },
+
+    descriptionAr: {
+      type: String,
+      trim: true,
+      maxlength: 200,
+      default: "",
+    },
+
     slug: {
       type: String,
       required: [true, "Category slug is required"],

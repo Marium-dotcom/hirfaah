@@ -3,16 +3,21 @@
 import Link from "next/link";
 import { useState } from "react";
 import { FiGrid } from "react-icons/fi";
+import { useLocale } from "next-intl";
+import { loc } from "@/lib/i18n";
 
 export default function CategoryCard({ category, childCount = 0, subcategories = [] }) {
+  const locale = useLocale();
   const [imgError, setImgError] = useState(false);
 
+  const name = loc(category, "name", locale);
+
   const subtitle =
-    category.description ||
+    loc(category, "description", locale) ||
     (subcategories.length > 0
       ? subcategories
           .slice(0, 2)
-          .map((s) => s.name)
+          .map((s) => loc(s, "name", locale))
           .join(", ")
       : childCount > 0
         ? `${childCount} subcategor${childCount === 1 ? "y" : "ies"}`
@@ -28,7 +33,7 @@ export default function CategoryCard({ category, childCount = 0, subcategories =
         {category.image && !imgError ? (
           <img
             src={category.image}
-            alt={category.name}
+            alt={name}
             onError={() => setImgError(true)}
             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
           />
@@ -42,7 +47,7 @@ export default function CategoryCard({ category, childCount = 0, subcategories =
       {/* Text */}
       <div className="px-1">
         <p className="text-sm font-semibold text-text group-hover:text-primary transition-colors">
-          {category.name}
+          {name}
         </p>
         {subtitle && (
           <p className="mt-0.5 text-xs text-muted line-clamp-1">{subtitle}</p>

@@ -16,9 +16,12 @@ export const createProduct = async (req, res) => {
 
     const {
       name,
+      nameAr,
       slug,
       shortDescription,
+      shortDescriptionAr,
       description,
+      descriptionAr,
       images,
       price,
       compareAtPrice,
@@ -67,9 +70,12 @@ export const createProduct = async (req, res) => {
       store: store._id,
       category,
       name,
+      nameAr,
       slug: finalSlug,
       shortDescription,
+      shortDescriptionAr,
       description,
+      descriptionAr,
       images,
       price,
       compareAtPrice,
@@ -275,9 +281,12 @@ export const updateMyProduct = async (req, res) => {
 
     const {
       name,
+      nameAr,
       slug,
       shortDescription,
+      shortDescriptionAr,
       description,
+      descriptionAr,
       images,
       price,
       compareAtPrice,
@@ -300,8 +309,11 @@ export const updateMyProduct = async (req, res) => {
     }
 
     if (name !== undefined) product.name = name;
+    if (nameAr !== undefined) product.nameAr = nameAr;
     if (shortDescription !== undefined) product.shortDescription = shortDescription;
+    if (shortDescriptionAr !== undefined) product.shortDescriptionAr = shortDescriptionAr;
     if (description !== undefined) product.description = description;
+    if (descriptionAr !== undefined) product.descriptionAr = descriptionAr;
     if (images !== undefined) product.images = images;
     if (price !== undefined) product.price = price;
     if (compareAtPrice !== undefined) product.compareAtPrice = compareAtPrice;
@@ -395,8 +407,8 @@ export const adminUpdateProduct = async (req, res) => {
     }
 
     const {
-      name, slug, shortDescription, description, images,
-      price, compareAtPrice, stock, sku, brand, tags,
+      name, nameAr, slug, shortDescription, shortDescriptionAr, description, descriptionAr,
+      images, price, compareAtPrice, stock, sku, brand, tags,
       category, isActive, isAccepted, isFeatured,
     } = req.body;
 
@@ -409,8 +421,11 @@ export const adminUpdateProduct = async (req, res) => {
     }
 
     if (name !== undefined) product.name = name;
+    if (nameAr !== undefined) product.nameAr = nameAr;
     if (shortDescription !== undefined) product.shortDescription = shortDescription;
+    if (shortDescriptionAr !== undefined) product.shortDescriptionAr = shortDescriptionAr;
     if (description !== undefined) product.description = description;
+    if (descriptionAr !== undefined) product.descriptionAr = descriptionAr;
     if (images !== undefined) product.images = images;
     if (price !== undefined) product.price = price;
     if (compareAtPrice !== undefined) product.compareAtPrice = compareAtPrice;

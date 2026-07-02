@@ -16,9 +16,12 @@ const slugify = (value) =>
 
 const emptyForm = {
   name: "",
+  nameAr: "",
   slug: "",
   shortDescription: "",
+  shortDescriptionAr: "",
   description: "",
+  descriptionAr: "",
   category: "",
   price: "",
   compareAtPrice: "",
@@ -96,9 +99,12 @@ export default function ProductForm() {
     try {
       const payload = {
         name: formData.name.trim(),
+        nameAr: formData.nameAr.trim(),
         slug: formData.slug.trim().toLowerCase(),
         shortDescription: formData.shortDescription.trim(),
+        shortDescriptionAr: formData.shortDescriptionAr.trim(),
         description: formData.description.trim(),
+        descriptionAr: formData.descriptionAr.trim(),
         category: formData.category,
         price: Number(formData.price),
         compareAtPrice: formData.compareAtPrice
@@ -149,6 +155,20 @@ export default function ProductForm() {
         </div>
 
         <div className="md:col-span-1">
+          <label className={labelClass}>
+            Arabic name <span className="text-xs text-muted">(اختياري)</span>
+          </label>
+          <input
+            name="nameAr"
+            dir="rtl"
+            value={formData.nameAr}
+            onChange={handleChange}
+            placeholder="اسم المنتج بالعربية"
+            className={inputClass}
+          />
+        </div>
+
+        <div className="md:col-span-1">
           <label className={labelClass}>Slug</label>
           <input
             name="slug"
@@ -160,7 +180,21 @@ export default function ProductForm() {
           />
         </div>
 
-        <div className="md:col-span-2">
+        <div className="md:col-span-1">
+          <label className={labelClass}>
+            Arabic short description <span className="text-xs text-muted">(اختياري)</span>
+          </label>
+          <input
+            name="shortDescriptionAr"
+            dir="rtl"
+            value={formData.shortDescriptionAr}
+            onChange={handleChange}
+            placeholder="وصف قصير بالعربية"
+            className={inputClass}
+          />
+        </div>
+
+        <div className="md:col-span-1">
           <label className={labelClass}>Short description</label>
           <input
             name="shortDescription"
@@ -171,7 +205,22 @@ export default function ProductForm() {
           />
         </div>
 
-        <div className="md:col-span-2">
+        <div className="md:col-span-1">
+          <label className={labelClass}>
+            Arabic description <span className="text-xs text-muted">(اختياري)</span>
+          </label>
+          <textarea
+            name="descriptionAr"
+            dir="rtl"
+            value={formData.descriptionAr}
+            onChange={handleChange}
+            placeholder="وصف المنتج بالعربية"
+            rows={5}
+            className={inputClass}
+          />
+        </div>
+
+        <div className="md:col-span-1">
           <label className={labelClass}>Description</label>
           <textarea
             name="description"

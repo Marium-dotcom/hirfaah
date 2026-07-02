@@ -5,8 +5,10 @@ import Link from "next/link";
 import { FiArrowRight } from "react-icons/fi";
 import { getFeaturedStores } from "@/lib/api/stores";
 import StoreCard from "@/components/shared/StoreCard";
+import { useTranslations } from "next-intl";
 
 export default function FeaturedStores() {
+  const t = useTranslations("featuredStores");
   const [stores, setStores] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -23,8 +25,8 @@ export default function FeaturedStores() {
       <section className="bg-bg py-10">
         <div className="mx-auto max-w-6xl px-4">
           <div className="mb-6">
-            <h2 className="text-2xl font-semibold text-text">Featured Sellers</h2>
-            <p className="mt-2 text-sm text-muted">Loading stores...</p>
+            <h2 className="text-2xl font-semibold text-text">{t("title")}</h2>
+            <p className="mt-2 text-sm text-muted">{t("loading")}</p>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[...Array(4)].map((_, i) => (
@@ -61,16 +63,14 @@ export default function FeaturedStores() {
       <div className="mx-auto max-w-6xl px-4">
         <div className="mb-6 flex items-end justify-between">
           <div>
-            <h2 className="text-2xl font-semibold text-text">Featured Sellers</h2>
-            <p className="mt-2 text-sm text-muted">
-              Hand-picked artisan storefronts from across Egypt.
-            </p>
+            <h2 className="text-2xl font-semibold text-text">{t("title")}</h2>
+            <p className="mt-2 text-sm text-muted">{t("subtitle")}</p>
           </div>
           <Link
             href="/stores"
             className="flex items-center gap-1 text-sm font-medium text-primary transition hover:opacity-80"
           >
-            View all
+            {t("cta")}
             <FiArrowRight size={14} />
           </Link>
         </div>

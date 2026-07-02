@@ -3,51 +3,39 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { useTranslations } from "next-intl";
 
-const slides = [
-  {
-    image:
-      "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=1600&q=80&auto=format&fit=crop",
-    title: "Handcrafted with heart",
-    subtitle: "Authentic pottery and ceramics shaped by Egyptian artisans",
-  },
-  {
-    image:
-      "https://images.unsplash.com/photo-1528283648649-33347faa5d9e?w=1600&q=80&auto=format&fit=crop",
-    title: "Every piece has a story",
-    subtitle: "From the potter's wheel to your home, made by hand",
-  },
-  {
-    image:
-      "https://images.unsplash.com/photo-1606722590583-6951b5ea92ad?w=1600&q=80&auto=format&fit=crop",
-    title: "Jewelry made with care",
-    subtitle: "Discover handmade jewelry from small Egyptian workshops",
-  },
-  {
-    image:
-      "https://images.unsplash.com/photo-1601979031925-424e53b6caaa?w=1600&q=80&auto=format&fit=crop",
-    title: "Crafted leather, made to last",
-    subtitle: "Support local artisans keeping traditional leatherwork alive",
-  },
+const SLIDE_IMAGES = [
+  "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=1600&q=80&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1528283648649-33347faa5d9e?w=1600&q=80&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1606722590583-6951b5ea92ad?w=1600&q=80&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1601979031925-424e53b6caaa?w=1600&q=80&auto=format&fit=crop",
 ];
 
 export default function HeroCarousel() {
+  const t = useTranslations("hero");
+  const slideTexts = t.raw("slides");
   const [activeIndex, setActiveIndex] = useState(0);
+
+  const slides = SLIDE_IMAGES.map((image, i) => ({
+    image,
+    title: slideTexts[i].title,
+    subtitle: slideTexts[i].subtitle,
+  }));
 
   useEffect(() => {
     const timer = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % slides.length);
     }, 6000);
-
     return () => clearInterval(timer);
-  }, []);
+  }, [slides.length]);
 
   const goTo = (index) => {
     setActiveIndex((index + slides.length) % slides.length);
   };
 
   return (
-    <section className="relative h-[70vh] min-h-[420px] w-full overflow-hidden bg-text">
+    <section className="relative h-[70vh] min-h-105 w-full overflow-hidden bg-text">
       {slides.map((slide, index) => (
         <div
           key={slide.image}
@@ -68,7 +56,7 @@ export default function HeroCarousel() {
         <div className="mx-auto w-full max-w-6xl">
           <div className="max-w-xl">
             <span className="text-xs font-semibold tracking-[0.3em] text-primary uppercase">
-              Hirfaah
+              {t("badge")}
             </span>
             <h1 className="mt-4 text-4xl font-semibold text-white sm:text-5xl">
               {slides[activeIndex].title}
@@ -81,7 +69,7 @@ export default function HeroCarousel() {
               href="#categories"
               className="mt-8 inline-flex items-center border border-primary bg-primary px-6 py-3 text-sm font-medium text-text transition hover:opacity-90"
             >
-              Shop handmade products
+              {t("cta")}
             </Link>
           </div>
         </div>
@@ -91,7 +79,7 @@ export default function HeroCarousel() {
         type="button"
         onClick={() => goTo(activeIndex - 1)}
         aria-label="Previous slide"
-        className="absolute left-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center border border-white/40 bg-black/30 text-white transition hover:bg-black/50"
+        className="absolute inset-s-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center border border-white/40 bg-black/30 text-white transition hover:bg-black/50"
       >
         <FiChevronLeft size={20} />
       </button>
@@ -100,7 +88,7 @@ export default function HeroCarousel() {
         type="button"
         onClick={() => goTo(activeIndex + 1)}
         aria-label="Next slide"
-        className="absolute right-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center border border-white/40 bg-black/30 text-white transition hover:bg-black/50"
+        className="absolute inset-e-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center border border-white/40 bg-black/30 text-white transition hover:bg-black/50"
       >
         <FiChevronRight size={20} />
       </button>

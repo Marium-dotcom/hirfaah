@@ -18,6 +18,20 @@ const storeSchema = new mongoose.Schema(
       maxlength: 100,
     },
 
+    nameAr: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+      default: "",
+    },
+
+    descriptionAr: {
+      type: String,
+      trim: true,
+      maxlength: 1000,
+      default: "",
+    },
+
     slug: {
       type: String,
       required: [true, "Store slug is required"],

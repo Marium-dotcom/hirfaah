@@ -22,6 +22,14 @@ export const createCategory = (payload) => {
   });
 };
 
+export const updateCategory = (categoryId, payload) => {
+  return apiRequest(`/categories/${categoryId}`, {
+    method: "PUT",
+    body: payload,
+    auth: true,
+  });
+};
+
 export const deleteCategory = (categoryId) => {
   return apiRequest(`/categories/${categoryId}`, {
     method: "DELETE",

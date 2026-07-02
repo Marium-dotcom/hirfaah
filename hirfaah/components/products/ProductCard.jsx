@@ -3,9 +3,12 @@
 import Link from "next/link";
 import { FiShoppingBag, FiShoppingCart, FiStar } from "react-icons/fi";
 import { useCart } from "@/context/CartContext";
+import { useLocale } from "next-intl";
+import { loc } from "@/lib/i18n";
 
 export default function ProductCard({ product }) {
   const { addToCart } = useCart();
+  const locale = useLocale();
   const image = product.images?.[0]?.url;
 
   const hasDiscount =
@@ -44,7 +47,7 @@ export default function ProductCard({ product }) {
           {/* Name + rating */}
           <div className="flex items-start justify-between gap-2">
             <h3 className="line-clamp-2 text-sm text-text leading-snug">
-              {product.name}
+              {loc(product, "name", locale)}
             </h3>
             {product.averageRating > 0 && (
               <span className="flex shrink-0 items-center gap-0.5 text-xs text-muted">
@@ -75,7 +78,7 @@ export default function ProductCard({ product }) {
           className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-primary py-2 text-xs font-semibold text-primary transition hover:bg-primary hover:text-white"
         >
           <FiShoppingCart size={13} />
-          Add to cart
+          {locale === "ar" ? "أضف للسلة" : "Add to cart"}
         </button>
       </div>
     </div>

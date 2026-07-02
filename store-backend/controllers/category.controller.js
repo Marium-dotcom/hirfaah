@@ -2,7 +2,7 @@ import Category from "../models/category.model.js";
 
 export const createCategory = async (req, res, next) => {
   try {
-    const { name, slug, image, parent, isActive } = req.body;
+    const { name, nameAr, slug, image, parent, isActive, descriptionAr } = req.body;
 
     if (!name || !slug) {
       const error = new Error("Name and slug are required");
@@ -32,6 +32,8 @@ export const createCategory = async (req, res, next) => {
 
     const category = await Category.create({
       name: name.trim(),
+      nameAr: nameAr?.trim() || "",
+      descriptionAr: descriptionAr?.trim() || "",
       slug: slug.trim().toLowerCase(),
       image: image || null,
       parent: parent || null,
@@ -88,7 +90,7 @@ export const getCategoryById = async (req, res, next) => {
 
 export const updateCategory = async (req, res, next) => {
   try {
-    const { name, slug, image, parent, isActive } = req.body;
+    const { name, nameAr, descriptionAr, slug, image, parent, isActive } = req.body;
 
     const category = await Category.findById(req.params.id);
 
@@ -155,6 +157,9 @@ export const updateCategory = async (req, res, next) => {
     if (typeof isActive === "boolean") {
       category.isActive = isActive;
     }
+
+    if (nameAr !== undefined) category.nameAr = nameAr;
+    if (descriptionAr !== undefined) category.descriptionAr = descriptionAr;
 
     const updatedCategory = await category.save();
 

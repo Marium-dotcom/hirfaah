@@ -6,8 +6,10 @@ import { createStore, getMyStore, updateMyStore } from "@/lib/api/stores";
 
 const emptyForm = {
   name: "",
+  nameAr: "",
   slug: "",
   description: "",
+  descriptionAr: "",
   contactEmail: "",
   contactPhone: "",
   address: {
@@ -58,8 +60,10 @@ export default function StoreForm() {
         setMode("edit");
         setFormData({
           name: store.name || "",
+          nameAr: store.nameAr || "",
           slug: store.slug || "",
           description: store.description || "",
+          descriptionAr: store.descriptionAr || "",
           contactEmail: store.contactEmail || "",
           contactPhone: store.contactPhone || "",
           address: { ...emptyForm.address, ...store.address },
@@ -105,8 +109,10 @@ export default function StoreForm() {
 
     const payload = {
       name: formData.name.trim(),
+      nameAr: formData.nameAr.trim(),
       slug: formData.slug.trim().toLowerCase(),
       description: formData.description.trim(),
+      descriptionAr: formData.descriptionAr.trim(),
       contactEmail: formData.contactEmail.trim(),
       contactPhone: formData.contactPhone.trim(),
       address: formData.address,
@@ -180,6 +186,20 @@ export default function StoreForm() {
           </div>
 
           <div>
+            <label className={labelClass}>
+              Arabic name <span className="text-xs text-muted">(اختياري)</span>
+            </label>
+            <input
+              name="nameAr"
+              dir="rtl"
+              value={formData.nameAr}
+              onChange={handleChange}
+              placeholder="اسم المتجر بالعربية"
+              className={inputClass}
+            />
+          </div>
+
+          <div>
             <label className={labelClass}>Slug</label>
             <input
               name="slug"
@@ -191,16 +211,33 @@ export default function StoreForm() {
           </div>
         </div>
 
-        <div>
-          <label className={labelClass}>Description</label>
-          <textarea
-            name="description"
-            value={formData.description}
-            onChange={handleChange}
-            rows={3}
-            placeholder="Tell customers about your craft and what makes it special"
-            className={inputClass}
-          />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className={labelClass}>Description</label>
+            <textarea
+              name="description"
+              value={formData.description}
+              onChange={handleChange}
+              rows={3}
+              placeholder="Tell customers about your craft and what makes it special"
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label className={labelClass}>
+              Arabic description <span className="text-xs text-muted">(اختياري)</span>
+            </label>
+            <textarea
+              name="descriptionAr"
+              dir="rtl"
+              value={formData.descriptionAr}
+              onChange={handleChange}
+              rows={3}
+              placeholder="وصف المتجر بالعربية"
+              className={inputClass}
+            />
+          </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">

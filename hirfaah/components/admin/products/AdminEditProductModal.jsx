@@ -18,9 +18,12 @@ const labelClass = "mb-1.5 block text-xs font-medium text-muted uppercase tracki
 export default function AdminEditProductModal({ product, onClose, onSaved }) {
   const [formData, setFormData] = useState({
     name: product.name ?? "",
+    nameAr: product.nameAr ?? "",
     slug: product.slug ?? "",
     shortDescription: product.shortDescription ?? "",
+    shortDescriptionAr: product.shortDescriptionAr ?? "",
     description: product.description ?? "",
+    descriptionAr: product.descriptionAr ?? "",
     category: product.category?._id ?? product.category ?? "",
     price: product.price ?? "",
     compareAtPrice: product.compareAtPrice ?? "",
@@ -62,9 +65,12 @@ export default function AdminEditProductModal({ product, onClose, onSaved }) {
     try {
       const data = await adminUpdateProduct(product._id, {
         name: formData.name.trim(),
+        nameAr: formData.nameAr.trim(),
         slug: formData.slug.trim().toLowerCase(),
         shortDescription: formData.shortDescription.trim(),
+        shortDescriptionAr: formData.shortDescriptionAr.trim(),
         description: formData.description.trim(),
+        descriptionAr: formData.descriptionAr.trim(),
         category: formData.category,
         price: Number(formData.price),
         compareAtPrice: formData.compareAtPrice ? Number(formData.compareAtPrice) : 0,
@@ -106,16 +112,35 @@ export default function AdminEditProductModal({ product, onClose, onSaved }) {
             <input name="name" value={formData.name} onChange={handleChange} onBlur={handleNameBlur} required className={inputClass} />
           </div>
           <div>
+            <label className={labelClass}>
+              Arabic name <span className="text-muted normal-case">(اختياري)</span>
+            </label>
+            <input name="nameAr" dir="rtl" value={formData.nameAr} onChange={handleChange} placeholder="اسم المنتج بالعربية" className={inputClass} />
+          </div>
+
+          <div>
             <label className={labelClass}>Slug</label>
             <input name="slug" value={formData.slug} onChange={handleChange} required className={inputClass} />
           </div>
+          <div>
+            <label className={labelClass}>
+              Arabic short desc <span className="text-muted normal-case">(اختياري)</span>
+            </label>
+            <input name="shortDescriptionAr" dir="rtl" value={formData.shortDescriptionAr} onChange={handleChange} placeholder="وصف قصير بالعربية" className={inputClass} />
+          </div>
 
-          <div className="col-span-2">
+          <div>
             <label className={labelClass}>Short description</label>
             <input name="shortDescription" value={formData.shortDescription} onChange={handleChange} className={inputClass} />
           </div>
+          <div>
+            <label className={labelClass}>
+              Arabic description <span className="text-muted normal-case">(اختياري)</span>
+            </label>
+            <textarea name="descriptionAr" dir="rtl" value={formData.descriptionAr} onChange={handleChange} placeholder="وصف المنتج بالعربية" rows={4} className={inputClass} />
+          </div>
 
-          <div className="col-span-2">
+          <div>
             <label className={labelClass}>Description</label>
             <textarea name="description" value={formData.description} onChange={handleChange} required rows={4} className={inputClass} />
           </div>

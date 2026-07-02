@@ -16,7 +16,9 @@ const slugify = (value) =>
 export default function CreateCategoryForm() {
   const [formData, setFormData] = useState({
     name: "",
+    nameAr: "",
     slug: "",
+    descriptionAr: "",
     parent: "",
     isActive: true,
   });
@@ -71,7 +73,9 @@ export default function CreateCategoryForm() {
     try {
       const payload = {
         name: formData.name.trim(),
+        nameAr: formData.nameAr.trim(),
         slug: formData.slug.trim().toLowerCase(),
+        descriptionAr: formData.descriptionAr.trim(),
         image: imageUrl || null,
         parent: formData.parent || null,
         isActive: formData.isActive,
@@ -80,7 +84,7 @@ export default function CreateCategoryForm() {
       const data = await createCategory(payload);
 
       setMessage(data.message || "Category created successfully");
-      setFormData({ name: "", slug: "", parent: "", isActive: true });
+      setFormData({ name: "", nameAr: "", slug: "", descriptionAr: "", parent: "", isActive: true });
       setImageUrl("");
 
       setCategories((prev) => [data.category, ...prev]);
@@ -126,6 +130,41 @@ export default function CreateCategoryForm() {
               className="w-full py-3 text-sm text-text placeholder:text-muted outline-none"
             />
           </div>
+        </div>
+
+        <div>
+          <label htmlFor="nameAr" className="mb-2 block text-sm font-medium text-text">
+            Arabic name <span className="text-xs text-muted">(اختياري)</span>
+          </label>
+          <div className="flex items-center border border-border bg-white px-3 focus-within:border-primary">
+            <FiFolder className="mr-2 shrink-0 text-muted" size={18} />
+            <input
+              id="nameAr"
+              name="nameAr"
+              type="text"
+              dir="rtl"
+              value={formData.nameAr}
+              onChange={handleChange}
+              placeholder="اسم الفئة بالعربية"
+              className="w-full py-3 text-sm text-text placeholder:text-muted outline-none"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="descriptionAr" className="mb-2 block text-sm font-medium text-text">
+            Arabic description <span className="text-xs text-muted">(اختياري)</span>
+          </label>
+          <input
+            id="descriptionAr"
+            name="descriptionAr"
+            type="text"
+            dir="rtl"
+            value={formData.descriptionAr}
+            onChange={handleChange}
+            placeholder="وصف الفئة بالعربية"
+            className="w-full border border-border bg-white px-3 py-3 text-sm text-text placeholder:text-muted outline-none focus:border-primary"
+          />
         </div>
 
         <div>

@@ -47,6 +47,27 @@ const productSchema = new mongoose.Schema(
       maxlength: 120,
     },
 
+    nameAr: {
+      type: String,
+      trim: true,
+      maxlength: 120,
+      default: "",
+    },
+
+    shortDescriptionAr: {
+      type: String,
+      trim: true,
+      maxlength: 300,
+      default: "",
+    },
+
+    descriptionAr: {
+      type: String,
+      trim: true,
+      maxlength: 5000,
+      default: "",
+    },
+
     slug: {
       type: String,
       required: [true, "Product slug is required"],

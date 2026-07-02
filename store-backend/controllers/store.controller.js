@@ -23,8 +23,10 @@ export const createStore = async (req, res) => {
 
     const {
       name,
+      nameAr,
       slug,
       description,
+      descriptionAr,
       contactEmail,
       contactPhone,
       address,
@@ -47,8 +49,10 @@ export const createStore = async (req, res) => {
     const store = await Store.create({
       owner: userId,
       name,
+      nameAr: nameAr || "",
       slug: finalSlug,
       description,
+      descriptionAr: descriptionAr || "",
       contactEmail,
       contactPhone,
       address,
@@ -174,8 +178,10 @@ export const updateMyStore = async (req, res) => {
 
     const {
       name,
+      nameAr,
       slug,
       description,
+      descriptionAr,
       contactEmail,
       contactPhone,
       address,
@@ -187,7 +193,9 @@ export const updateMyStore = async (req, res) => {
     } = req.body;
 
     if (name !== undefined) store.name = name;
+    if (nameAr !== undefined) store.nameAr = nameAr;
     if (description !== undefined) store.description = description;
+    if (descriptionAr !== undefined) store.descriptionAr = descriptionAr;
     if (contactEmail !== undefined) store.contactEmail = contactEmail;
     if (contactPhone !== undefined) store.contactPhone = contactPhone;
     if (address !== undefined) store.address = { ...store.address, ...address };
@@ -256,8 +264,10 @@ export const updateStore = async (req, res) => {
 
     const {
       name,
+      nameAr,
       slug,
       description,
+      descriptionAr,
       contactEmail,
       contactPhone,
       address,
@@ -271,7 +281,9 @@ export const updateStore = async (req, res) => {
     } = req.body;
 
     if (name !== undefined) store.name = name;
+    if (nameAr !== undefined) store.nameAr = nameAr;
     if (description !== undefined) store.description = description;
+    if (descriptionAr !== undefined) store.descriptionAr = descriptionAr;
     if (contactEmail !== undefined) store.contactEmail = contactEmail;
     if (contactPhone !== undefined) store.contactPhone = contactPhone;
     if (address !== undefined) store.address = { ...store.address, ...address };

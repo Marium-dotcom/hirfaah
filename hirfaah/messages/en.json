@@ -1,0 +1,112 @@
+{
+  "nav": {
+    "home": "Home",
+    "stores": "Stores",
+    "categories": "Categories",
+    "login": "Login",
+    "register": "Register"
+  },
+  "hero": {
+    "badge": "Hirfaah",
+    "cta": "Shop handmade products",
+    "slides": [
+      {
+        "title": "Handcrafted with heart",
+        "subtitle": "Authentic pottery and ceramics shaped by Egyptian artisans"
+      },
+      {
+        "title": "Every piece has a story",
+        "subtitle": "From the potter's wheel to your home, made by hand"
+      },
+      {
+        "title": "Jewelry made with care",
+        "subtitle": "Discover handmade jewelry from small Egyptian workshops"
+      },
+      {
+        "title": "Crafted leather, made to last",
+        "subtitle": "Support local artisans keeping traditional leatherwork alive"
+      }
+    ]
+  },
+  "categories": {
+    "title": "Shop by category",
+    "subtitle": "Browse the main categories available in the store.",
+    "loading": "Loading categories...",
+    "empty": "No categories found."
+  },
+  "featuredProducts": {
+    "title": "Featured Products",
+    "subtitle": "Handpicked pieces from our best artisans.",
+    "cta": "Browse all",
+    "loading": "Loading..."
+  },
+  "featuredStores": {
+    "title": "Featured Sellers",
+    "subtitle": "Hand-picked artisan storefronts from across Egypt.",
+    "cta": "View all",
+    "loading": "Loading stores..."
+  },
+  "about": {
+    "label": "Our story",
+    "title": "A marketplace for Egypt's finest hands",
+    "description": "Hirfaah brings independent artisans and small workshops from across Egypt under one roof — pottery, textiles, jewelry, leatherwork and more. No mass production, no imitations. Just real heritage, made to last.",
+    "stats": {
+      "artisans": "Artisans",
+      "items": "Handmade items",
+      "governorates": "Governorates",
+      "authentic": "Authentic"
+    },
+    "highlights": {
+      "handmade": {
+        "title": "100% Handmade",
+        "desc": "Every piece is crafted by hand, never mass-produced in a factory."
+      },
+      "egyptian": {
+        "title": "Proudly Egyptian",
+        "desc": "Sourced directly from artisans and small workshops across Egypt."
+      },
+      "verified": {
+        "title": "Verified Vendors",
+        "desc": "Each seller on Hirfaah is reviewed to guarantee authenticity."
+      },
+      "shipping": {
+        "title": "Ships Nationwide",
+        "desc": "We connect buyers all over Egypt with makers in every corner of the country."
+      }
+    }
+  },
+  "services": {
+    "label": "Our Services",
+    "title": "What makes Hirfaah different",
+    "subtitle": "We connect you with Egypt's artisans and give every vendor the tools to share their craft with the world.",
+    "items": {
+      "marketplace": {
+        "title": "Curated Marketplace",
+        "desc": "Browse handpicked, authentic handmade products from vetted vendors across Egypt."
+      },
+      "vendors": {
+        "title": "Multi-Vendor Platform",
+        "desc": "Every artisan runs their own storefront, so you shop directly from the maker."
+      },
+      "authenticity": {
+        "title": "Authenticity Guaranteed",
+        "desc": "Each vendor and product is verified to ensure genuine, locally crafted work."
+      },
+      "delivery": {
+        "title": "Reliable Delivery",
+        "desc": "Secure packaging and tracked shipping, delivered safely across Egypt."
+      }
+    }
+  },
+  "seller": {
+    "label": "Become a Seller",
+    "title": "Share your craft with all of Egypt",
+    "description": "Hirfaah gives artisans and small workshops a dedicated storefront to sell authentic handmade products. Join our community of makers and turn your craft into a thriving business.",
+    "perks": [
+      "Open your own storefront in minutes",
+      "Reach customers across all of Egypt",
+      "Keep full control of your products and prices"
+    ],
+    "cta": "Apply to sell"
+  }
+}

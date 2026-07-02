@@ -3,8 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { getCategories } from "@/lib/api/categories";
 import CategoryCard from "@/components/shared/CategoryCard";
+import { useTranslations } from "next-intl";
 
 export default function HomeCategories() {
+  const t = useTranslations("categories");
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -48,8 +50,8 @@ export default function HomeCategories() {
       <section className="bg-bg py-10">
         <div className="mx-auto max-w-6xl px-4">
           <div className="mb-6">
-            <h2 className="text-2xl font-semibold text-text">Shop by category</h2>
-            <p className="mt-2 text-sm text-muted">Loading categories...</p>
+            <h2 className="text-2xl font-semibold text-text">{t("title")}</h2>
+            <p className="mt-2 text-sm text-muted">{t("loading")}</p>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -85,15 +87,13 @@ export default function HomeCategories() {
     <section id="categories" className="bg-bg py-10">
       <div className="mx-auto max-w-6xl px-4">
         <div className="mb-6">
-          <h2 className="text-2xl font-semibold text-text">Shop by category</h2>
-          <p className="mt-2 text-sm text-muted">
-            Browse the main categories available in the store.
-          </p>
+          <h2 className="text-2xl font-semibold text-text">{t("title")}</h2>
+          <p className="mt-2 text-sm text-muted">{t("subtitle")}</p>
         </div>
 
         {rootCategories.length === 0 ? (
           <div className="border border-border bg-white px-4 py-6 text-sm text-muted">
-            No categories found.
+            {t("empty")}
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

@@ -6,10 +6,12 @@ import {
   FiBook,
   FiChevronDown,
   FiChevronRight,
+  FiEdit2,
   FiFolder,
 } from "react-icons/fi";
 import { deleteCategory, getCategories } from "@/lib/api/categories";
 import ConfirmModal from "@/components/ui/ConfirmModal";
+import EditCategoryModal from "./EditCategoryModal";
 
 export default function CategoriesList() {
   const [categories, setCategories] = useState([]);
@@ -19,6 +21,7 @@ export default function CategoriesList() {
   const [pendingId, setPendingId] = useState(null);
   const [categoryToDelete, setCategoryToDelete] = useState(null);
   const [expandedIds, setExpandedIds] = useState(new Set());
+  const [categoryToEdit, setCategoryToEdit] = useState(null);
 
   const parentCategories = useMemo(
     () => categories.filter((category) => !category.parent),
@@ -71,6 +74,14 @@ export default function CategoriesList() {
   useEffect(() => {
     fetchCategories();
   }, []);
+
+  const handleEditSaved = (updatedCategory) => {
+    setCategories((prev) =>
+      prev.map((c) => (c._id === updatedCategory._id ? updatedCategory : c))
+    );
+    setCategoryToEdit(null);
+    setMessage("Category updated successfully");
+  };
 
   const handleDeleteConfirm = async () => {
     if (!categoryToDelete) return;
@@ -164,13 +175,21 @@ export default function CategoriesList() {
                     </span>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-4">
+                  <div className="flex shrink-0 items-center gap-3">
                     <span className="hidden text-xs text-muted sm:inline">
                       {category.slug}
                     </span>
                     <span className="text-xs text-muted">
                       {category.isActive ? "Active" : "Inactive"}
                     </span>
+                    <button
+                      type="button"
+                      onClick={() => setCategoryToEdit(category)}
+                      className="flex items-center gap-1 border border-border px-3 py-1.5 text-xs font-medium text-text transition hover:border-primary hover:text-primary"
+                    >
+                      <FiEdit2 size={12} />
+                      Edit
+                    </button>
                     <button
                       type="button"
                       disabled={isPending}
@@ -197,13 +216,21 @@ export default function CategoriesList() {
                             <span className="truncate text-text">{child.name}</span>
                           </div>
 
-                          <div className="flex shrink-0 items-center gap-4">
+                          <div className="flex shrink-0 items-center gap-3">
                             <span className="hidden text-xs text-muted sm:inline">
                               {child.slug}
                             </span>
                             <span className="text-xs text-muted">
                               {child.isActive ? "Active" : "Inactive"}
                             </span>
+                            <button
+                              type="button"
+                              onClick={() => setCategoryToEdit(child)}
+                              className="flex items-center gap-1 border border-border px-3 py-1.5 text-xs font-medium text-text transition hover:border-primary hover:text-primary"
+                            >
+                              <FiEdit2 size={12} />
+                              Edit
+                            </button>
                             <button
                               type="button"
                               disabled={isChildPending}
@@ -236,6 +263,15 @@ export default function CategoriesList() {
         onConfirm={handleDeleteConfirm}
         onCancel={() => setCategoryToDelete(null)}
       />
+
+      {categoryToEdit && (
+        <EditCategoryModal
+          category={categoryToEdit}
+          allCategories={categories}
+          onClose={() => setCategoryToEdit(null)}
+          onSaved={handleEditSaved}
+        />
+      )}
     </div>
   );
 }

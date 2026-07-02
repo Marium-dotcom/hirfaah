@@ -3,14 +3,19 @@
 import Link from "next/link";
 import { useState } from "react";
 import { FiHome, FiMapPin, FiStar } from "react-icons/fi";
+import { useLocale } from "next-intl";
+import { loc } from "@/lib/i18n";
 
 export default function StoreCard({ store }) {
+  const locale = useLocale();
   const [bannerError, setBannerError] = useState(false);
   const [logoError, setLogoError] = useState(false);
 
   const city = store.address?.city;
   const country = store.address?.country || "Egypt";
   const location = city ? `${city}, ${country}` : country;
+  const name = loc(store, "name", locale);
+  const description = loc(store, "description", locale);
 
   return (
     <Link
@@ -22,7 +27,7 @@ export default function StoreCard({ store }) {
         {store.banner?.url && !bannerError ? (
           <img
             src={store.banner.url}
-            alt={store.name}
+            alt={name}
             onError={() => setBannerError(true)}
             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
           />
@@ -60,7 +65,7 @@ export default function StoreCard({ store }) {
 
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-text transition-colors group-hover:text-primary">
-              {store.name}
+              {name}
             </p>
             <p className="flex items-center gap-0.5 text-xs text-muted">
               <FiMapPin size={10} className="shrink-0" />
@@ -76,9 +81,9 @@ export default function StoreCard({ store }) {
           )}
         </div>
 
-        {store.description && (
+        {description && (
           <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted">
-            {store.description}
+            {description}
           </p>
         )}
       </div>
