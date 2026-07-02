@@ -5,6 +5,7 @@ import { FiShoppingBag, FiShoppingCart, FiStar } from "react-icons/fi";
 import { useCart } from "@/context/CartContext";
 import { useLocale } from "next-intl";
 import { loc } from "@/lib/i18n";
+import Image from "next/image";
 
 export default function ProductCard({ product }) {
   const { addToCart } = useCart();
@@ -24,7 +25,9 @@ export default function ProductCard({ product }) {
       <Link href={`/products/${product.slug}`} className="block">
         <div className="relative aspect-square w-full overflow-hidden bg-primary/10">
           {image ? (
-            <img
+            <Image
+            height={500}
+            width={500}
               src={image}
               alt={product.name}
               className="h-full w-full object-cover transition duration-500 group-hover:scale-105"

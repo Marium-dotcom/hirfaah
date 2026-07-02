@@ -3,6 +3,7 @@ import { FiHome, FiPackage, FiTag } from "react-icons/fi";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getProductBySlug } from "@/lib/api/products";
 import ProductGallery from "@/components/products/ProductGallery";
+import ProductActions from "@/components/products/ProductActions";
 import { loc } from "@/lib/i18n";
 
 export default async function ProductDetailsPage({ params }) {
@@ -96,6 +97,8 @@ export default async function ProductDetailsPage({ params }) {
                 ? t("stock.inStock", { stock: product.stock })
                 : t("stock.outOfStock")}
             </p>
+
+            <ProductActions product={product} inStock={inStock} />
 
             {product.store?.slug && (
               <Link

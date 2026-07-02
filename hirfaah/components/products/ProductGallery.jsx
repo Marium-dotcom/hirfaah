@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { FiShoppingBag } from "react-icons/fi";
 
 export default function ProductGallery({ images, name }) {
@@ -9,12 +10,15 @@ export default function ProductGallery({ images, name }) {
 
   return (
     <div>
-      <div className="aspect-square w-full overflow-hidden border border-border bg-primary/5">
+      <div className="relative aspect-square w-full overflow-hidden border border-border bg-primary/5">
         {activeImage?.url ? (
-          <img
+          <Image
             src={activeImage.url}
             alt={name}
-            className="h-full w-full object-cover"
+            fill
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            priority
+            className="object-cover"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center">
@@ -30,14 +34,16 @@ export default function ProductGallery({ images, name }) {
               key={image.url || index}
               type="button"
               onClick={() => setActiveIndex(index)}
-              className={`aspect-square overflow-hidden border bg-primary/5 transition ${
+              className={`relative aspect-square overflow-hidden border bg-primary/5 transition ${
                 index === activeIndex ? "border-primary" : "border-border hover:border-primary/50"
               }`}
             >
-              <img
+              <Image
                 src={image.url}
                 alt={`${name} ${index + 1}`}
-                className="h-full w-full object-cover"
+                fill
+                sizes="(max-width: 1024px) 20vw, 10vw"
+                className="object-cover"
               />
             </button>
           ))}

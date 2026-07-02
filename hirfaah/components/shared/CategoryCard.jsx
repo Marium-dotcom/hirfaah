@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import { FiGrid } from "react-icons/fi";
 import { useLocale } from "next-intl";
@@ -29,13 +30,15 @@ export default function CategoryCard({ category, childCount = 0, subcategories =
       className="group flex flex-col gap-3"
     >
       {/* Image */}
-      <div className="aspect-3/4 w-full overflow-hidden rounded-xl bg-primary/10">
+      <div className="relative aspect-3/4 w-full overflow-hidden rounded-xl bg-primary/10">
         {category.image && !imgError ? (
-          <img
+          <Image
             src={category.image}
             alt={name}
+            fill
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             onError={() => setImgError(true)}
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            className="object-cover transition duration-500 group-hover:scale-105"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center">

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { FiAward, FiHeart, FiMapPin, FiPackage } from "react-icons/fi";
 import { getTranslations } from "next-intl/server";
 
@@ -72,11 +73,13 @@ export default async function AboutUs() {
           {/* Image mosaic */}
           <div className="grid grid-cols-2 gap-3">
             {PHOTOS.map((photo, i) => (
-              <div key={i} className="aspect-square overflow-hidden rounded-2xl bg-primary/10">
-                <img
+              <div key={i} className="relative aspect-square overflow-hidden rounded-2xl bg-primary/10">
+                <Image
                   src={photo.src}
                   alt={photo.alt}
-                  className="h-full w-full object-cover transition duration-500 hover:scale-105"
+                  fill
+                  sizes="(max-width: 1024px) 50vw, 25vw"
+                  className="object-cover transition duration-500 hover:scale-105"
                 />
               </div>
             ))}

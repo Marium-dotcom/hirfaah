@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   FiArrowLeft,
   FiCheck,
@@ -305,7 +306,7 @@ export default function GuestCheckoutForm() {
                     <li key={item._id} className="flex gap-3 px-5 py-3">
                       <div className="relative h-14 w-14 shrink-0 overflow-hidden bg-primary/10">
                         {image ? (
-                          <img src={image} alt={name} className="h-full w-full object-cover" />
+                          <Image src={image} alt={name} fill sizes="56px" className="object-cover" />
                         ) : (
                           <div className="flex h-full w-full items-center justify-center">
                             <FiShoppingBag size={18} className="text-muted" />

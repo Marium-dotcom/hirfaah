@@ -82,7 +82,9 @@
     },
     "soldBy": "Sold by",
     "sku": "SKU",
-    "description": "Description"
+    "description": "Description",
+    "addToCart": "Add to cart",
+    "buyNow": "Buy now"
   },
   "storeDetails": {
     "notFound": {
@@ -274,11 +276,90 @@
       "front": { "label": "National ID — front", "cta": "Click to upload front side" },
       "back": { "label": "National ID — back", "cta": "Click to upload back side" }
     },
-    "terms": "I confirm that the information provided is accurate and I agree to Hirfaah's seller terms and verification process.",
+    "terms": "I confirm that the information provided is accurate and I agree to <link>Hirfaah's seller terms and verification process</link>.",
     "nav": {
       "back": "Back",
       "next": "Next",
       "submit": "Submit application"
     }
+  },
+  "sellerTerms": {
+    "label": "Legal",
+    "title": "Seller Terms & Verification Process",
+    "updated": "Last updated: July 2026",
+    "intro": "These terms explain what we expect from sellers on Hirfaah and how our verification process works. By submitting a seller application, you agree to the terms below.",
+    "sections": {
+      "eligibility": {
+        "title": "Eligibility",
+        "items": [
+          "You must be at least 18 years old to sell on Hirfaah.",
+          "You must be based in Egypt and hold a valid Egyptian national ID.",
+          "All information you provide in your application must be accurate, complete, and up to date.",
+          "Each seller may operate only one store on Hirfaah."
+        ]
+      },
+      "verification": {
+        "title": "Verification process",
+        "items": [
+          "You submit your application with your personal details, store information, and clear photos of the front and back of your national ID.",
+          "Our team reviews every application to confirm your identity and make sure your craft fits Hirfaah's focus on authentic, handmade work from Egypt.",
+          "Review usually takes a few business days. We may contact you by phone or email if we need more information or clearer documents.",
+          "You will receive our decision by email. If approved, we will help you set up your store and start selling.",
+          "If your application is rejected, you may reapply after addressing the reasons we share with you."
+        ]
+      },
+      "products": {
+        "title": "Product standards",
+        "items": [
+          "All products must be handmade or handcrafted by you or your workshop.",
+          "Reselling mass-produced, imported, or counterfeit goods is not allowed.",
+          "Product photos and descriptions must accurately represent the item, its materials, and its dimensions.",
+          "Products that are illegal, unsafe, or infringe on others' intellectual property are strictly prohibited."
+        ]
+      },
+      "orders": {
+        "title": "Orders & fulfillment",
+        "items": [
+          "Keep your stock levels accurate so buyers are not sold items you cannot deliver.",
+          "Prepare and ship orders promptly and package items carefully to arrive in good condition.",
+          "Respond to order-related questions from buyers and from the Hirfaah team in a timely manner.",
+          "Repeated cancellations, long delays, or unresolved complaints may affect your store's standing."
+        ]
+      },
+      "fees": {
+        "title": "Fees & payments",
+        "items": [
+          "Hirfaah may charge a commission on completed sales. Any applicable fees will be communicated to you clearly before your store is activated.",
+          "Payouts are made according to the schedule and method agreed upon when your store is set up.",
+          "You are responsible for any taxes or legal obligations that apply to your sales."
+        ]
+      },
+      "privacy": {
+        "title": "Privacy & your ID",
+        "items": [
+          "Your national ID photos are used only to verify your identity during the application review.",
+          "Your ID is stored securely and is never shared with buyers or any third party.",
+          "You may request deletion of your verification documents if your application is rejected or you close your store."
+        ]
+      },
+      "suspension": {
+        "title": "Suspension & termination",
+        "items": [
+          "We may reject applications, suspend stores, or remove listings that violate these terms.",
+          "Serious violations — such as selling counterfeit goods or providing false identity documents — may lead to permanent removal from Hirfaah.",
+          "You may close your store at any time by contacting our team. Outstanding orders must still be fulfilled or refunded."
+        ]
+      },
+      "changes": {
+        "title": "Changes to these terms",
+        "items": [
+          "We may update these terms from time to time as Hirfaah grows.",
+          "We will notify active sellers of significant changes by email before they take effect.",
+          "Continuing to sell on Hirfaah after changes take effect means you accept the updated terms."
+        ]
+      }
+    },
+    "contact": "Questions about these terms or your application? Contact our team and we will be happy to help.",
+    "back": "Back to seller application"
   }
 }

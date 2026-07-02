@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import {
   FiArrowLeft,
   FiArrowRight,
@@ -248,7 +249,15 @@ export default function BecomeASellerForm() {
           <div className="flex items-start gap-2">
             <input id="terms" name="terms" type="checkbox"
               className="mt-1 h-4 w-4 border-border" />
-            <label htmlFor="terms" className="text-sm text-muted">{t("terms")}</label>
+            <label htmlFor="terms" className="text-sm text-muted">
+              {t.rich("terms", {
+                link: (chunks) => (
+                  <Link href="/seller-terms" target="_blank" className="font-medium text-primary underline underline-offset-2 hover:opacity-80">
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </label>
           </div>
         </div>
 

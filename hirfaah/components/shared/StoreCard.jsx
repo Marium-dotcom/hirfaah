@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import { FiHome, FiMapPin, FiStar } from "react-icons/fi";
 import { useLocale } from "next-intl";
@@ -25,11 +26,13 @@ export default function StoreCard({ store }) {
       {/* Banner */}
       <div className="relative aspect-video w-full overflow-hidden bg-primary/10">
         {store.banner?.url && !bannerError ? (
-          <img
+          <Image
             src={store.banner.url}
             alt={name}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             onError={() => setBannerError(true)}
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            className="object-cover transition duration-500 group-hover:scale-105"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center">
@@ -50,9 +53,11 @@ export default function StoreCard({ store }) {
           {/* Logo */}
           <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full border border-border bg-primary/10">
             {store.logo?.url && !logoError ? (
-              <img
+              <Image
                 src={store.logo.url}
                 alt={`${store.name} logo`}
+                width={36}
+                height={36}
                 onError={() => setLogoError(true)}
                 className="h-full w-full object-cover"
               />

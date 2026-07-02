@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import { FiGrid } from "react-icons/fi";
 import { useLocale, useTranslations } from "next-intl";
@@ -18,13 +19,15 @@ function SubcategoryItem({ category }) {
       href={`/categories/${category.slug}`}
       className="group flex flex-col gap-2"
     >
-      <div className="aspect-square w-full overflow-hidden rounded-xl bg-primary/10">
+      <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-primary/10">
         {category.image && !imgError ? (
-          <img
+          <Image
             src={category.image}
             alt={name}
+            fill
+            sizes="(max-width: 640px) 33vw, (max-width: 768px) 25vw, 17vw"
             onError={() => setImgError(true)}
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            className="object-cover transition duration-500 group-hover:scale-105"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center">

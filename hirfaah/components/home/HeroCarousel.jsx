@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 // import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { useTranslations } from "next-intl";
 
@@ -43,10 +44,13 @@ export default function HeroCarousel() {
             index === activeIndex ? "opacity-100" : "opacity-0"
           }`}
         >
-          <img
+          <Image
             src={slide.image}
             alt={slide.title}
-            className="h-full w-full object-cover"
+            fill
+            sizes="100vw"
+            priority={index === 0}
+            className="object-cover"
           />
           <div className="absolute inset-0 bg-black/45" />
         </div>

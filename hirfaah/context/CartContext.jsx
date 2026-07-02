@@ -24,6 +24,7 @@ export function CartProvider({ children }) {
     setItems((prev) => {
       const existing = prev.find((i) => i._id === product._id);
       if (existing) {
+        if (existing.qty >= product.stock) return prev;
         return prev.map((i) =>
           i._id === product._id ? { ...i, qty: i.qty + 1 } : i
         );
@@ -39,7 +40,9 @@ export function CartProvider({ children }) {
   function updateQty(productId, qty) {
     if (qty < 1) return removeFromCart(productId);
     setItems((prev) =>
-      prev.map((i) => (i._id === productId ? { ...i, qty } : i))
+      prev.map((i) =>
+        i._id === productId ? { ...i, qty: Math.min(qty, i.stock) } : i
+      )
     );
   }
 

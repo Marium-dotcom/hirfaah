@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { FiShield, FiShoppingBag, FiTruck, FiUsers } from "react-icons/fi";
 import { getTranslations } from "next-intl/server";
 
@@ -53,11 +54,13 @@ export default async function OurServices() {
               key={key}
               className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-white transition hover:shadow-md"
             >
-              <div className="aspect-video w-full overflow-hidden bg-primary/10">
-                <img
+              <div className="relative aspect-video w-full overflow-hidden bg-primary/10">
+                <Image
                   src={photo}
                   alt={alt}
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  className="object-cover transition duration-500 group-hover:scale-105"
                 />
               </div>
 
