@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { FiHome, FiArrowRight } from "react-icons/fi";
+import { FiArrowRight } from "react-icons/fi";
 import { getFeaturedStores } from "@/lib/api/stores";
+import StoreCard from "@/components/shared/StoreCard";
 
 export default function FeaturedStores() {
   const [stores, setStores] = useState([]);
@@ -75,7 +76,7 @@ export default function FeaturedStores() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {stores.map((store) => (
+          {stores.slice(0, 4).map((store) => (
             <StoreCard key={store._id} store={store} />
           ))}
         </div>
@@ -84,42 +85,3 @@ export default function FeaturedStores() {
   );
 }
 
-function StoreCard({ store }) {
-  const [imgError, setImgError] = useState(false);
-  const city = store.address?.city;
-  const country = store.address?.country || "Egypt";
-
-  return (
-    <Link
-      href={`/stores/${store.slug}`}
-      className="group overflow-hidden border border-border bg-white transition hover:border-primary"
-    >
-      <div className="relative h-32 w-full overflow-hidden bg-primary/10">
-        {store.banner?.url && !imgError ? (
-          <img
-            src={store.banner.url}
-            alt={store.name}
-            onError={() => setImgError(true)}
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center">
-            <FiHome size={28} className="text-text/30" />
-          </div>
-        )}
-        <span className="absolute left-2 top-2 bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-          Featured
-        </span>
-      </div>
-
-      <div className="p-4">
-        <h3 className="truncate text-base font-semibold text-text group-hover:text-primary transition-colors">
-          {store.name}
-        </h3>
-        <p className="mt-1 truncate text-sm text-muted">
-          {city ? `${city}, ${country}` : country}
-        </p>
-      </div>
-    </Link>
-  );
-}

@@ -30,7 +30,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden items-center gap-6 md:flex">
+        <nav className=" items-center gap-6 md:flex">
           {NAV_LINKS.map(({ href, label }) => (
             <Link
               key={href}
@@ -73,6 +73,7 @@ export default function Navbar() {
             >
               Register
             </Link>
+
           </div>
 
           {/* Mobile menu toggle */}
