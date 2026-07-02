@@ -171,5 +171,112 @@
       "Keep full control of your products and prices"
     ],
     "cta": "Apply to sell"
+  },
+  "cart": {
+    "empty": {
+      "title": "Your cart is empty",
+      "description": "Browse our stores and add something you love.",
+      "cta": "Browse Stores"
+    },
+    "title": "Cart",
+    "item": "item",
+    "items": "items",
+    "clearAll": "Clear all",
+    "summary": {
+      "title": "Order Summary",
+      "subtotal": "Subtotal",
+      "shipping": "Shipping",
+      "shippingNote": "Calculated at checkout",
+      "total": "Total",
+      "checkout": "Proceed to Checkout",
+      "continueShopping": "Continue Shopping"
+    },
+    "currency": "EGP"
+  },
+  "checkout": {
+    "label": "Secure Checkout",
+    "title": "Complete your order",
+    "backToCart": "Back to cart",
+    "contact": {
+      "title": "Contact information",
+      "fullName": { "label": "Full name", "placeholder": "Your full name" },
+      "email": { "label": "Email address", "placeholder": "For order confirmation" },
+      "phone": { "label": "Phone number", "placeholder": "e.g. 01012345678" }
+    },
+    "delivery": {
+      "title": "Delivery address",
+      "governorate": { "label": "Governorate", "placeholder": "Select your governorate" },
+      "city": { "label": "City / District", "placeholder": "City or district" },
+      "street": { "label": "Street address", "placeholder": "Street name and number" },
+      "building": { "label": "Building / Apartment", "placeholder": "Building no., floor, apt. no." },
+      "notes": { "label": "Delivery notes", "placeholder": "Any special instructions for delivery (optional)" }
+    },
+    "payment": {
+      "title": "Payment method",
+      "cod": "Cash on delivery",
+      "codNote": "Pay with cash when your order arrives."
+    },
+    "summary": {
+      "title": "Order Summary",
+      "subtotal": "Subtotal",
+      "shipping": "Shipping",
+      "shippingNote": "Calculated after order",
+      "total": "Total"
+    },
+    "submit": "Place Order",
+    "submitting": "Placing order…",
+    "currency": "EGP",
+    "success": {
+      "title": "Order placed!",
+      "message": "Thank you for your order. We'll contact you shortly to confirm delivery details.",
+      "cta": "Back to home"
+    }
+  },
+  "becomeASeller": {
+    "label": "Seller Application",
+    "title": "Apply to sell on Hirfaah",
+    "description": "Tell us about yourself and your craft. Our team reviews every application to make sure Hirfaah stays a marketplace of authentic, handmade work from Egypt.",
+    "progress": {
+      "step": "Step {step} of {total}",
+      "basic": "Basic information",
+      "verification": "Verification"
+    },
+    "personal": {
+      "title": "Personal information",
+      "fullName": { "label": "Full name", "placeholder": "Enter your full name" },
+      "phone": { "label": "Phone number", "placeholder": "e.g. 01012345678" },
+      "email": { "label": "Email", "placeholder": "Enter your email" },
+      "password": { "label": "Password", "placeholder": "Create a password" },
+      "nationalId": { "label": "National ID number", "placeholder": "14-digit national ID" },
+      "city": { "label": "City / Governorate", "placeholder": "e.g. Cairo, Aswan, Luxor" }
+    },
+    "store": {
+      "title": "Store information",
+      "name": { "label": "Store name", "placeholder": "What should we call your store?" },
+      "category": {
+        "label": "Craft category",
+        "placeholder": "Select a category",
+        "pottery": "Pottery & Ceramics",
+        "textiles": "Textiles & Weaving",
+        "jewelry": "Jewelry",
+        "leather": "Leatherwork",
+        "woodwork": "Woodwork",
+        "homeDecor": "Home Decor",
+        "other": "Other"
+      },
+      "description": { "label": "Tell us about your craft", "placeholder": "Describe what you make, your materials, and your process" }
+    },
+    "identity": {
+      "title": "Identity verification",
+      "note": "Upload clear photos of your national ID. This is used to verify your identity and is never shared with buyers.",
+      "front": { "label": "National ID — front", "cta": "Click to upload front side" },
+      "back": { "label": "National ID — back", "cta": "Click to upload back side" }
+    },
+    "terms": "I confirm that the information provided is accurate and I agree to Hirfaah's seller terms and verification process.",
+    "nav": {
+      "back": "Back",
+      "next": "Next",
+      "submit": "Submit application"
+    }
   }
 }

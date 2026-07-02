@@ -23,17 +23,15 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-white">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-        {/* Logo */}
         <Link
           href="/"
-          className="text-xl font-bold tracking-tight text-text hover:text-primary transition-colors"
+          className="text-xl font-bold tracking-tight text-text transition-colors hover:text-primary"
         >
           حِرفة
           <span className="ms-1 text-primary">Hirfaah</span>
         </Link>
-
-        {/* Desktop nav */}
-        <nav className="items-center gap-6 md:flex">
+{/* 
+        <nav className=" hidden  md:items-center gap-6 md:flex">
           {NAV_LINKS.map(({ href, label }) => (
             <Link
               key={href}
@@ -45,14 +43,11 @@ export default function Navbar() {
               {label}
             </Link>
           ))}
-        </nav>
+        </nav> */}
 
-        {/* Right side */}
         <div className="flex items-center gap-2">
-          {/* Language toggle */}
           <LocaleSwitcher />
 
-          {/* Cart */}
           <Link
             href="/cart"
             className="relative flex h-10 w-10 items-center justify-center border border-border text-text transition hover:border-primary hover:text-primary"
@@ -65,8 +60,7 @@ export default function Navbar() {
             )}
           </Link>
 
-          {/* Auth links — desktop */}
-          <div className="hidden items-center gap-2 md:flex">
+          <div className="hidden items-center gap-2 lg:flex">
             <Link
               href="/login"
               className="text-sm font-medium text-muted transition hover:text-primary"
@@ -81,9 +75,8 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* Mobile menu toggle */}
           <button
-            className="flex h-10 w-10 items-center justify-center border border-border text-text transition hover:border-primary md:hidden"
+            className="flex h-10 w-10 items-center justify-center border border-border text-text transition hover:border-primary lg:hidden"
             onClick={() => setMenuOpen((v) => !v)}
             aria-label="Toggle menu"
           >
@@ -92,9 +85,8 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Mobile dropdown */}
       {menuOpen && (
-        <div className="border-t border-border bg-white px-4 pb-4 md:hidden">
+        <div className="border-t border-border bg-white px-4 pb-4 ">
           <nav className="flex flex-col gap-1 pt-2">
             {NAV_LINKS.map(({ href, label }) => (
               <Link
@@ -108,6 +100,7 @@ export default function Navbar() {
                 {label}
               </Link>
             ))}
+
             <div className="mt-2 flex gap-2 border-t border-border pt-3">
               <Link
                 href="/login"

@@ -9,9 +9,14 @@ import {
   FiArrowLeft,
 } from "react-icons/fi";
 import { useCart } from "@/context/CartContext";
+import { useTranslations } from "next-intl";
+import { useLocale } from "next-intl";
+import { loc } from "@/lib/i18n";
 
 export default function CartPage() {
   const { items, cartTotal, updateQty, removeFromCart, clearCart } = useCart();
+  const t = useTranslations("cart");
+  const locale = useLocale();
 
   if (items.length === 0) {
     return (
@@ -22,17 +27,17 @@ export default function CartPage() {
           </div>
           <div>
             <h1 className="text-2xl font-semibold text-text">
-              Your cart is empty
+              {t("empty.title")}
             </h1>
             <p className="mt-2 text-sm text-muted">
-              Browse our stores and add something you love.
+              {t("empty.description")}
             </p>
           </div>
           <Link
             href="/stores"
             className="border border-primary bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90"
           >
-            Browse Stores
+            {t("empty.cta")}
           </Link>
         </div>
       </main>
@@ -42,68 +47,70 @@ export default function CartPage() {
   return (
     <main className="min-h-screen bg-bg px-4 py-10">
       <div className="mx-auto max-w-5xl">
-        {/* Header */}
         <div className="mb-6 flex items-center justify-between">
           <h1 className="text-2xl font-semibold text-text">
-            Cart
-            <span className="ml-2 text-base font-normal text-muted">
-              ({items.length} {items.length === 1 ? "item" : "items"})
+            {t("title")}
+            <span className="ms-2 text-base font-normal text-muted">
+              ({items.length} {t(items.length === 1 ? "item" : "items")})
             </span>
           </h1>
           <button
             onClick={clearCart}
             className="text-sm text-muted transition hover:text-red-500"
           >
-            Clear all
+            {t("clearAll")}
           </button>
         </div>
 
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-          {/* Items list */}
           <div className="flex-1 divide-y divide-border border border-border bg-white">
             {items.map((item) => (
               <CartItem
                 key={item._id}
                 item={item}
+                locale={locale}
                 onUpdateQty={updateQty}
                 onRemove={removeFromCart}
+                currency={t("currency")}
               />
             ))}
           </div>
 
-          {/* Order summary */}
           <div className="w-full border border-border bg-white lg:w-80">
             <div className="border-b border-border px-6 py-4">
               <h2 className="text-base font-semibold text-text">
-                Order Summary
+                {t("summary.title")}
               </h2>
             </div>
 
             <div className="space-y-3 px-6 py-4 text-sm">
               <div className="flex justify-between text-muted">
-                <span>Subtotal</span>
-                <span>{cartTotal.toFixed(2)} EGP</span>
+                <span>{t("summary.subtotal")}</span>
+                <span>{cartTotal.toFixed(2)} {t("currency")}</span>
               </div>
               <div className="flex justify-between text-muted">
-                <span>Shipping</span>
-                <span className="text-secondary">Calculated at checkout</span>
+                <span>{t("summary.shipping")}</span>
+                <span className="text-secondary">{t("summary.shippingNote")}</span>
               </div>
               <div className="flex justify-between border-t border-border pt-3 text-base font-semibold text-text">
-                <span>Total</span>
-                <span>{cartTotal.toFixed(2)} EGP</span>
+                <span>{t("summary.total")}</span>
+                <span>{cartTotal.toFixed(2)} {t("currency")}</span>
               </div>
             </div>
 
             <div className="flex flex-col gap-3 px-6 pb-6">
-              <button className="w-full bg-primary py-3 text-sm font-semibold text-white transition hover:opacity-90">
-                Proceed to Checkout
-              </button>
+              <Link
+                href="/checkout"
+                className="block w-full bg-primary py-3 text-center text-sm font-semibold text-white transition hover:opacity-90"
+              >
+                {t("summary.checkout")}
+              </Link>
               <Link
                 href="/stores"
                 className="flex items-center justify-center gap-2 border border-border py-3 text-sm font-medium text-text transition hover:border-primary hover:text-primary"
               >
                 <FiArrowLeft size={14} />
-                Continue Shopping
+                {t("summary.continueShopping")}
               </Link>
             </div>
           </div>
@@ -113,12 +120,12 @@ export default function CartPage() {
   );
 }
 
-function CartItem({ item, onUpdateQty, onRemove }) {
+function CartItem({ item, locale, onUpdateQty, onRemove, currency }) {
   const image = item.images?.[0]?.url;
+  const displayName = loc(item, "name", locale);
 
   return (
     <div className="flex gap-4 p-4">
-      {/* Image */}
       <Link
         href={`/products/${item.slug}`}
         className="relative h-24 w-24 shrink-0 overflow-hidden bg-primary/10"
@@ -126,7 +133,7 @@ function CartItem({ item, onUpdateQty, onRemove }) {
         {image ? (
           <img
             src={image}
-            alt={item.name}
+            alt={displayName}
             className="h-full w-full object-cover"
           />
         ) : (
@@ -136,14 +143,13 @@ function CartItem({ item, onUpdateQty, onRemove }) {
         )}
       </Link>
 
-      {/* Details */}
       <div className="flex min-w-0 flex-1 flex-col justify-between">
         <div className="flex items-start justify-between gap-2">
           <Link
             href={`/products/${item.slug}`}
             className="truncate text-sm font-semibold text-text hover:text-primary"
           >
-            {item.name}
+            {displayName}
           </Link>
           <button
             onClick={() => onRemove(item._id)}
@@ -155,7 +161,6 @@ function CartItem({ item, onUpdateQty, onRemove }) {
         </div>
 
         <div className="mt-2 flex items-center justify-between">
-          {/* Qty controls */}
           <div className="flex items-center border border-border">
             <button
               onClick={() => onUpdateQty(item._id, item.qty - 1)}
@@ -169,16 +174,16 @@ function CartItem({ item, onUpdateQty, onRemove }) {
             </span>
             <button
               onClick={() => onUpdateQty(item._id, item.qty + 1)}
-              className="flex h-8 w-8 items-center justify-center text-muted transition hover:bg-primary/10 hover:text-primary"
+              disabled={item.qty >= item.stock}
+              className="flex h-8 w-8 items-center justify-center text-muted transition hover:bg-primary/10 hover:text-primary disabled:cursor-not-allowed disabled:opacity-30"
               aria-label="Increase quantity"
             >
               <FiPlus size={12} />
             </button>
           </div>
 
-          {/* Line total */}
           <p className="text-sm font-semibold text-secondary">
-            {(item.price * item.qty).toFixed(2)} EGP
+            {(item.price * item.qty).toFixed(2)} {currency}
           </p>
         </div>
       </div>
