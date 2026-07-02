@@ -4,29 +4,31 @@ import Link from "next/link";
 import { useState } from "react";
 import { FiGrid } from "react-icons/fi";
 
+const INITIAL_SHOW = 6;
+
 function SubcategoryItem({ category }) {
   const [imgError, setImgError] = useState(false);
 
   return (
     <Link
       href={`/categories/${category.slug}`}
-      className="group flex w-28 shrink-0 flex-col items-center gap-2 text-center"
+      className="group flex flex-col gap-2"
     >
-      <div className="h-24 w-24 overflow-hidden rounded-full border-2 border-border bg-primary/10 transition group-hover:border-primary">
+      <div className="aspect-square w-full overflow-hidden rounded-xl bg-primary/10">
         {category.image && !imgError ? (
           <img
             src={category.image}
             alt={category.name}
             onError={() => setImgError(true)}
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center">
-            <FiGrid size={22} className="text-text/30" />
+            <FiGrid size={24} className="text-text/20" />
           </div>
         )}
       </div>
-      <span className="text-xs font-medium leading-tight text-muted group-hover:text-text line-clamp-2">
+      <span className="text-sm font-semibold text-text group-hover:text-primary transition-colors leading-tight">
         {category.name}
       </span>
     </Link>
@@ -34,16 +36,31 @@ function SubcategoryItem({ category }) {
 }
 
 export default function SubcategoryStrip({ subcategories }) {
+  const [showAll, setShowAll] = useState(false);
   if (!subcategories.length) return null;
+
+  const visible = showAll ? subcategories : subcategories.slice(0, INITIAL_SHOW);
+  const hidden = subcategories.length - INITIAL_SHOW;
 
   return (
     <section>
-      <h2 className="mb-4 text-lg font-semibold text-text">Shop by type</h2>
-      <div className="flex gap-6 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {subcategories.map((sub) => (
+      <div className="grid grid-cols-3 gap-4 sm:grid-cols-4 md:grid-cols-6">
+        {visible.map((sub) => (
           <SubcategoryItem key={sub._id} category={sub} />
         ))}
       </div>
+
+      {!showAll && hidden > 0 && (
+        <div className="mt-6 flex justify-center">
+          <button
+            type="button"
+            onClick={() => setShowAll(true)}
+            className="rounded-full border border-border bg-bg px-6 py-2.5 text-sm font-semibold text-text transition hover:border-primary hover:text-primary"
+          >
+            Show more ({hidden})
+          </button>
+        </div>
+      )}
     </section>
   );
 }

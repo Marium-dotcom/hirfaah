@@ -386,6 +386,62 @@ export const updateProductStatus = async (req, res) => {
   }
 };
 
+export const adminUpdateProduct = async (req, res) => {
+  try {
+    const product = await Product.findById(req.params.id);
+
+    if (!product) {
+      return res.status(404).json({ success: false, message: "Product not found" });
+    }
+
+    const {
+      name, slug, shortDescription, description, images,
+      price, compareAtPrice, stock, sku, brand, tags,
+      category, isActive, isAccepted, isFeatured,
+    } = req.body;
+
+    if (category !== undefined) {
+      const categoryExists = await Category.findById(category);
+      if (!categoryExists) {
+        return res.status(404).json({ success: false, message: "Category not found" });
+      }
+      product.category = category;
+    }
+
+    if (name !== undefined) product.name = name;
+    if (shortDescription !== undefined) product.shortDescription = shortDescription;
+    if (description !== undefined) product.description = description;
+    if (images !== undefined) product.images = images;
+    if (price !== undefined) product.price = price;
+    if (compareAtPrice !== undefined) product.compareAtPrice = compareAtPrice;
+    if (stock !== undefined) product.stock = stock;
+    if (sku !== undefined) product.sku = sku;
+    if (brand !== undefined) product.brand = brand;
+    if (tags !== undefined) product.tags = tags;
+    if (isActive !== undefined) product.isActive = isActive;
+    if (isAccepted !== undefined) product.isAccepted = isAccepted;
+    if (isFeatured !== undefined) product.isFeatured = isFeatured;
+
+    if (slug !== undefined) {
+      const nextSlug = typeof slug === "string" ? slug.trim().toLowerCase() : "";
+      if (!nextSlug) {
+        return res.status(400).json({ success: false, message: "Product slug is required" });
+      }
+      const slugExists = await Product.findOne({ slug: nextSlug, _id: { $ne: product._id } });
+      if (slugExists) {
+        return res.status(400).json({ success: false, message: "Product slug already exists" });
+      }
+      product.slug = nextSlug;
+    }
+
+    const updatedProduct = await product.save();
+
+    res.status(200).json({ success: true, message: "Product updated", product: updatedProduct });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Failed to update product", error: error.message });
+  }
+};
+
 export const deleteMyProduct = async (req, res) => {
   try {
     const store = await Store.findOne({ owner: req.user._id });

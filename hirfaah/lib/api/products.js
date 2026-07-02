@@ -59,6 +59,14 @@ export const updateProductStatus = (productId, payload) => {
   });
 };
 
+export const adminUpdateProduct = (productId, payload) => {
+  return apiRequest(`/products/admin/${productId}`, {
+    method: "PUT",
+    body: payload,
+    auth: true,
+  });
+};
+
 export const deleteMyProduct = (productId) => {
   return apiRequest(`/products/${productId}`, {
     method: "DELETE",

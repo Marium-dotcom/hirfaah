@@ -1,5 +1,6 @@
 import AboutUs from "@/components/home/AboutUs";
 import BecomeASeller from "@/components/home/BecomeASeller";
+import FeaturedProducts from "@/components/home/FeaturedProducts";
 import FeaturedStores from "@/components/home/FeaturedStores";
 import HeroCarousel from "@/components/home/HeroCarousel";
 import HomeCategories from "@/components/home/HomeCategories";
@@ -10,6 +11,7 @@ export default function Home() {
     <main className="min-h-screen bg-bg">
       <HeroCarousel />
       <HomeCategories />
+      <FeaturedProducts />
       <FeaturedStores />
       <AboutUs />
       <OurServices />

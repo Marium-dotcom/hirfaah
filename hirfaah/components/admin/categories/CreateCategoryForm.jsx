@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FiFolder, FiLink, FiImage, FiList } from "react-icons/fi";
+import { FiFolder, FiLink, FiList, FiX } from "react-icons/fi";
 import { createCategory, getCategories } from "@/lib/api/categories";
+import { UploadButton } from "@/lib/uploadthing";
 
 const slugify = (value) =>
   value
@@ -16,10 +17,10 @@ export default function CreateCategoryForm() {
   const [formData, setFormData] = useState({
     name: "",
     slug: "",
-    image: "",
     parent: "",
     isActive: true,
   });
+  const [imageUrl, setImageUrl] = useState("");
 
   const [categories, setCategories] = useState([]);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
@@ -71,7 +72,7 @@ export default function CreateCategoryForm() {
       const payload = {
         name: formData.name.trim(),
         slug: formData.slug.trim().toLowerCase(),
-        image: formData.image.trim() || null,
+        image: imageUrl || null,
         parent: formData.parent || null,
         isActive: formData.isActive,
       };
@@ -79,13 +80,8 @@ export default function CreateCategoryForm() {
       const data = await createCategory(payload);
 
       setMessage(data.message || "Category created successfully");
-      setFormData({
-        name: "",
-        slug: "",
-        image: "",
-        parent: "",
-        isActive: true,
-      });
+      setFormData({ name: "", slug: "", parent: "", isActive: true });
+      setImageUrl("");
 
       setCategories((prev) => [data.category, ...prev]);
     } catch (err) {
@@ -155,24 +151,36 @@ export default function CreateCategoryForm() {
         </div>
 
         <div>
-          <label
-            htmlFor="image"
-            className="mb-2 block text-sm font-medium text-text"
-          >
-            Image URL
+          <label className="mb-2 block text-sm font-medium text-text">
+            Image
           </label>
-          <div className="flex items-center border border-border bg-white px-3 focus-within:border-primary">
-            <FiImage className="mr-2 text-muted" size={18} />
-            <input
-              id="image"
-              name="image"
-              type="text"
-              value={formData.image}
-              onChange={handleChange}
-              placeholder="Enter image URL"
-              className="w-full py-3 text-sm text-text placeholder:text-muted outline-none"
+          {imageUrl ? (
+            <div className="relative inline-block">
+              <img
+                src={imageUrl}
+                alt="Category"
+                className="h-24 w-24 border border-border object-cover"
+              />
+              <button
+                type="button"
+                onClick={() => setImageUrl("")}
+                className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center border border-border bg-white text-xs text-muted hover:border-red-300 hover:text-red-500"
+              >
+                <FiX size={10} />
+              </button>
+            </div>
+          ) : (
+            <UploadButton
+              endpoint="categoryImage"
+              onClientUploadComplete={(res) => setImageUrl(res[0].ufsUrl)}
+              onUploadError={(err) => setError(`Upload failed: ${err.message}`)}
+              appearance={{
+                button:
+                  "border border-border bg-white px-4 py-2 text-sm text-muted hover:border-primary hover:text-primary ut-uploading:opacity-70",
+                allowedContent: "text-xs text-muted",
+              }}
             />
-          </div>
+          )}
         </div>
 
         <div>

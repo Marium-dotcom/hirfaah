@@ -2,67 +2,51 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { FiGrid, FiArrowRight } from "react-icons/fi";
+import { FiGrid } from "react-icons/fi";
 
 export default function CategoryCard({ category, childCount = 0, subcategories = [] }) {
   const [imgError, setImgError] = useState(false);
 
+  const subtitle =
+    category.description ||
+    (subcategories.length > 0
+      ? subcategories
+          .slice(0, 2)
+          .map((s) => s.name)
+          .join(", ")
+      : childCount > 0
+        ? `${childCount} subcategor${childCount === 1 ? "y" : "ies"}`
+        : null);
+
   return (
     <Link
       href={`/categories/${category.slug}`}
-      className="group flex flex-col overflow-hidden border border-border bg-white transition hover:border-primary"
+      className="group flex flex-col gap-3"
     >
-      <div className="relative h-44 w-full overflow-hidden bg-primary/10">
+      {/* Image */}
+      <div className="aspect-3/4 w-full overflow-hidden rounded-xl bg-primary/10">
         {category.image && !imgError ? (
           <img
             src={category.image}
             alt={category.name}
             onError={() => setImgError(true)}
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center">
-            <FiGrid size={34} className="text-text/30" />
+            <FiGrid size={36} className="text-text/20" />
           </div>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col p-4">
-        <h3 className="text-base font-semibold text-text transition-colors group-hover:text-primary">
+      {/* Text */}
+      <div className="px-1">
+        <p className="text-sm font-semibold text-text group-hover:text-primary transition-colors">
           {category.name}
-        </h3>
-
-        {childCount > 0 && (
-          <p className="mt-1 text-xs text-muted">
-            {childCount} subcategor{childCount === 1 ? "y" : "ies"}
-          </p>
+        </p>
+        {subtitle && (
+          <p className="mt-0.5 text-xs text-muted line-clamp-1">{subtitle}</p>
         )}
-
-        {subcategories.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-1">
-            {subcategories.slice(0, 3).map((sub) => (
-              <span
-                key={sub._id}
-                className="border border-border px-2 py-0.5 text-[11px] text-muted"
-              >
-                {sub.name}
-              </span>
-            ))}
-            {subcategories.length > 3 && (
-              <span className="border border-border px-2 py-0.5 text-[11px] text-muted">
-                +{subcategories.length - 3} more
-              </span>
-            )}
-          </div>
-        )}
-
-        <div className="mt-auto flex items-center gap-2 pt-4 text-sm font-medium text-text">
-          <span>Explore</span>
-          <FiArrowRight
-            size={15}
-            className="transition duration-300 group-hover:translate-x-1"
-          />
-        </div>
       </div>
     </Link>
   );

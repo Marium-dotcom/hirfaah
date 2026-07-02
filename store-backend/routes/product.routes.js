@@ -8,6 +8,7 @@ import {
   getProductBySlug,
   updateMyProduct,
   updateProductStatus,
+  adminUpdateProduct,
   deleteMyProduct,
 } from "../controllers/product.controller.js";
 import { protect, authorize } from "../middlewares/auth.middleware.js";
@@ -27,12 +28,8 @@ router.get(
 
 router.post("/", protect, authorize("seller", "admin"), createProduct);
 router.put("/:id", protect, authorize("seller", "admin"), updateMyProduct);
-router.patch(
-  "/:id/status",
-  protect,
-  authorize("admin"),
-  updateProductStatus
-);
+router.patch("/:id/status", protect, authorize("admin"), updateProductStatus);
+router.put("/admin/:id", protect, authorize("admin"), adminUpdateProduct);
 router.delete("/:id", protect, authorize("seller", "admin"), deleteMyProduct);
 
 export default router;
