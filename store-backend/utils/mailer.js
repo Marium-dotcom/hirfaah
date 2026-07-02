@@ -203,6 +203,57 @@ export const sendSellerNotification = async (sellerName, sellerEmail, sellerItem
   });
 };
 
+export const sendApplicationNotification = async (fields, files) => {
+  const adminEmail = process.env.ADMIN_EMAIL;
+  if (!adminEmail) return;
+
+  const transporter = getTransporter();
+
+  const row = (label, value) =>
+    `<tr>
+      <td style="padding:8px 12px;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap;vertical-align:top;border-bottom:1px solid #f0ede8;">${label}</td>
+      <td style="padding:8px 12px;font-size:14px;color:#1a1a1a;border-bottom:1px solid #f0ede8;">${value || "—"}</td>
+    </tr>`;
+
+  const body = `
+    <h1 style="margin:0 0 8px;font-size:22px;font-weight:600;">New Seller Application</h1>
+    <p style="margin:0 0 28px;font-size:14px;color:#6b6b6b;">A new seller has applied to join Hirfaah. Review the details below.</p>
+
+    <p style="margin:0 0 8px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#1a1a1a;">Personal Information</p>
+    <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #f0ede8;margin-bottom:24px;">
+      ${row("Full Name", fields.fullName)}
+      ${row("Email", fields.email)}
+      ${row("Phone", fields.phone)}
+      ${row("National ID", fields.nationalId)}
+      ${row("City / Governorate", fields.city)}
+    </table>
+
+    <p style="margin:0 0 8px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#1a1a1a;">Store Information</p>
+    <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #f0ede8;margin-bottom:24px;">
+      ${row("Store Name", fields.storeName)}
+      ${row("Craft Category", fields.craftCategory)}
+      ${row("Description", fields.storeDescription)}
+    </table>
+
+    <p style="margin:0;font-size:14px;color:#6b6b6b;">National ID images are attached to this email.</p>`;
+
+  const attachments = files
+    .filter(Boolean)
+    .map((file) => ({
+      filename: file.originalname,
+      content: file.buffer,
+      contentType: file.mimetype,
+    }));
+
+  await transporter.sendMail({
+    from: `"Hirfaah" <${process.env.SMTP_USER}>`,
+    to: adminEmail,
+    subject: `New seller application — ${fields.fullName}`,
+    html: emailWrapper(body),
+    attachments,
+  });
+};
+
 export const sendAdminNotification = async (order, enrichedItems) => {
   const adminEmail = process.env.ADMIN_EMAIL;
   if (!adminEmail) return;
