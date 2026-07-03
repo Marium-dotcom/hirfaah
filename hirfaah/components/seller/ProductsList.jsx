@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { FiEdit2 } from "react-icons/fi";
 import { deleteMyProduct, getMyProducts } from "@/lib/api/products";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 
 export default function ProductsList() {
+  const t = useTranslations("sellerProductsList");
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -22,7 +24,7 @@ export default function ProductsList() {
       const data = await getMyProducts();
       setProducts(data.products || []);
     } catch (err) {
-      setError(err.message || "Failed to fetch products");
+      setError(err.message || t("errors.fetchFailed"));
     } finally {
       setLoading(false);
     }
@@ -45,9 +47,9 @@ export default function ProductsList() {
       await deleteMyProduct(productId);
 
       setProducts((prev) => prev.filter((product) => product._id !== productId));
-      setMessage("Product deleted successfully");
+      setMessage(t("success.deleted"));
     } catch (err) {
-      setError(err.message || "Failed to delete product");
+      setError(err.message || t("errors.deleteFailed"));
     } finally {
       setPendingId(null);
       setProductToDelete(null);
@@ -58,17 +60,15 @@ export default function ProductsList() {
     <div>
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-text">Products</h1>
-          <p className="mt-2 text-sm text-muted">
-            Manage your products. New products are reviewed before going live.
-          </p>
+          <h1 className="text-2xl font-semibold text-text">{t("title")}</h1>
+          <p className="mt-2 text-sm text-muted">{t("subtitle")}</p>
         </div>
 
         <Link
           href="/seller/products/add"
           className="border border-primary bg-primary px-4 py-2 text-sm font-medium text-text transition hover:opacity-90"
         >
-          Add product
+          {t("addProduct")}
         </Link>
       </div>
 
@@ -85,22 +85,20 @@ export default function ProductsList() {
       )}
 
       {loading ? (
-        <p className="text-sm text-muted">Loading products...</p>
+        <p className="text-sm text-muted">{t("loading")}</p>
       ) : products.length === 0 ? (
-        <p className="text-sm text-muted">
-          You haven&apos;t added any products yet.
-        </p>
+        <p className="text-sm text-muted">{t("empty")}</p>
       ) : (
         <div className="overflow-x-auto border border-border bg-white">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-border bg-bg text-text">
               <tr>
-                <th className="px-4 py-3 font-medium">Name</th>
-                <th className="px-4 py-3 font-medium">Category</th>
-                <th className="px-4 py-3 font-medium">Price</th>
-                <th className="px-4 py-3 font-medium">Stock</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Actions</th>
+                <th className="px-4 py-3 font-medium">{t("table.name")}</th>
+                <th className="px-4 py-3 font-medium">{t("table.category")}</th>
+                <th className="px-4 py-3 font-medium">{t("table.price")}</th>
+                <th className="px-4 py-3 font-medium">{t("table.stock")}</th>
+                <th className="px-4 py-3 font-medium">{t("table.status")}</th>
+                <th className="px-4 py-3 font-medium">{t("table.actions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -114,16 +112,16 @@ export default function ProductsList() {
                       <div className="text-xs text-muted">{product.slug}</div>
                     </td>
                     <td className="px-4 py-3 text-muted">
-                      {product.category?.name || "—"}
+                      {product.category?.name || t("noCategory")}
                     </td>
                     <td className="px-4 py-3 text-muted">{product.price}</td>
                     <td className="px-4 py-3 text-muted">{product.stock}</td>
                     <td className="px-4 py-3 text-muted">
                       {!product.isAccepted
-                        ? "Pending review"
+                        ? t("status.pending")
                         : product.isActive
-                          ? "Active"
-                          : "Inactive"}
+                          ? t("status.active")
+                          : t("status.inactive")}
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
@@ -132,7 +130,7 @@ export default function ProductsList() {
                           className="flex items-center gap-1 border border-border px-3 py-1.5 text-xs font-medium text-muted transition hover:border-primary hover:text-text"
                         >
                           <FiEdit2 size={12} />
-                          Edit
+                          {t("edit")}
                         </Link>
                         <button
                           type="button"
@@ -140,7 +138,7 @@ export default function ProductsList() {
                           onClick={() => setProductToDelete(product)}
                           className="border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                          Delete
+                          {t("delete")}
                         </button>
                       </div>
                     </td>
@@ -154,12 +152,13 @@ export default function ProductsList() {
 
       <ConfirmModal
         open={Boolean(productToDelete)}
-        title="Delete product"
+        title={t("deleteModal.title")}
         description={
           productToDelete
-            ? `Are you sure you want to delete "${productToDelete.name}"? This cannot be undone.`
+            ? t("deleteModal.description", { name: productToDelete.name })
             : ""
         }
+        confirmLabel={pendingId === productToDelete?._id ? t("deleting") : t("delete")}
         loading={pendingId === productToDelete?._id}
         onConfirm={handleDeleteConfirm}
         onCancel={() => setProductToDelete(null)}

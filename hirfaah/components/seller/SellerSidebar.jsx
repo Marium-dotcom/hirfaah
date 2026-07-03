@@ -2,21 +2,23 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { FiGrid, FiHome, FiPackage } from "react-icons/fi";
 
 const navItems = [
-  { href: "/seller/dashboard", label: "Dashboard", icon: FiGrid },
-  { href: "/seller/store", label: "Your Store", icon: FiHome },
-  { href: "/seller/products", label: "Products", icon: FiPackage },
+  { href: "/seller/dashboard", labelKey: "dashboard", icon: FiGrid },
+  { href: "/seller/store", labelKey: "store", icon: FiHome },
+  { href: "/seller/products", labelKey: "products", icon: FiPackage },
 ];
 
 export default function SellerSidebar() {
   const pathname = usePathname();
+  const t = useTranslations("sellerDashboard.nav");
 
   return (
     <aside className="w-56 shrink-0 border-r border-border bg-white">
       <nav className="flex flex-col">
-        {navItems.map(({ href, label, icon: Icon }) => {
+        {navItems.map(({ href, labelKey, icon: Icon }) => {
           const isActive = pathname === href;
 
           return (
@@ -30,7 +32,7 @@ export default function SellerSidebar() {
               }`}
             >
               <Icon size={18} />
-              {label}
+              {t(labelKey)}
             </Link>
           );
         })}

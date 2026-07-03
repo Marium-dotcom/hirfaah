@@ -378,5 +378,165 @@
       "description": "We're sorry to share that your store has been suspended, and it isn't visible to buyers right now. This is usually something we can work through together — please contact our support team to understand what happened and how to get your store back up and running. We're here to help. 💛"
     },
     "friend": "friend"
+  },
+  "sellerDashboard": {
+    "nav": {
+      "dashboard": "Dashboard",
+      "store": "Your Store",
+      "products": "Products"
+    },
+    "welcome": "Welcome back",
+    "intro": "This is your seller dashboard. Set up your store to get started."
+  },
+  "sellerStoreForm": {
+    "loading": "Loading your store...",
+    "create": {
+      "title": "Create your store",
+      "subtitle": "Set up your storefront so customers can discover your handmade products.",
+      "submit": "Create store",
+      "submitting": "Saving..."
+    },
+    "edit": {
+      "title": "Your store",
+      "subtitle": "Update your storefront details.",
+      "submit": "Save changes",
+      "submitting": "Saving..."
+    },
+    "fields": {
+      "name": "Store name",
+      "namePlaceholder": "e.g. Nile Pottery Studio",
+      "nameAr": "Arabic name",
+      "optional": "(اختياري)",
+      "nameArPlaceholder": "اسم المتجر بالعربية",
+      "slug": "Slug",
+      "slugPlaceholder": "auto-generated from name if left blank",
+      "description": "Description",
+      "descriptionPlaceholder": "Tell customers about your craft and what makes it special",
+      "descriptionAr": "Arabic description",
+      "descriptionArPlaceholder": "وصف المتجر بالعربية",
+      "contactEmail": "Contact email",
+      "contactPhone": "Contact phone",
+      "logo": "Logo",
+      "banner": "Banner"
+    },
+    "address": {
+      "title": "Address",
+      "country": "Country",
+      "city": "City",
+      "area": "Area",
+      "street": "Street",
+      "building": "Building",
+      "postalCode": "Postal code"
+    },
+    "socialLinks": {
+      "title": "Social links",
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "twitter": "Twitter",
+      "website": "Website"
+    },
+    "policies": {
+      "title": "Policies",
+      "returnPolicy": "Return policy",
+      "shippingPolicy": "Shipping policy",
+      "warrantyPolicy": "Warranty policy"
+    },
+    "errors": {
+      "loadFailed": "Failed to load your store",
+      "somethingWrong": "Something went wrong"
+    },
+    "success": {
+      "created": "Store created successfully",
+      "updated": "Store updated successfully"
+    }
+  },
+  "sellerProductForm": {
+    "add": {
+      "title": "Add product",
+      "subtitle": "New products are reviewed by our team before they go live.",
+      "submit": "Create product",
+      "submitting": "Creating product..."
+    },
+    "edit": {
+      "title": "Edit product",
+      "subtitle": "Saving changes will reset the product to pending review.",
+      "pendingNotice": "This product is currently pending admin review.",
+      "submit": "Save changes",
+      "submitting": "Saving...",
+      "cancel": "Cancel"
+    },
+    "fields": {
+      "name": "Product name",
+      "namePlaceholder": "Enter product name",
+      "nameAr": "Arabic name",
+      "optional": "(اختياري)",
+      "nameArPlaceholder": "اسم المنتج بالعربية",
+      "slug": "Slug",
+      "slugPlaceholder": "Enter product slug",
+      "shortDescription": "Short description",
+      "shortDescriptionPlaceholder": "Short summary",
+      "shortDescriptionAr": "Arabic short description",
+      "shortDescriptionArPlaceholder": "وصف قصير بالعربية",
+      "description": "Description",
+      "descriptionPlaceholder": "Enter full product description",
+      "descriptionAr": "Arabic description",
+      "descriptionArPlaceholder": "وصف المنتج بالعربية",
+      "category": "Category",
+      "categoryLoading": "Loading categories...",
+      "categorySelect": "Select category",
+      "brand": "Brand",
+      "brandPlaceholder": "Enter brand",
+      "price": "Price",
+      "compareAtPrice": "Compare at price",
+      "stock": "Stock",
+      "sku": "SKU",
+      "skuPlaceholder": "SKU code",
+      "tags": "Tags",
+      "tagsPlaceholder": "pottery, handmade, ceramic",
+      "images": "Product images"
+    },
+    "errors": {
+      "loadCategoriesFailed": "Failed to load categories",
+      "imageRequired": "Please upload at least one product image.",
+      "somethingWrong": "Something went wrong"
+    },
+    "success": {
+      "created": "Product created successfully. It will appear once an admin accepts it."
+    }
+  },
+  "sellerProductsList": {
+    "title": "Products",
+    "subtitle": "Manage your products. New products are reviewed before going live.",
+    "addProduct": "Add product",
+    "loading": "Loading products...",
+    "empty": "You haven't added any products yet.",
+    "noCategory": "—",
+    "table": {
+      "name": "Name",
+      "category": "Category",
+      "price": "Price",
+      "stock": "Stock",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "status": {
+      "pending": "Pending review",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleting": "Deleting...",
+    "errors": {
+      "fetchFailed": "Failed to fetch products",
+      "deleteFailed": "Failed to delete product"
+    },
+    "success": {
+      "deleted": "Product deleted successfully"
+    },
+    "deleteModal": {
+      "title": "Delete product",
+      "description": "Are you sure you want to delete \"{name}\"? This cannot be undone."
+    }
   }
 }

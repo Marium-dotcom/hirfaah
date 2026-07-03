@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { getCategories } from "@/lib/api/categories";
 import { createProduct } from "@/lib/api/products";
 import ProductImageUploader from "@/components/shared/ProductImageUploader";
@@ -38,6 +39,7 @@ const labelClass = "mb-2 block text-sm font-medium text-text";
 
 export default function ProductForm() {
   const router = useRouter();
+  const t = useTranslations("sellerProductForm");
   const [formData, setFormData] = useState(emptyForm);
   const [images, setImages] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -57,14 +59,14 @@ export default function ProductForm() {
 
         setCategories(activeCategories);
       } catch (err) {
-        setError(err.message || "Failed to load categories");
+        setError(err.message || t("errors.loadCategoriesFailed"));
       } finally {
         setCategoriesLoading(false);
       }
     };
 
     fetchCategories();
-  }, []);
+  }, [t]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -91,7 +93,7 @@ export default function ProductForm() {
     setError("");
 
     if (images.length === 0) {
-      setError("Please upload at least one product image.");
+      setError(t("errors.imageRequired"));
       setLoading(false);
       return;
     }
@@ -122,10 +124,10 @@ export default function ProductForm() {
 
       await createProduct(payload);
 
-      setMessage("Product created successfully. It will appear once an admin accepts it.");
+      setMessage(t("success.created"));
       router.push("/seller/products");
     } catch (err) {
-      setError(err.message || "Something went wrong");
+      setError(err.message || t("errors.somethingWrong"));
     } finally {
       setLoading(false);
     }
@@ -134,21 +136,19 @@ export default function ProductForm() {
   return (
     <div className="w-full max-w-4xl border border-border bg-white p-6">
       <div className="mb-6">
-        <h2 className="text-2xl font-semibold text-text">Add product</h2>
-        <p className="mt-2 text-sm text-muted">
-          New products are reviewed by our team before they go live.
-        </p>
+        <h2 className="text-2xl font-semibold text-text">{t("add.title")}</h2>
+        <p className="mt-2 text-sm text-muted">{t("add.subtitle")}</p>
       </div>
 
       <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <div className="md:col-span-1">
-          <label className={labelClass}>Product name</label>
+          <label className={labelClass}>{t("fields.name")}</label>
           <input
             name="name"
             value={formData.name}
             onChange={handleChange}
             onBlur={handleNameBlur}
-            placeholder="Enter product name"
+            placeholder={t("fields.namePlaceholder")}
             required
             className={inputClass}
           />
@@ -156,25 +156,26 @@ export default function ProductForm() {
 
         <div className="md:col-span-1">
           <label className={labelClass}>
-            Arabic name <span className="text-xs text-muted">(اختياري)</span>
+            {t("fields.nameAr")}{" "}
+            <span className="text-xs text-muted">{t("fields.optional")}</span>
           </label>
           <input
             name="nameAr"
             dir="rtl"
             value={formData.nameAr}
             onChange={handleChange}
-            placeholder="اسم المنتج بالعربية"
+            placeholder={t("fields.nameArPlaceholder")}
             className={inputClass}
           />
         </div>
 
         <div className="md:col-span-1">
-          <label className={labelClass}>Slug</label>
+          <label className={labelClass}>{t("fields.slug")}</label>
           <input
             name="slug"
             value={formData.slug}
             onChange={handleChange}
-            placeholder="Enter product slug"
+            placeholder={t("fields.slugPlaceholder")}
             required
             className={inputClass}
           />
@@ -182,51 +183,53 @@ export default function ProductForm() {
 
         <div className="md:col-span-1">
           <label className={labelClass}>
-            Arabic short description <span className="text-xs text-muted">(اختياري)</span>
+            {t("fields.shortDescriptionAr")}{" "}
+            <span className="text-xs text-muted">{t("fields.optional")}</span>
           </label>
           <input
             name="shortDescriptionAr"
             dir="rtl"
             value={formData.shortDescriptionAr}
             onChange={handleChange}
-            placeholder="وصف قصير بالعربية"
+            placeholder={t("fields.shortDescriptionArPlaceholder")}
             className={inputClass}
           />
         </div>
 
         <div className="md:col-span-1">
-          <label className={labelClass}>Short description</label>
+          <label className={labelClass}>{t("fields.shortDescription")}</label>
           <input
             name="shortDescription"
             value={formData.shortDescription}
             onChange={handleChange}
-            placeholder="Short summary"
+            placeholder={t("fields.shortDescriptionPlaceholder")}
             className={inputClass}
           />
         </div>
 
         <div className="md:col-span-1">
           <label className={labelClass}>
-            Arabic description <span className="text-xs text-muted">(اختياري)</span>
+            {t("fields.descriptionAr")}{" "}
+            <span className="text-xs text-muted">{t("fields.optional")}</span>
           </label>
           <textarea
             name="descriptionAr"
             dir="rtl"
             value={formData.descriptionAr}
             onChange={handleChange}
-            placeholder="وصف المنتج بالعربية"
+            placeholder={t("fields.descriptionArPlaceholder")}
             rows={5}
             className={inputClass}
           />
         </div>
 
         <div className="md:col-span-1">
-          <label className={labelClass}>Description</label>
+          <label className={labelClass}>{t("fields.description")}</label>
           <textarea
             name="description"
             value={formData.description}
             onChange={handleChange}
-            placeholder="Enter full product description"
+            placeholder={t("fields.descriptionPlaceholder")}
             required
             rows={5}
             className={inputClass}
@@ -234,7 +237,7 @@ export default function ProductForm() {
         </div>
 
         <div>
-          <label className={labelClass}>Category</label>
+          <label className={labelClass}>{t("fields.category")}</label>
           <select
             name="category"
             value={formData.category}
@@ -243,7 +246,9 @@ export default function ProductForm() {
             className={`${inputClass} bg-white`}
           >
             <option value="">
-              {categoriesLoading ? "Loading categories..." : "Select category"}
+              {categoriesLoading
+                ? t("fields.categoryLoading")
+                : t("fields.categorySelect")}
             </option>
             {categories.map((category) => (
               <option key={category._id} value={category._id}>
@@ -254,18 +259,18 @@ export default function ProductForm() {
         </div>
 
         <div>
-          <label className={labelClass}>Brand</label>
+          <label className={labelClass}>{t("fields.brand")}</label>
           <input
             name="brand"
             value={formData.brand}
             onChange={handleChange}
-            placeholder="Enter brand"
+            placeholder={t("fields.brandPlaceholder")}
             className={inputClass}
           />
         </div>
 
         <div>
-          <label className={labelClass}>Price</label>
+          <label className={labelClass}>{t("fields.price")}</label>
           <input
             name="price"
             type="number"
@@ -279,7 +284,7 @@ export default function ProductForm() {
         </div>
 
         <div>
-          <label className={labelClass}>Compare at price</label>
+          <label className={labelClass}>{t("fields.compareAtPrice")}</label>
           <input
             name="compareAtPrice"
             type="number"
@@ -292,7 +297,7 @@ export default function ProductForm() {
         </div>
 
         <div>
-          <label className={labelClass}>Stock</label>
+          <label className={labelClass}>{t("fields.stock")}</label>
           <input
             name="stock"
             type="number"
@@ -306,29 +311,29 @@ export default function ProductForm() {
         </div>
 
         <div>
-          <label className={labelClass}>SKU</label>
+          <label className={labelClass}>{t("fields.sku")}</label>
           <input
             name="sku"
             value={formData.sku}
             onChange={handleChange}
-            placeholder="SKU code"
+            placeholder={t("fields.skuPlaceholder")}
             className={inputClass}
           />
         </div>
 
         <div className="md:col-span-2">
-          <label className={labelClass}>Tags</label>
+          <label className={labelClass}>{t("fields.tags")}</label>
           <input
             name="tags"
             value={formData.tags}
             onChange={handleChange}
-            placeholder="pottery, handmade, ceramic"
+            placeholder={t("fields.tagsPlaceholder")}
             className={inputClass}
           />
         </div>
 
         <div className="md:col-span-2">
-          <label className={labelClass}>Product images</label>
+          <label className={labelClass}>{t("fields.images")}</label>
           <ProductImageUploader images={images} onChange={setImages} />
         </div>
 
@@ -350,7 +355,7 @@ export default function ProductForm() {
             disabled={loading}
             className="w-full border border-primary bg-primary px-4 py-3 text-sm font-medium text-text transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70"
           >
-            {loading ? "Creating product..." : "Create product"}
+            {loading ? t("add.submitting") : t("add.submit")}
           </button>
         </div>
       </form>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { ApiError } from "@/lib/api/client";
 import { createStore, getMyStore, updateMyStore } from "@/lib/api/stores";
 import SingleImageUploader from "@/components/shared/SingleImageUploader";
@@ -42,6 +43,7 @@ const inputClass =
 const labelClass = "mb-2 block text-sm font-medium text-text";
 
 export default function StoreForm() {
+  const t = useTranslations("sellerStoreForm");
   const [formData, setFormData] = useState(emptyForm);
   const [mode, setMode] = useState("create");
   const [loading, setLoading] = useState(true);
@@ -77,7 +79,7 @@ export default function StoreForm() {
         if (err instanceof ApiError && err.status === 404) {
           setMode("create");
         } else {
-          setError(err.message || "Failed to load your store");
+          setError(err.message || t("errors.loadFailed"));
         }
       } finally {
         setLoading(false);
@@ -85,7 +87,7 @@ export default function StoreForm() {
     };
 
     fetchStore();
-  }, []);
+  }, [t]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -126,14 +128,14 @@ export default function StoreForm() {
     try {
       if (mode === "create") {
         const data = await createStore(payload);
-        setMessage(data.message || "Store created successfully");
+        setMessage(data.message || t("success.created"));
         setMode("edit");
       } else {
         const data = await updateMyStore(payload);
-        setMessage(data.message || "Store updated successfully");
+        setMessage(data.message || t("success.updated"));
       }
     } catch (err) {
-      setError(err.message || "Something went wrong");
+      setError(err.message || t("errors.somethingWrong"));
     } finally {
       setSaving(false);
     }
@@ -142,7 +144,7 @@ export default function StoreForm() {
   if (loading) {
     return (
       <div className="w-full max-w-3xl border border-border bg-white p-6">
-        <p className="text-sm text-muted">Loading your store...</p>
+        <p className="text-sm text-muted">{t("loading")}</p>
       </div>
     );
   }
@@ -151,12 +153,10 @@ export default function StoreForm() {
     <div className="w-full max-w-3xl border border-border bg-white p-6">
       <div className="mb-6">
         <h2 className="text-2xl font-semibold text-text">
-          {mode === "create" ? "Create your store" : "Your store"}
+          {mode === "create" ? t("create.title") : t("edit.title")}
         </h2>
         <p className="mt-2 text-sm text-muted">
-          {mode === "create"
-            ? "Set up your storefront so customers can discover your handmade products."
-            : "Update your storefront details."}
+          {mode === "create" ? t("create.subtitle") : t("edit.subtitle")}
         </p>
       </div>
 
@@ -175,38 +175,39 @@ export default function StoreForm() {
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className={labelClass}>Store name</label>
+            <label className={labelClass}>{t("fields.name")}</label>
             <input
               name="name"
               value={formData.name}
               onChange={handleChange}
               required
-              placeholder="e.g. Nile Pottery Studio"
+              placeholder={t("fields.namePlaceholder")}
               className={inputClass}
             />
           </div>
 
           <div>
             <label className={labelClass}>
-              Arabic name <span className="text-xs text-muted">(اختياري)</span>
+              {t("fields.nameAr")}{" "}
+              <span className="text-xs text-muted">{t("fields.optional")}</span>
             </label>
             <input
               name="nameAr"
               dir="rtl"
               value={formData.nameAr}
               onChange={handleChange}
-              placeholder="اسم المتجر بالعربية"
+              placeholder={t("fields.nameArPlaceholder")}
               className={inputClass}
             />
           </div>
 
           <div>
-            <label className={labelClass}>Slug</label>
+            <label className={labelClass}>{t("fields.slug")}</label>
             <input
               name="slug"
               value={formData.slug}
               onChange={handleChange}
-              placeholder="auto-generated from name if left blank"
+              placeholder={t("fields.slugPlaceholder")}
               className={inputClass}
             />
           </div>
@@ -214,20 +215,21 @@ export default function StoreForm() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className={labelClass}>Description</label>
+            <label className={labelClass}>{t("fields.description")}</label>
             <textarea
               name="description"
               value={formData.description}
               onChange={handleChange}
               rows={3}
-              placeholder="Tell customers about your craft and what makes it special"
+              placeholder={t("fields.descriptionPlaceholder")}
               className={inputClass}
             />
           </div>
 
           <div>
             <label className={labelClass}>
-              Arabic description <span className="text-xs text-muted">(اختياري)</span>
+              {t("fields.descriptionAr")}{" "}
+              <span className="text-xs text-muted">{t("fields.optional")}</span>
             </label>
             <textarea
               name="descriptionAr"
@@ -235,7 +237,7 @@ export default function StoreForm() {
               value={formData.descriptionAr}
               onChange={handleChange}
               rows={3}
-              placeholder="وصف المتجر بالعربية"
+              placeholder={t("fields.descriptionArPlaceholder")}
               className={inputClass}
             />
           </div>
@@ -243,7 +245,7 @@ export default function StoreForm() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className={labelClass}>Contact email</label>
+            <label className={labelClass}>{t("fields.contactEmail")}</label>
             <input
               name="contactEmail"
               type="email"
@@ -254,7 +256,7 @@ export default function StoreForm() {
           </div>
 
           <div>
-            <label className={labelClass}>Contact phone</label>
+            <label className={labelClass}>{t("fields.contactPhone")}</label>
             <input
               name="contactPhone"
               value={formData.contactPhone}
@@ -266,7 +268,7 @@ export default function StoreForm() {
 
         <div className="grid gap-6 sm:grid-cols-2">
           <div>
-            <label className={labelClass}>Logo</label>
+            <label className={labelClass}>{t("fields.logo")}</label>
             <SingleImageUploader
               endpoint="storeLogo"
               value={formData.logo.url}
@@ -278,7 +280,7 @@ export default function StoreForm() {
           </div>
 
           <div>
-            <label className={labelClass}>Banner</label>
+            <label className={labelClass}>{t("fields.banner")}</label>
             <SingleImageUploader
               endpoint="storeBanner"
               value={formData.banner.url}
@@ -292,13 +294,13 @@ export default function StoreForm() {
 
         <fieldset className="border border-border p-4">
           <legend className="px-2 text-sm font-medium text-text">
-            Address
+            {t("address.title")}
           </legend>
           <div className="grid gap-4 sm:grid-cols-3">
             {Object.keys(emptyForm.address).map((field) => (
               <div key={field}>
-                <label className="mb-2 block text-xs font-medium capitalize text-muted">
-                  {field}
+                <label className="mb-2 block text-xs font-medium text-muted">
+                  {t(`address.${field}`)}
                 </label>
                 <input
                   value={formData.address[field]}
@@ -312,13 +314,13 @@ export default function StoreForm() {
 
         <fieldset className="border border-border p-4">
           <legend className="px-2 text-sm font-medium text-text">
-            Social links
+            {t("socialLinks.title")}
           </legend>
           <div className="grid gap-4 sm:grid-cols-2">
             {Object.keys(emptyForm.socialLinks).map((field) => (
               <div key={field}>
-                <label className="mb-2 block text-xs font-medium capitalize text-muted">
-                  {field}
+                <label className="mb-2 block text-xs font-medium text-muted">
+                  {t(`socialLinks.${field}`)}
                 </label>
                 <input
                   value={formData.socialLinks[field]}
@@ -332,13 +334,13 @@ export default function StoreForm() {
 
         <fieldset className="border border-border p-4">
           <legend className="px-2 text-sm font-medium text-text">
-            Policies
+            {t("policies.title")}
           </legend>
           <div className="space-y-4">
             {Object.keys(emptyForm.policies).map((field) => (
               <div key={field}>
-                <label className="mb-2 block text-xs font-medium capitalize text-muted">
-                  {field}
+                <label className="mb-2 block text-xs font-medium text-muted">
+                  {t(`policies.${field}`)}
                 </label>
                 <textarea
                   value={formData.policies[field]}
@@ -357,10 +359,10 @@ export default function StoreForm() {
           className="w-full border border-primary bg-primary px-4 py-3 text-sm font-medium text-text transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70"
         >
           {saving
-            ? "Saving..."
+            ? t("create.submitting")
             : mode === "create"
-              ? "Create store"
-              : "Save changes"}
+              ? t("create.submit")
+              : t("edit.submit")}
         </button>
       </form>
     </div>

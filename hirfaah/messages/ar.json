@@ -378,5 +378,165 @@
       "description": "يؤسفنا إبلاغك بأن متجرك تم إيقافه، وهو غير ظاهر للمشترين في الوقت الحالي. عادةً ما يكون هذا أمرًا يمكننا حله معًا — يُرجى التواصل مع فريق الدعم لدينا لمعرفة ما حدث وكيفية إعادة تشغيل متجرك من جديد. نحن هنا لمساعدتك. 💛"
     },
     "friend": "صديقنا"
+  },
+  "sellerDashboard": {
+    "nav": {
+      "dashboard": "لوحة التحكم",
+      "store": "متجرك",
+      "products": "المنتجات"
+    },
+    "welcome": "مرحبًا بعودتك",
+    "intro": "هذه لوحة تحكم البائع الخاصة بك. أنشئ متجرك للبدء."
+  },
+  "sellerStoreForm": {
+    "loading": "جارٍ تحميل متجرك...",
+    "create": {
+      "title": "أنشئ متجرك",
+      "subtitle": "جهّز متجرك حتى يتمكن العملاء من اكتشاف منتجاتك اليدوية.",
+      "submit": "إنشاء المتجر",
+      "submitting": "جارٍ الحفظ..."
+    },
+    "edit": {
+      "title": "متجرك",
+      "subtitle": "حدّث بيانات متجرك.",
+      "submit": "حفظ التغييرات",
+      "submitting": "جارٍ الحفظ..."
+    },
+    "fields": {
+      "name": "اسم المتجر",
+      "namePlaceholder": "مثال: استوديو النيل للفخار",
+      "nameAr": "الاسم بالعربية",
+      "optional": "(اختياري)",
+      "nameArPlaceholder": "اسم المتجر بالعربية",
+      "slug": "الرابط المختصر",
+      "slugPlaceholder": "يُنشأ تلقائيًا من الاسم إذا تُرك فارغًا",
+      "description": "الوصف",
+      "descriptionPlaceholder": "أخبر العملاء عن حرفتك وما يميزها",
+      "descriptionAr": "الوصف بالعربية",
+      "descriptionArPlaceholder": "وصف المتجر بالعربية",
+      "contactEmail": "البريد الإلكتروني للتواصل",
+      "contactPhone": "رقم الهاتف للتواصل",
+      "logo": "الشعار",
+      "banner": "صورة الغلاف"
+    },
+    "address": {
+      "title": "العنوان",
+      "country": "الدولة",
+      "city": "المدينة",
+      "area": "المنطقة",
+      "street": "الشارع",
+      "building": "المبنى",
+      "postalCode": "الرمز البريدي"
+    },
+    "socialLinks": {
+      "title": "روابط التواصل الاجتماعي",
+      "facebook": "فيسبوك",
+      "instagram": "إنستجرام",
+      "twitter": "تويتر",
+      "website": "الموقع الإلكتروني"
+    },
+    "policies": {
+      "title": "السياسات",
+      "returnPolicy": "سياسة الإرجاع",
+      "shippingPolicy": "سياسة الشحن",
+      "warrantyPolicy": "سياسة الضمان"
+    },
+    "errors": {
+      "loadFailed": "تعذر تحميل متجرك",
+      "somethingWrong": "حدث خطأ ما"
+    },
+    "success": {
+      "created": "تم إنشاء المتجر بنجاح",
+      "updated": "تم تحديث المتجر بنجاح"
+    }
+  },
+  "sellerProductForm": {
+    "add": {
+      "title": "إضافة منتج",
+      "subtitle": "يقوم فريقنا بمراجعة المنتجات الجديدة قبل ظهورها.",
+      "submit": "إنشاء المنتج",
+      "submitting": "جارٍ إنشاء المنتج..."
+    },
+    "edit": {
+      "title": "تعديل المنتج",
+      "subtitle": "حفظ التغييرات سيعيد المنتج إلى حالة المراجعة المعلقة.",
+      "pendingNotice": "هذا المنتج قيد مراجعة الإدارة حاليًا.",
+      "submit": "حفظ التغييرات",
+      "submitting": "جارٍ الحفظ...",
+      "cancel": "إلغاء"
+    },
+    "fields": {
+      "name": "اسم المنتج",
+      "namePlaceholder": "أدخل اسم المنتج",
+      "nameAr": "الاسم بالعربية",
+      "optional": "(اختياري)",
+      "nameArPlaceholder": "اسم المنتج بالعربية",
+      "slug": "الرابط المختصر",
+      "slugPlaceholder": "أدخل الرابط المختصر للمنتج",
+      "shortDescription": "وصف قصير",
+      "shortDescriptionPlaceholder": "ملخص قصير",
+      "shortDescriptionAr": "وصف قصير بالعربية",
+      "shortDescriptionArPlaceholder": "وصف قصير بالعربية",
+      "description": "الوصف",
+      "descriptionPlaceholder": "أدخل الوصف الكامل للمنتج",
+      "descriptionAr": "الوصف بالعربية",
+      "descriptionArPlaceholder": "وصف المنتج بالعربية",
+      "category": "الفئة",
+      "categoryLoading": "جارٍ تحميل الفئات...",
+      "categorySelect": "اختر الفئة",
+      "brand": "العلامة التجارية",
+      "brandPlaceholder": "أدخل العلامة التجارية",
+      "price": "السعر",
+      "compareAtPrice": "السعر قبل الخصم",
+      "stock": "المخزون",
+      "sku": "رمز المنتج (SKU)",
+      "skuPlaceholder": "رمز المنتج",
+      "tags": "الوسوم",
+      "tagsPlaceholder": "فخار، يدوي، سيراميك",
+      "images": "صور المنتج"
+    },
+    "errors": {
+      "loadCategoriesFailed": "تعذر تحميل الفئات",
+      "imageRequired": "يُرجى رفع صورة واحدة على الأقل للمنتج.",
+      "somethingWrong": "حدث خطأ ما"
+    },
+    "success": {
+      "created": "تم إنشاء المنتج بنجاح. سيظهر بمجرد موافقة الإدارة عليه."
+    }
+  },
+  "sellerProductsList": {
+    "title": "المنتجات",
+    "subtitle": "أدر منتجاتك. تتم مراجعة المنتجات الجديدة قبل نشرها.",
+    "addProduct": "إضافة منتج",
+    "loading": "جارٍ تحميل المنتجات...",
+    "empty": "لم تقم بإضافة أي منتجات بعد.",
+    "noCategory": "—",
+    "table": {
+      "name": "الاسم",
+      "category": "الفئة",
+      "price": "السعر",
+      "stock": "المخزون",
+      "status": "الحالة",
+      "actions": "الإجراءات"
+    },
+    "status": {
+      "pending": "قيد المراجعة",
+      "active": "نشط",
+      "inactive": "غير نشط"
+    },
+    "edit": "تعديل",
+    "delete": "حذف",
+    "deleting": "جارٍ الحذف...",
+    "errors": {
+      "fetchFailed": "تعذر جلب المنتجات",
+      "deleteFailed": "تعذر حذف المنتج"
+    },
+    "success": {
+      "deleted": "تم حذف المنتج بنجاح"
+    },
+    "deleteModal": {
+      "title": "حذف المنتج",
+      "description": "هل أنت متأكد من حذف \"{name}\"؟ لا يمكن التراجع عن هذا الإجراء."
+    }
   }
 }

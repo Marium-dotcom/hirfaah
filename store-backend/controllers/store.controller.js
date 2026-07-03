@@ -1,5 +1,6 @@
 import Store from "../models/store.model.js";
 import User from "../models/user.model.js";
+import { sendStoreUpdateNotification } from "../utils/mailer.js";
 
 const slugify = (value) =>
   value
@@ -176,6 +177,13 @@ export const updateMyStore = async (req, res) => {
       });
     }
 
+    if (["suspended", "rejected"].includes(store.status)) {
+      return res.status(403).json({
+        success: false,
+        message: `Your store is currently ${store.status} and cannot be updated. Please contact support.`,
+      });
+    }
+
     const {
       name,
       nameAr,
@@ -233,6 +241,12 @@ export const updateMyStore = async (req, res) => {
     }
 
     const updatedStore = await store.save();
+
+    if (req.user.role !== "admin") {
+      sendStoreUpdateNotification(updatedStore, req.user).catch((err) =>
+        console.error("Failed to send store update notification:", err.message)
+      );
+    }
 
     res.status(200).json({
       success: true,

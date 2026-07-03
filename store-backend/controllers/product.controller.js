@@ -1,6 +1,7 @@
 import Product from "../models/product.model.js";
 import Store from "../models/store.model.js";
 import Category from "../models/category.model.js";
+import { sendProductUpdateNotification } from "../utils/mailer.js";
 
 const slugify = (value) =>
   String(value || "")
@@ -369,6 +370,10 @@ export const updateMyProduct = async (req, res) => {
     }
 
     const updatedProduct = await product.save();
+
+    sendProductUpdateNotification(updatedProduct, req.user, store).catch((err) =>
+      console.error("Failed to send product update notification:", err.message)
+    );
 
     res.status(200).json({
       success: true,
