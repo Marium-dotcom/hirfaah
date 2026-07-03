@@ -8,8 +8,12 @@ import productRoutes from "./routes/product.routes.js";
 import orderRoutes from "./routes/order.routes.js";
 import applicationRoutes from "./routes/application.routes.js";
 import errorHandler, { notFound } from "./middlewares/errorHandler.middleware.js";
+import { apiLimiter } from "./middlewares/rateLimit.middleware.js";
 
 const app = express();
+
+// Needed for correct client IPs when running behind a reverse proxy (e.g. in production).
+app.set("trust proxy", 1);
 
 app.use(
   cors({
@@ -20,6 +24,7 @@ app.use(
 app.use(cookieParser());
 app.use(express.json());
 
+app.use("/api", apiLimiter);
 
 app.use("/api/users", userRoutes);
 app.use("/api/categories", categoryRoutes);
