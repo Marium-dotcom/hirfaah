@@ -1,6 +1,6 @@
 import Store from "../models/store.model.js";
 import User from "../models/user.model.js";
-import { sendStoreUpdateNotification } from "../utils/mailer.js";
+import { sendStoreUpdateNotification, sendStoreApprovalNotification } from "../utils/mailer.js";
 
 const slugify = (value) =>
   value
@@ -391,11 +391,19 @@ export const updateStoreStatus = async (req, res) => {
       });
     }
 
+    const wasApproved = store.status !== "approved";
     if (status !== undefined) store.status = status;
     if (isActive !== undefined) store.isActive = isActive;
     if (isFeatured !== undefined) store.isFeatured = isFeatured;
 
     await store.save();
+
+    if (status === "approved" && wasApproved) {
+      const populated = await store.populate("owner", "name email");
+      sendStoreApprovalNotification(populated, populated.owner).catch((err) =>
+        console.error("Failed to send store approval email:", err.message)
+      );
+    }
 
     res.status(200).json({
       success: true,

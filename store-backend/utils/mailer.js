@@ -254,6 +254,61 @@ export const sendApplicationNotification = async (fields, files) => {
   });
 };
 
+export const sendProductApprovalNotification = async (product, seller) => {
+  const transporter = getTransporter();
+  const image = product.images?.[0]?.url;
+
+  const body = `
+    <h1 style="margin:0 0 8px;font-size:22px;font-weight:600;">Your product is live!</h1>
+    <p style="margin:0 0 24px;font-size:14px;color:#6b6b6b;">
+      Hi ${seller.name}, your product has been reviewed and approved by the Hirfaah team. It is now visible to shoppers.
+    </p>
+
+    ${image ? `<img src="${image}" alt="${product.name}" style="width:100%;max-height:240px;object-fit:cover;margin-bottom:24px;" />` : ""}
+
+    <p style="margin:0 0 6px;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;letter-spacing:1px;">Product</p>
+    <p style="margin:0 0 4px;font-size:16px;font-weight:600;color:#1a1a1a;">${product.name}</p>
+    <p style="margin:0 0 24px;font-size:14px;color:#6b6b6b;">${product.price} EGP &nbsp;·&nbsp; ${product.stock} in stock</p>
+
+    <p style="margin:0;font-size:14px;color:#6b6b6b;">
+      Questions? Contact us at <a href="mailto:${process.env.SMTP_USER}" style="color:#c8a84b;text-decoration:none;">${process.env.SMTP_USER}</a>.
+    </p>`;
+
+  await transporter.sendMail({
+    from: `"Hirfaah" <${process.env.SMTP_USER}>`,
+    to: seller.email,
+    subject: `Product approved — "${product.name}" is now live on Hirfaah`,
+    html: emailWrapper(body),
+  });
+};
+
+export const sendStoreApprovalNotification = async (store, seller) => {
+  const transporter = getTransporter();
+
+  const body = `
+    <h1 style="margin:0 0 8px;font-size:22px;font-weight:600;">Your store is approved!</h1>
+    <p style="margin:0 0 24px;font-size:14px;color:#6b6b6b;">
+      Hi ${seller.name}, your store has been reviewed and approved by the Hirfaah team. Shoppers can now discover it on the marketplace.
+    </p>
+
+    ${store.logo ? `<img src="${store.logo}" alt="${store.name}" style="width:100%;max-height:180px;object-fit:cover;margin-bottom:24px;" />` : ""}
+
+    <p style="margin:0 0 6px;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;letter-spacing:1px;">Store</p>
+    <p style="margin:0 0 4px;font-size:16px;font-weight:600;color:#1a1a1a;">${store.name}</p>
+    ${store.description ? `<p style="margin:0 0 24px;font-size:14px;color:#6b6b6b;">${store.description}</p>` : ""}
+
+    <p style="margin:0;font-size:14px;color:#6b6b6b;">
+      Questions? Contact us at <a href="mailto:${process.env.SMTP_USER}" style="color:#c8a84b;text-decoration:none;">${process.env.SMTP_USER}</a>.
+    </p>`;
+
+  await transporter.sendMail({
+    from: `"Hirfaah" <${process.env.SMTP_USER}>`,
+    to: seller.email,
+    subject: `Store approved — "${store.name}" is now live on Hirfaah`,
+    html: emailWrapper(body),
+  });
+};
+
 export const sendStoreUpdateNotification = async (store, seller) => {
   const adminEmail = process.env.ADMIN_EMAIL;
   if (!adminEmail) return;

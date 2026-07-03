@@ -1,7 +1,7 @@
 import Product from "../models/product.model.js";
 import Store from "../models/store.model.js";
 import Category from "../models/category.model.js";
-import { sendProductUpdateNotification } from "../utils/mailer.js";
+import { sendProductUpdateNotification, sendProductApprovalNotification } from "../utils/mailer.js";
 
 const slugify = (value) =>
   String(value || "")
@@ -402,11 +402,19 @@ export const updateProductStatus = async (req, res) => {
       });
     }
 
+    const wasAccepted = !product.isAccepted;
     if (isAccepted !== undefined) product.isAccepted = isAccepted;
     if (isActive !== undefined) product.isActive = isActive;
     if (isFeatured !== undefined) product.isFeatured = isFeatured;
 
     await product.save();
+
+    if (isAccepted === true && wasAccepted) {
+      const populated = await product.populate("seller", "name email");
+      sendProductApprovalNotification(populated, populated.seller).catch((err) =>
+        console.error("Failed to send product approval email:", err.message)
+      );
+    }
 
     res.status(200).json({
       success: true,
