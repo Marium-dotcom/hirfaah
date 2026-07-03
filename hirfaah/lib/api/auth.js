@@ -14,11 +14,28 @@ export const registerUser = (payload) => {
   });
 };
 
-export const saveAuthSession = ({ token, user }) => {
+// The auth token lives in an httpOnly cookie set by the API;
+// only non-sensitive user info is kept client-side for display.
+export const saveAuthSession = ({ user }) => {
   if (typeof window === "undefined") return;
 
-  localStorage.setItem("token", token);
   localStorage.setItem("user", JSON.stringify(user));
+};
+
+export const clearAuthSession = () => {
+  if (typeof window === "undefined") return;
+
+  localStorage.removeItem("user");
+  // Legacy key from when the token was stored client-side.
+  localStorage.removeItem("token");
+};
+
+export const logoutUser = async () => {
+  try {
+    await apiRequest("/users/logout", { method: "POST" });
+  } finally {
+    clearAuthSession();
+  }
 };
 
 export const getCurrentUser = () => {

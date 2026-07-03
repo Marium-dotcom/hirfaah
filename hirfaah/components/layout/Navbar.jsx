@@ -6,6 +6,7 @@ import { useState, useEffect } from "react";
 import { FiMenu, FiShoppingCart, FiX } from "react-icons/fi";
 import { useCart } from "@/context/CartContext";
 import { useTranslations } from "next-intl";
+import { logoutUser } from "@/lib/api/auth";
 import LocaleSwitcher from "./LocaleSwitcher";
 
 export default function Navbar() {
@@ -22,9 +23,10 @@ export default function Navbar() {
     } catch {}
   }, []);
 
-  const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+  const logout = async () => {
+    try {
+      await logoutUser();
+    } catch {}
     setUser(null);
     setMenuOpen(false);
   };

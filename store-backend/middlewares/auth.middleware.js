@@ -3,9 +3,10 @@ import User from "../models/user.model.js";
 
 export const protect = async (req, res, next) => {
   try {
-    let token;
+    let token = req.cookies?.token;
 
     if (
+      !token &&
       req.headers.authorization &&
       req.headers.authorization.startsWith("Bearer ")
     ) {

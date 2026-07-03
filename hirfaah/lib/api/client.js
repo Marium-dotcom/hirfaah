@@ -17,12 +17,6 @@ const getBaseUrl = () => {
   return API_URL.replace(/\/$/, "");
 };
 
-export const getAuthToken = () => {
-  if (typeof window === "undefined") return null;
-
-  return localStorage.getItem("token");
-};
-
 const parseJson = async (response) => {
   const text = await response.text();
 
@@ -47,14 +41,10 @@ export const apiRequest = async (
     requestHeaders["Content-Type"] = "application/json";
   }
 
-  if (auth) {
-    const authToken = token || getAuthToken();
-
-    if (!authToken) {
-      throw new Error("No token found. Please login first.");
-    }
-
-    requestHeaders.Authorization = `Bearer ${authToken}`;
+  // Auth relies on an httpOnly cookie sent via credentials: "include".
+  // An explicit token (e.g. from a server-side context) still wins.
+  if (token) {
+    requestHeaders.Authorization = `Bearer ${token}`;
   }
 
   const endpoint = path.startsWith("/") ? path : `/${path}`;
@@ -62,6 +52,7 @@ export const apiRequest = async (
     method,
     headers: requestHeaders,
     body: hasBody && !isFormData ? JSON.stringify(body) : body,
+    credentials: "include",
     ...fetchOptions,
   });
 

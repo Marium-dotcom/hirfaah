@@ -8,13 +8,26 @@ const generateToken = (userId) => {
   });
 };
 
+const AUTH_COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000; // keep in sync with JWT_EXPIRES_IN
+
+const authCookieOptions = () => ({
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax",
+  path: "/",
+});
+
 const sendAuthResponse = (res, statusCode, user, message) => {
   const token = generateToken(user._id);
+
+  res.cookie("token", token, {
+    ...authCookieOptions(),
+    maxAge: AUTH_COOKIE_MAX_AGE,
+  });
 
   return res.status(statusCode).json({
     success: true,
     message,
-    token,
     user: {
       _id: user._id,
       name: user.name,
@@ -122,9 +135,11 @@ export const login = async (req, res) => {
 
 export const logout = async (req, res) => {
   try {
+    res.clearCookie("token", authCookieOptions());
+
     return res.status(200).json({
       success: true,
-      message: "Logout successful. Please remove token from client side",
+      message: "Logout successful",
     });
   } catch (error) {
     return res.status(500).json({
