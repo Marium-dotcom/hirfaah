@@ -2,7 +2,10 @@
   "permissions": {
     "allow": [
       "Bash(npx eslint *)",
-      "Bash(npx next *)"
+      "Bash(npx next *)",
+      "Read(//tmp/**)",
+      "Bash(grep -n \"translate-x-full\" /tmp/app.css | head; echo ===; grep -n \"inset-e-0\" /tmp/app.css | head)",
+      "Bash(sed -n '1116,1124p;2450,2456p;624,630p' /tmp/app.css)"
     ]
   }
 }

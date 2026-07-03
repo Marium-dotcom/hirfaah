@@ -12,10 +12,14 @@ export const ourFileRouter = {
     }),
 
   categoryImage: f({ image: { maxFileSize: "4MB", maxFileCount: 1 } })
-    .middleware(async () => {
-      return {};
-    })
-    .onUploadComplete(async ({ file }) => {
-      return { url: file.ufsUrl, key: file.key };
-    }),
+    .middleware(async () => ({}))
+    .onUploadComplete(async ({ file }) => ({ url: file.ufsUrl, key: file.key })),
+
+  storeLogo: f({ image: { maxFileSize: "2MB", maxFileCount: 1 } })
+    .middleware(async () => ({}))
+    .onUploadComplete(async ({ file }) => ({ url: file.ufsUrl, key: file.key })),
+
+  storeBanner: f({ image: { maxFileSize: "6MB", maxFileCount: 1 } })
+    .middleware(async () => ({}))
+    .onUploadComplete(async ({ file }) => ({ url: file.ufsUrl, key: file.key })),
 };

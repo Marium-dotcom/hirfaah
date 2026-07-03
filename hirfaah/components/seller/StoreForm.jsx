@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ApiError } from "@/lib/api/client";
 import { createStore, getMyStore, updateMyStore } from "@/lib/api/stores";
+import SingleImageUploader from "@/components/shared/SingleImageUploader";
 
 const emptyForm = {
   name: "",
@@ -263,22 +264,28 @@ export default function StoreForm() {
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-6 sm:grid-cols-2">
           <div>
-            <label className={labelClass}>Logo URL</label>
-            <input
+            <label className={labelClass}>Logo</label>
+            <SingleImageUploader
+              endpoint="storeLogo"
               value={formData.logo.url}
-              onChange={handleNestedChange("logo", "url")}
-              className={inputClass}
+              onChange={(url) =>
+                setFormData((prev) => ({ ...prev, logo: { url } }))
+              }
+              aspectClass="h-24 object-contain"
             />
           </div>
 
           <div>
-            <label className={labelClass}>Banner URL</label>
-            <input
+            <label className={labelClass}>Banner</label>
+            <SingleImageUploader
+              endpoint="storeBanner"
               value={formData.banner.url}
-              onChange={handleNestedChange("banner", "url")}
-              className={inputClass}
+              onChange={(url) =>
+                setFormData((prev) => ({ ...prev, banner: { url } }))
+              }
+              aspectClass="h-24"
             />
           </div>
         </div>

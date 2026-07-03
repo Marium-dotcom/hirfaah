@@ -1,12 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FiHeart } from "react-icons/fi";
+import { useTranslations } from "next-intl";
+import { FiHeart, FiMail, FiPauseCircle } from "react-icons/fi";
 import { getCurrentUser } from "@/lib/api/auth";
+import { getMyStore } from "@/lib/api/stores";
+import { ApiError } from "@/lib/api/client";
 import SellerSidebar from "@/components/seller/SellerSidebar";
 
 export default function SellerShell({ children }) {
+  const t = useTranslations("sellerShell");
   const [user, setUser] = useState(null);
+  const [store, setStore] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -18,20 +23,30 @@ export default function SellerShell({ children }) {
       try {
         const data = await getCurrentUser();
         setUser(data.user);
+
+        try {
+          const storeData = await getMyStore();
+          setStore(storeData.store);
+        } catch (err) {
+          // No store yet is a normal state, not an error.
+          if (!(err instanceof ApiError && err.status === 404)) {
+            throw err;
+          }
+        }
       } catch (err) {
-        setError(err.message || "Failed to load your account");
+        setError(err.message || t("loadError"));
       } finally {
         setLoading(false);
       }
     };
 
     fetchUser();
-  }, []);
+  }, [t]);
 
   if (loading) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-bg px-4">
-        <p className="text-sm text-muted">Loading your dashboard...</p>
+        <p className="text-sm text-muted">{t("loading")}</p>
       </main>
     );
   }
@@ -46,6 +61,50 @@ export default function SellerShell({ children }) {
     );
   }
 
+  if (store && store.status === "rejected") {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-bg px-4 py-10">
+        <div className="mx-auto max-w-md border border-border bg-white p-8 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center border border-primary/30 bg-primary/10">
+            <FiMail size={24} className="text-secondary" />
+          </div>
+
+          <h1 className="mt-5 text-xl font-semibold text-text">
+            {t("rejected.title", {
+              name: user?.name?.split(" ")[0] || t("friend"),
+            })}
+          </h1>
+
+          <p className="mt-3 text-sm leading-relaxed text-muted">
+            {t("rejected.description")}
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  if (store && store.status === "suspended") {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-bg px-4 py-10">
+        <div className="mx-auto max-w-md border border-border bg-white p-8 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center border border-primary/30 bg-primary/10">
+            <FiPauseCircle size={24} className="text-secondary" />
+          </div>
+
+          <h1 className="mt-5 text-xl font-semibold text-text">
+            {t("suspended.title", {
+              name: user?.name?.split(" ")[0] || t("friend"),
+            })}
+          </h1>
+
+          <p className="mt-3 text-sm leading-relaxed text-muted">
+            {t("suspended.description")}
+          </p>
+        </div>
+      </main>
+    );
+  }
+
   if (user && !user.isAccepted) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-bg px-4 py-10">
@@ -55,14 +114,13 @@ export default function SellerShell({ children }) {
           </div>
 
           <h1 className="mt-5 text-xl font-semibold text-text">
-            Thank you for applying, {user.name?.split(" ")[0] || "friend"}!
+            {t("pending.title", {
+              name: user.name?.split(" ")[0] || t("friend"),
+            })}
           </h1>
 
           <p className="mt-3 text-sm leading-relaxed text-muted">
-            Our team is reviewing your application with care. This usually
-            doesn&apos;t take long — we just want to make sure every seller on
-            Hirfaah is a genuine Egyptian artisan. We&apos;ll let you know the
-            moment you&apos;re approved. Thank you for your patience! 🌿
+            {t("pending.description")}
           </p>
         </div>
       </main>

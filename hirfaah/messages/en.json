@@ -361,5 +361,22 @@
     },
     "contact": "Questions about these terms or your application? Contact our team and we will be happy to help.",
     "back": "Back to seller application"
+  },
+  "sellerShell": {
+    "loading": "Loading your dashboard...",
+    "loadError": "Failed to load your account",
+    "pending": {
+      "title": "Thank you for applying, {name}!",
+      "description": "Our team is reviewing your application with care. This usually doesn't take long — we just want to make sure every seller on Hirfaah is a genuine Egyptian artisan. We'll let you know the moment you're approved. Thank you for your patience! 🌿"
+    },
+    "rejected": {
+      "title": "An update on your store, {name}",
+      "description": "Thank you so much for your interest in selling on Hirfaah. After careful review, we're sorry to share that your store wasn't approved this time. This isn't necessarily the end of the road — if you believe there's been a misunderstanding, or you'd like to know more about the decision, please reach out to our support team. We'd be glad to help. 💛"
+    },
+    "suspended": {
+      "title": "Your store is suspended, {name}",
+      "description": "We're sorry to share that your store has been suspended, and it isn't visible to buyers right now. This is usually something we can work through together — please contact our support team to understand what happened and how to get your store back up and running. We're here to help. 💛"
+    },
+    "friend": "friend"
   }
 }
