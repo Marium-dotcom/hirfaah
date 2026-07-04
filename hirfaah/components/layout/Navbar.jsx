@@ -8,6 +8,7 @@ import { useCart } from "@/context/CartContext";
 import { useTranslations } from "next-intl";
 import { logoutUser } from "@/lib/api/auth";
 import LocaleSwitcher from "./LocaleSwitcher";
+import SearchBar from "./SearchBar";
 
 export default function Navbar() {
   const { cartCount } = useCart();
@@ -59,18 +60,22 @@ export default function Navbar() {
             </Link>
           ))}
         </nav>
+
+        <SearchBar className=" max-sm:hidden sm:hidden md:block  w-96 px-1 me-4 rounded-2xl" />
       {user ? (
-            <>
-              <span className=" lg:flex  text-sm font-medium text-text mr-5 ">
+            <div className="group relative mr-5 lg:flex">
+              <span className="cursor-pointer text-sm font-medium text-text">
                 {t("hello", { name: user.name })}
               </span>
-              <button
-                onClick={logout}
-                className="text-sm font-medium text-muted transition hover:text-primary mr-5"
-              >
-                {t("logout")}
-              </button>
-            </>
+              <div className="invisible absolute inset-e-0 top-full z-50 min-w-40 border border-border bg-white opacity-0 shadow-md transition group-hover:visible group-hover:opacity-100">
+                <button
+                  onClick={logout}
+                  className="w-full px-4 py-2 text-start text-sm font-medium text-muted transition hover:text-primary"
+                >
+                  {t("logout")}
+                </button>
+              </div>
+            </div>
           ) : (
             <>
               <Link
@@ -102,9 +107,11 @@ export default function Navbar() {
             )}
           </Link>
 
-    
+
         </div>
       </div>
+              <SearchBar className=" mb-5 mx-auto md:hidden w-96 xl:w-64 me-4" />
+
     </header>
   );
 }

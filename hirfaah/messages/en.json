@@ -7,7 +7,26 @@
     "login": "Login",
     "register": "Register",
     "hello": "Hello, {name}",
-    "logout": "Logout"
+    "logout": "Logout",
+    "search": "Search",
+    "searchPlaceholder": "Search products..."
+  },
+  "search": {
+    "title": "Search results for \"{query}\"",
+    "results": "{count} results",
+    "prompt": {
+      "title": "Search products",
+      "description": "Type in the search bar above to find products by name or tag."
+    },
+    "empty": {
+      "title": "No products found",
+      "description": "Try different keywords or browse our categories."
+    },
+    "pagination": {
+      "prev": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} of {pages}"
+    }
   },
   "hero": {
     "badge": "Hirfaah",

@@ -53,7 +53,7 @@ export default async function HomeCategories() {
             {t("empty")}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-4 gap-2 sm:gap-4">
             {rootCategories.map((category) => (
               <CategoryCard
                 key={category._id}

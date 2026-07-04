@@ -150,7 +150,12 @@ export const getAllProducts = async (req, res) => {
     if (req.query.featured) query.isFeatured = req.query.featured === "true";
 
     if (req.query.search) {
-      query.$text = { $search: req.query.search };
+      const searchRegex = new RegExp(escapeRegex(req.query.search.trim()), "i");
+      query.$or = [
+        { name: searchRegex },
+        { nameAr: searchRegex },
+        { tags: searchRegex },
+      ];
     }
 
     if (req.query.minPrice || req.query.maxPrice) {
@@ -159,14 +164,24 @@ export const getAllProducts = async (req, res) => {
       if (req.query.maxPrice) query.price.$lte = Number(req.query.maxPrice);
     }
 
+    const limit = Math.min(Number(req.query.limit) || 0, 100);
+    const page = Math.max(Number(req.query.page) || 1, 1);
+
+    const total = await Product.countDocuments(query);
+
     const products = await Product.find(query)
       .populate("store", "name slug")
       .populate("category", "name slug")
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .skip(limit > 0 ? (page - 1) * limit : 0)
+      .limit(limit);
 
     res.status(200).json({
       success: true,
       count: products.length,
+      total,
+      page,
+      pages: limit > 0 ? Math.max(Math.ceil(total / limit), 1) : 1,
       products,
     });
   } catch (error) {

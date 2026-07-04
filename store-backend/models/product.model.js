@@ -180,7 +180,10 @@ const productSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-productSchema.index({ name: "text", shortDescription: "text", description: "text" });
+// Support fast regex search on name/nameAr/tags (index-key scans instead of full document scans)
+productSchema.index({ name: 1 });
+productSchema.index({ nameAr: 1 });
+productSchema.index({ tags: 1 });
 
 const Product = mongoose.model("Product", productSchema);
 

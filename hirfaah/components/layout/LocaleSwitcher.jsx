@@ -14,9 +14,9 @@ export default function LocaleSwitcher() {
   return (
     <button
       onClick={toggle}
-      className="flex h-10 items-center border border-border px-3 text-sm font-medium text-muted transition hover:border-primary hover:text-primary"
+      className="flex h-10 items-center  px-3 text-sm font-medium text-muted transition hover:border-primary hover:text-primary"
     >
-      {locale === "en" ? "عربي" : "English"}
+      {locale === "en" ? "عربي" : "EN"}
     </button>
   );
 }

@@ -71,7 +71,7 @@ export default async function CategoriesPage() {
               {rootCategories.length === 1 ? "category" : "categories"}
             </p>
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-4 gap-2 sm:gap-4 lg:gap-6">
               {rootCategories.map((category) => (
                 <CategoryCard
                   key={category._id}
