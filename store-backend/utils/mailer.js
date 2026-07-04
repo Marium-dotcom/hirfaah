@@ -254,6 +254,36 @@ export const sendApplicationNotification = async (fields, files) => {
   });
 };
 
+export const sendPasswordResetEmail = async (user, resetUrl) => {
+  const transporter = getTransporter();
+
+  const body = `
+    <h1 style="margin:0 0 8px;font-size:22px;font-weight:600;">Reset your password</h1>
+    <p style="margin:0 0 24px;font-size:14px;color:#6b6b6b;">
+      Hi ${user.name}, we received a request to reset your Hirfaah password. Click the button below to choose a new one.
+    </p>
+
+    <a href="${resetUrl}" style="display:inline-block;background:#c8a84b;color:#1a1a1a;padding:14px 28px;font-size:14px;font-weight:600;text-decoration:none;margin-bottom:24px;">
+      Reset Password
+    </a>
+
+    <p style="margin:0 0 8px;font-size:13px;color:#6b6b6b;">
+      Or copy this link into your browser:
+    </p>
+    <p style="margin:0 0 24px;font-size:12px;font-family:monospace;background:#f5f2ee;padding:10px 12px;word-break:break-all;">${resetUrl}</p>
+
+    <p style="margin:0;font-size:13px;color:#6b6b6b;">
+      This link expires in <strong>1 hour</strong>. If you didn't request a password reset, you can safely ignore this email.
+    </p>`;
+
+  await transporter.sendMail({
+    from: `"Hirfaah" <${process.env.SMTP_USER}>`,
+    to: user.email,
+    subject: "Reset your Hirfaah password",
+    html: emailWrapper(body),
+  });
+};
+
 export const sendProductApprovalNotification = async (product, seller) => {
   const transporter = getTransporter();
   const image = product.images?.[0]?.url;

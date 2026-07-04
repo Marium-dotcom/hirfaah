@@ -41,3 +41,17 @@ export const logoutUser = async () => {
 export const getCurrentUser = () => {
   return apiRequest("/users/me", { auth: true });
 };
+
+export const forgotPassword = (email) => {
+  return apiRequest("/users/forgot-password", {
+    method: "POST",
+    body: { email },
+  });
+};
+
+export const resetPassword = (token, password) => {
+  return apiRequest("/users/reset-password", {
+    method: "POST",
+    body: { token, password },
+  });
+};

@@ -6,6 +6,7 @@ import {
   getMe,
   updateUserAcceptance,
 } from "../controllers/user.controller.js";
+import { forgotPassword, resetPassword } from "../controllers/passwordReset.controller.js";
 import { protect, authorize } from "../middlewares/auth.middleware.js";
 import { authLimiter } from "../middlewares/rateLimit.middleware.js";
 
@@ -21,5 +22,8 @@ router.patch(
   authorize("admin"),
   updateUserAcceptance
 );
+
+router.post("/forgot-password", authLimiter, forgotPassword);
+router.post("/reset-password", resetPassword);
 
 export default router;

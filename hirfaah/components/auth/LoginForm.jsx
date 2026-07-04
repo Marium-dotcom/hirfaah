@@ -123,6 +123,12 @@ export default function LoginForm() {
           </p>
         )}
 
+        <div className="flex justify-end">
+          <a href="/forgot-password" className="text-sm text-gray-500 hover:text-black underline">
+            Forgot password?
+          </a>
+        </div>
+
         <button
           type="submit"
           disabled={loading}
