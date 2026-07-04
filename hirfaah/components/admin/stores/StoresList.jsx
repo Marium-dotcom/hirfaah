@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   deleteStore,
   getStores,
@@ -12,6 +13,8 @@ import ConfirmModal from "@/components/ui/ConfirmModal";
 const statusOptions = ["pending", "approved", "rejected", "suspended"];
 
 export default function StoresList() {
+  const t = useTranslations("adminDashboard.stores");
+
   const [stores, setStores] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -88,7 +91,7 @@ export default function StoresList() {
       await deleteStore(storeId);
 
       setStores((prev) => prev.filter((store) => store._id !== storeId));
-      setMessage("Store deleted successfully");
+      setMessage(t("deletedSuccess"));
     } catch (err) {
       setError(err.message || "Failed to delete store");
     } finally {
@@ -100,10 +103,8 @@ export default function StoresList() {
   return (
     <div className="w-full border border-border bg-bg p-6">
       <div className="mb-6">
-        <h2 className="text-2xl font-semibold text-text">Stores</h2>
-        <p className="mt-2 text-sm text-muted">
-          Manage seller stores: approve, suspend, feature, or delete.
-        </p>
+        <h2 className="text-2xl font-semibold text-text">{t("title")}</h2>
+        <p className="mt-2 text-sm text-muted">{t("subtitle")}</p>
       </div>
 
       {message && (
@@ -119,20 +120,20 @@ export default function StoresList() {
       )}
 
       {loading ? (
-        <p className="text-sm text-muted">Loading stores...</p>
+        <p className="text-sm text-muted">{t("loading")}</p>
       ) : stores.length === 0 ? (
-        <p className="text-sm text-muted">No stores found.</p>
+        <p className="text-sm text-muted">{t("empty")}</p>
       ) : (
         <div className="overflow-x-auto border border-border bg-white">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-border bg-bg text-text">
               <tr>
-                <th className="px-4 py-3 font-medium">Name</th>
-                <th className="px-4 py-3 font-medium">Owner</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Active</th>
-                <th className="px-4 py-3 font-medium">Featured</th>
-                <th className="px-4 py-3 font-medium">Actions</th>
+                <th className="px-4 py-3 font-medium">{t("colName")}</th>
+                <th className="px-4 py-3 font-medium">{t("colOwner")}</th>
+                <th className="px-4 py-3 font-medium">{t("colStatus")}</th>
+                <th className="px-4 py-3 font-medium">{t("colActive")}</th>
+                <th className="px-4 py-3 font-medium">{t("colFeatured")}</th>
+                <th className="px-4 py-3 font-medium">{t("colActions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -171,11 +172,7 @@ export default function StoresList() {
                         checked={store.isActive}
                         disabled={isPending}
                         onChange={(e) =>
-                          handleToggle(
-                            store._id,
-                            "isActive",
-                            e.target.checked
-                          )
+                          handleToggle(store._id, "isActive", e.target.checked)
                         }
                         className="h-4 w-4 accent-primary disabled:opacity-60"
                       />
@@ -186,11 +183,7 @@ export default function StoresList() {
                         checked={store.isFeatured}
                         disabled={isPending}
                         onChange={(e) =>
-                          handleToggle(
-                            store._id,
-                            "isFeatured",
-                            e.target.checked
-                          )
+                          handleToggle(store._id, "isFeatured", e.target.checked)
                         }
                         className="h-4 w-4 accent-primary disabled:opacity-60"
                       />
@@ -201,7 +194,7 @@ export default function StoresList() {
                           href={`/admin-dashboard/stores-settings/${store._id}`}
                           className="border border-border bg-white px-3 py-1.5 text-xs font-medium text-text transition hover:bg-bg"
                         >
-                          View / Edit
+                          {t("viewEdit")}
                         </Link>
 
                         <button
@@ -210,7 +203,7 @@ export default function StoresList() {
                           onClick={() => setStoreToDelete(store)}
                           className="border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                          Delete
+                          {t("delete")}
                         </button>
                       </div>
                     </td>
@@ -224,10 +217,10 @@ export default function StoresList() {
 
       <ConfirmModal
         open={Boolean(storeToDelete)}
-        title="Delete store"
+        title={t("deleteTitle")}
         description={
           storeToDelete
-            ? `Are you sure you want to delete "${storeToDelete.name}"? This cannot be undone.`
+            ? t("deleteDescription", { name: storeToDelete.name })
             : ""
         }
         loading={pendingId === storeToDelete?._id}

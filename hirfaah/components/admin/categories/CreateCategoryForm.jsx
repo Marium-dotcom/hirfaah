@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { FiFolder, FiLink, FiList, FiX } from "react-icons/fi";
 import { createCategory, getCategories } from "@/lib/api/categories";
 import { UploadButton } from "@/lib/uploadthing";
@@ -14,6 +15,8 @@ const slugify = (value) =>
     .replace(/-+/g, "-");
 
 export default function CreateCategoryForm() {
+  const t = useTranslations("adminDashboard.createCategory");
+
   const [formData, setFormData] = useState({
     name: "",
     nameAr: "",
@@ -102,19 +105,14 @@ export default function CreateCategoryForm() {
   return (
     <div className="w-full max-w-xl border border-border bg-bg p-6">
       <div className="mb-6">
-        <h2 className="text-2xl font-semibold text-text">Create category</h2>
-        <p className="mt-2 text-sm text-muted">
-          Add a new category and optionally link it to a parent category.
-        </p>
+        <h2 className="text-2xl font-semibold text-text">{t("title")}</h2>
+        <p className="mt-2 text-sm text-muted">{t("subtitle")}</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
-          <label
-            htmlFor="name"
-            className="mb-2 block text-sm font-medium text-text"
-          >
-            Category name
+          <label htmlFor="name" className="mb-2 block text-sm font-medium text-text">
+            {t("nameLabel")}
           </label>
           <div className="flex items-center border border-border bg-white px-3 focus-within:border-primary">
             <FiFolder className="mr-2 text-muted" size={18} />
@@ -125,7 +123,7 @@ export default function CreateCategoryForm() {
               value={formData.name}
               onChange={handleChange}
               onBlur={handleNameBlur}
-              placeholder="Enter category name"
+              placeholder={t("namePlaceholder")}
               required
               className="w-full py-3 text-sm text-text placeholder:text-muted outline-none"
             />
@@ -134,7 +132,7 @@ export default function CreateCategoryForm() {
 
         <div>
           <label htmlFor="nameAr" className="mb-2 block text-sm font-medium text-text">
-            Arabic name <span className="text-xs text-muted">(اختياري)</span>
+            {t("nameArLabel")} <span className="text-xs text-muted">(اختياري)</span>
           </label>
           <div className="flex items-center border border-border bg-white px-3 focus-within:border-primary">
             <FiFolder className="mr-2 shrink-0 text-muted" size={18} />
@@ -153,7 +151,7 @@ export default function CreateCategoryForm() {
 
         <div>
           <label htmlFor="descriptionAr" className="mb-2 block text-sm font-medium text-text">
-            Arabic description <span className="text-xs text-muted">(اختياري)</span>
+            {t("descriptionArLabel")} <span className="text-xs text-muted">(اختياري)</span>
           </label>
           <input
             id="descriptionAr"
@@ -168,11 +166,8 @@ export default function CreateCategoryForm() {
         </div>
 
         <div>
-          <label
-            htmlFor="slug"
-            className="mb-2 block text-sm font-medium text-text"
-          >
-            Slug
+          <label htmlFor="slug" className="mb-2 block text-sm font-medium text-text">
+            {t("slugLabel")}
           </label>
           <div className="flex items-center border border-border bg-white px-3 focus-within:border-primary">
             <FiLink className="mr-2 text-muted" size={18} />
@@ -182,7 +177,7 @@ export default function CreateCategoryForm() {
               type="text"
               value={formData.slug}
               onChange={handleChange}
-              placeholder="Enter category slug"
+              placeholder={t("slugPlaceholder")}
               required
               className="w-full py-3 text-sm text-text placeholder:text-muted outline-none"
             />
@@ -191,7 +186,7 @@ export default function CreateCategoryForm() {
 
         <div>
           <label className="mb-2 block text-sm font-medium text-text">
-            Image
+            {t("imageLabel")}
           </label>
           {imageUrl ? (
             <div className="relative inline-block">
@@ -223,11 +218,8 @@ export default function CreateCategoryForm() {
         </div>
 
         <div>
-          <label
-            htmlFor="parent"
-            className="mb-2 block text-sm font-medium text-text"
-          >
-            Parent topic
+          <label htmlFor="parent" className="mb-2 block text-sm font-medium text-text">
+            {t("parentLabel")}
           </label>
           <div className="flex items-center border border-border bg-white px-3 focus-within:border-primary">
             <FiList className="mr-2 text-muted" size={18} />
@@ -238,10 +230,10 @@ export default function CreateCategoryForm() {
               onChange={handleChange}
               className="w-full bg-white py-3 text-sm text-text outline-none"
             >
-              <option value="">No parent</option>
+              <option value="">{t("noParent")}</option>
               {categoriesLoading ? (
                 <option value="" disabled>
-                  Loading topics...
+                  {t("loadingTopics")}
                 </option>
               ) : (
                 parentOptions.map((category) => (
@@ -262,7 +254,7 @@ export default function CreateCategoryForm() {
             onChange={handleChange}
             className="h-4 w-4 accent-primary"
           />
-          <span>Active category</span>
+          <span>{t("activeLabel")}</span>
         </label>
 
         {message && (
@@ -282,7 +274,7 @@ export default function CreateCategoryForm() {
           disabled={loading}
           className="w-full border border-primary bg-primary px-4 py-3 text-sm font-medium text-text transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-70"
         >
-          {loading ? "Creating..." : "Create category"}
+          {loading ? t("submitting") : t("submit")}
         </button>
       </form>
     </div>

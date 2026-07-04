@@ -190,7 +190,8 @@ export const getMyProducts = async (req, res) => {
     }
 
     const products = await Product.find({ store: store._id })
-      .populate("category", "name slug")
+      .select("name nameAr slug price stock isAccepted isActive")
+      .populate("category", "name nameAr slug")
       .sort({ createdAt: -1 });
 
     res.status(200).json({

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   FiBook,
   FiChevronDown,
@@ -14,6 +15,8 @@ import ConfirmModal from "@/components/ui/ConfirmModal";
 import EditCategoryModal from "./EditCategoryModal";
 
 export default function CategoriesList() {
+  const t = useTranslations("adminDashboard.categories");
+
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -80,7 +83,7 @@ export default function CategoriesList() {
       prev.map((c) => (c._id === updatedCategory._id ? updatedCategory : c))
     );
     setCategoryToEdit(null);
-    setMessage("Category updated successfully");
+    setMessage(t("updatedSuccess"));
   };
 
   const handleDeleteConfirm = async () => {
@@ -98,7 +101,7 @@ export default function CategoriesList() {
       setCategories((prev) =>
         prev.filter((category) => category._id !== categoryId)
       );
-      setMessage("Category deleted successfully");
+      setMessage(t("deletedSuccess"));
     } catch (err) {
       setError(err.message || "Failed to delete category");
     } finally {
@@ -111,17 +114,15 @@ export default function CategoriesList() {
     <div className="w-full border border-border bg-bg p-6">
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-semibold text-text">Categories</h2>
-          <p className="mt-2 text-sm text-muted">
-            Manage categories: add new ones or delete existing ones.
-          </p>
+          <h2 className="text-2xl font-semibold text-text">{t("title")}</h2>
+          <p className="mt-2 text-sm text-muted">{t("subtitle")}</p>
         </div>
 
         <Link
           href="/admin-dashboard/categories-settings/add"
           className="border border-primary bg-primary px-4 py-2 text-sm font-medium text-text transition hover:bg-primary-dark"
         >
-          Add category
+          {t("addButton")}
         </Link>
       </div>
 
@@ -138,9 +139,9 @@ export default function CategoriesList() {
       )}
 
       {loading ? (
-        <p className="text-sm text-muted">Loading categories...</p>
+        <p className="text-sm text-muted">{t("loading")}</p>
       ) : categories.length === 0 ? (
-        <p className="text-sm text-muted">No categories found.</p>
+        <p className="text-sm text-muted">{t("empty")}</p>
       ) : (
         <div className="border border-border bg-white">
           {parentCategories.map((category) => {
@@ -180,7 +181,7 @@ export default function CategoriesList() {
                       {category.slug}
                     </span>
                     <span className="text-xs text-muted">
-                      {category.isActive ? "Active" : "Inactive"}
+                      {category.isActive ? t("active") : t("inactive")}
                     </span>
                     <button
                       type="button"
@@ -188,7 +189,7 @@ export default function CategoriesList() {
                       className="flex items-center gap-1 border border-border px-3 py-1.5 text-xs font-medium text-text transition hover:border-primary hover:text-primary"
                     >
                       <FiEdit2 size={12} />
-                      Edit
+                      {t("edit")}
                     </button>
                     <button
                       type="button"
@@ -196,7 +197,7 @@ export default function CategoriesList() {
                       onClick={() => setCategoryToDelete(category)}
                       className="border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      Delete
+                      {t("delete")}
                     </button>
                   </div>
                 </div>
@@ -221,7 +222,7 @@ export default function CategoriesList() {
                               {child.slug}
                             </span>
                             <span className="text-xs text-muted">
-                              {child.isActive ? "Active" : "Inactive"}
+                              {child.isActive ? t("active") : t("inactive")}
                             </span>
                             <button
                               type="button"
@@ -229,7 +230,7 @@ export default function CategoriesList() {
                               className="flex items-center gap-1 border border-border px-3 py-1.5 text-xs font-medium text-text transition hover:border-primary hover:text-primary"
                             >
                               <FiEdit2 size={12} />
-                              Edit
+                              {t("edit")}
                             </button>
                             <button
                               type="button"
@@ -237,7 +238,7 @@ export default function CategoriesList() {
                               onClick={() => setCategoryToDelete(child)}
                               className="border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                              Delete
+                              {t("delete")}
                             </button>
                           </div>
                         </div>
@@ -253,10 +254,10 @@ export default function CategoriesList() {
 
       <ConfirmModal
         open={Boolean(categoryToDelete)}
-        title="Delete category"
+        title={t("deleteTitle")}
         description={
           categoryToDelete
-            ? `Are you sure you want to delete "${categoryToDelete.name}"? This cannot be undone.`
+            ? t("deleteDescription", { name: categoryToDelete.name })
             : ""
         }
         loading={pendingId === categoryToDelete?._id}

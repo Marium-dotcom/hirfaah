@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { getStoreById, updateStore } from "@/lib/api/stores";
 
 const emptyForm = {
@@ -40,6 +41,8 @@ const emptyForm = {
 
 export default function EditStoreForm({ storeId }) {
   const router = useRouter();
+  const t = useTranslations("adminDashboard.editStore");
+
   const [formData, setFormData] = useState(emptyForm);
   const [owner, setOwner] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -140,7 +143,7 @@ export default function EditStoreForm({ storeId }) {
   if (loading) {
     return (
       <div className="w-full max-w-3xl border border-border bg-bg p-6">
-        <p className="text-sm text-muted">Loading store...</p>
+        <p className="text-sm text-muted">{t("loading")}</p>
       </div>
     );
   }
@@ -149,9 +152,9 @@ export default function EditStoreForm({ storeId }) {
     <div className="w-full max-w-3xl border border-border bg-bg p-6">
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-semibold text-text">Edit store</h2>
+          <h2 className="text-2xl font-semibold text-text">{t("title")}</h2>
           <p className="mt-2 text-sm text-muted">
-            {owner ? `Owned by ${owner.name} (${owner.email})` : ""}
+            {owner ? t("ownedBy", { name: owner.name, email: owner.email }) : ""}
           </p>
         </div>
 
@@ -160,7 +163,7 @@ export default function EditStoreForm({ storeId }) {
           onClick={() => router.push("/admin-dashboard/stores-settings")}
           className="border border-border bg-white px-4 py-2 text-sm font-medium text-text transition hover:bg-bg"
         >
-          Back to stores
+          {t("backToStores")}
         </button>
       </div>
 
@@ -173,7 +176,7 @@ export default function EditStoreForm({ storeId }) {
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-2 block text-sm font-medium text-text">Name</label>
+            <label className="mb-2 block text-sm font-medium text-text">{t("nameLabel")}</label>
             <input
               name="name"
               value={formData.name}
@@ -185,7 +188,7 @@ export default function EditStoreForm({ storeId }) {
 
           <div>
             <label className="mb-2 block text-sm font-medium text-text">
-              Arabic name <span className="text-xs text-muted">(اختياري)</span>
+              {t("nameArLabel")} <span className="text-xs text-muted">(اختياري)</span>
             </label>
             <input
               name="nameAr"
@@ -198,7 +201,7 @@ export default function EditStoreForm({ storeId }) {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-text">Slug</label>
+            <label className="mb-2 block text-sm font-medium text-text">{t("slugLabel")}</label>
             <input
               name="slug"
               value={formData.slug}
@@ -211,7 +214,7 @@ export default function EditStoreForm({ storeId }) {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-2 block text-sm font-medium text-text">Description</label>
+            <label className="mb-2 block text-sm font-medium text-text">{t("descriptionLabel")}</label>
             <textarea
               name="description"
               value={formData.description}
@@ -223,7 +226,7 @@ export default function EditStoreForm({ storeId }) {
 
           <div>
             <label className="mb-2 block text-sm font-medium text-text">
-              Arabic description <span className="text-xs text-muted">(اختياري)</span>
+              {t("descriptionArLabel")} <span className="text-xs text-muted">(اختياري)</span>
             </label>
             <textarea
               name="descriptionAr"
@@ -239,9 +242,7 @@ export default function EditStoreForm({ storeId }) {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-2 block text-sm font-medium text-text">
-              Contact email
-            </label>
+            <label className="mb-2 block text-sm font-medium text-text">{t("contactEmailLabel")}</label>
             <input
               name="contactEmail"
               value={formData.contactEmail}
@@ -251,9 +252,7 @@ export default function EditStoreForm({ storeId }) {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-text">
-              Contact phone
-            </label>
+            <label className="mb-2 block text-sm font-medium text-text">{t("contactPhoneLabel")}</label>
             <input
               name="contactPhone"
               value={formData.contactPhone}
@@ -265,9 +264,7 @@ export default function EditStoreForm({ storeId }) {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-2 block text-sm font-medium text-text">
-              Logo URL
-            </label>
+            <label className="mb-2 block text-sm font-medium text-text">{t("logoUrlLabel")}</label>
             <input
               value={formData.logo.url}
               onChange={handleNestedChange("logo", "url")}
@@ -276,9 +273,7 @@ export default function EditStoreForm({ storeId }) {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-text">
-              Banner URL
-            </label>
+            <label className="mb-2 block text-sm font-medium text-text">{t("bannerUrlLabel")}</label>
             <input
               value={formData.banner.url}
               onChange={handleNestedChange("banner", "url")}
@@ -288,9 +283,7 @@ export default function EditStoreForm({ storeId }) {
         </div>
 
         <fieldset className="border border-border p-4">
-          <legend className="px-2 text-sm font-medium text-text">
-            Address
-          </legend>
+          <legend className="px-2 text-sm font-medium text-text">{t("addressSection")}</legend>
           <div className="grid gap-4 sm:grid-cols-3">
             {Object.keys(emptyForm.address).map((field) => (
               <div key={field}>
@@ -308,9 +301,7 @@ export default function EditStoreForm({ storeId }) {
         </fieldset>
 
         <fieldset className="border border-border p-4">
-          <legend className="px-2 text-sm font-medium text-text">
-            Social links
-          </legend>
+          <legend className="px-2 text-sm font-medium text-text">{t("socialLinksSection")}</legend>
           <div className="grid gap-4 sm:grid-cols-2">
             {Object.keys(emptyForm.socialLinks).map((field) => (
               <div key={field}>
@@ -328,9 +319,7 @@ export default function EditStoreForm({ storeId }) {
         </fieldset>
 
         <fieldset className="border border-border p-4">
-          <legend className="px-2 text-sm font-medium text-text">
-            Policies
-          </legend>
+          <legend className="px-2 text-sm font-medium text-text">{t("policiesSection")}</legend>
           <div className="space-y-4">
             {Object.keys(emptyForm.policies).map((field) => (
               <div key={field}>
@@ -350,22 +339,18 @@ export default function EditStoreForm({ storeId }) {
 
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
-            <label className="mb-2 block text-sm font-medium text-text">
-              Status
-            </label>
+            <label className="mb-2 block text-sm font-medium text-text">{t("statusLabel")}</label>
             <select
               name="status"
               value={formData.status}
               onChange={handleChange}
               className="w-full border border-border bg-white px-3 py-2 text-sm text-text outline-none focus:border-primary"
             >
-              {["pending", "approved", "rejected", "suspended"].map(
-                (status) => (
-                  <option key={status} value={status}>
-                    {status}
-                  </option>
-                )
-              )}
+              {["pending", "approved", "rejected", "suspended"].map((status) => (
+                <option key={status} value={status}>
+                  {status}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -377,7 +362,7 @@ export default function EditStoreForm({ storeId }) {
               onChange={handleChange}
               className="h-4 w-4 accent-primary"
             />
-            Active
+            {t("activeLabel")}
           </label>
 
           <label className="flex items-center gap-3 self-end border border-border bg-white px-3 py-2 text-sm text-text">
@@ -388,7 +373,7 @@ export default function EditStoreForm({ storeId }) {
               onChange={handleChange}
               className="h-4 w-4 accent-primary"
             />
-            Featured
+            {t("featuredLabel")}
           </label>
         </div>
 
@@ -403,7 +388,7 @@ export default function EditStoreForm({ storeId }) {
           disabled={saving}
           className="w-full border border-primary bg-primary px-4 py-3 text-sm font-medium text-text transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-70"
         >
-          {saving ? "Saving..." : "Save changes"}
+          {saving ? t("saving") : t("save")}
         </button>
       </form>
     </div>

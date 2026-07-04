@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { FiX } from "react-icons/fi";
 import { updateCategory } from "@/lib/api/categories";
 import { UploadButton } from "@/lib/uploadthing";
@@ -19,6 +20,8 @@ const labelClass =
   "mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted";
 
 export default function EditCategoryModal({ category, allCategories, onClose, onSaved }) {
+  const t = useTranslations("adminDashboard.editCategory");
+
   const [formData, setFormData] = useState({
     name: category.name ?? "",
     nameAr: category.nameAr ?? "",
@@ -59,7 +62,7 @@ export default function EditCategoryModal({ category, allCategories, onClose, on
       });
       onSaved(data.category);
     } catch (err) {
-      setError(err.message || "Failed to update category");
+      setError(err.message || t("failedUpdate"));
     } finally {
       setLoading(false);
     }
@@ -74,7 +77,7 @@ export default function EditCategoryModal({ category, allCategories, onClose, on
       <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto border border-border bg-white">
         {/* Header */}
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-white px-6 py-4">
-          <h3 className="font-semibold text-text">Edit category</h3>
+          <h3 className="font-semibold text-text">{t("title")}</h3>
           <button
             type="button"
             onClick={onClose}
@@ -88,7 +91,7 @@ export default function EditCategoryModal({ category, allCategories, onClose, on
           {/* Name row */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className={labelClass}>Name</label>
+              <label className={labelClass}>{t("nameLabel")}</label>
               <input
                 name="name"
                 value={formData.name}
@@ -100,7 +103,7 @@ export default function EditCategoryModal({ category, allCategories, onClose, on
             </div>
             <div>
               <label className={labelClass}>
-                Arabic name <span className="normal-case text-muted">(اختياري)</span>
+                {t("nameArLabel")} <span className="normal-case text-muted">(اختياري)</span>
               </label>
               <input
                 name="nameAr"
@@ -115,7 +118,7 @@ export default function EditCategoryModal({ category, allCategories, onClose, on
 
           {/* Slug */}
           <div>
-            <label className={labelClass}>Slug</label>
+            <label className={labelClass}>{t("slugLabel")}</label>
             <input
               name="slug"
               value={formData.slug}
@@ -128,7 +131,7 @@ export default function EditCategoryModal({ category, allCategories, onClose, on
           {/* Arabic description */}
           <div>
             <label className={labelClass}>
-              Arabic description <span className="normal-case text-muted">(اختياري)</span>
+              {t("descriptionArLabel")} <span className="normal-case text-muted">(اختياري)</span>
             </label>
             <input
               name="descriptionAr"
@@ -142,7 +145,7 @@ export default function EditCategoryModal({ category, allCategories, onClose, on
 
           {/* Image */}
           <div>
-            <label className={labelClass}>Image</label>
+            <label className={labelClass}>{t("imageLabel")}</label>
             {imageUrl ? (
               <div className="relative inline-block">
                 <img
@@ -174,14 +177,14 @@ export default function EditCategoryModal({ category, allCategories, onClose, on
 
           {/* Parent */}
           <div>
-            <label className={labelClass}>Parent category</label>
+            <label className={labelClass}>{t("parentLabel")}</label>
             <select
               name="parent"
               value={formData.parent}
               onChange={handleChange}
               className={`${inputClass} bg-white`}
             >
-              <option value="">No parent (root category)</option>
+              <option value="">{t("noParent")}</option>
               {parentOptions.map((c) => (
                 <option key={c._id} value={c._id}>
                   {c.name}
@@ -199,7 +202,7 @@ export default function EditCategoryModal({ category, allCategories, onClose, on
               onChange={handleChange}
               className="h-4 w-4 accent-primary"
             />
-            Active category
+            {t("activeLabel")}
           </label>
 
           {error && (
@@ -213,7 +216,7 @@ export default function EditCategoryModal({ category, allCategories, onClose, on
             disabled={loading}
             className="w-full border border-primary bg-primary px-4 py-3 text-sm font-medium text-text transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70"
           >
-            {loading ? "Saving..." : "Save changes"}
+            {loading ? t("saving") : t("save")}
           </button>
         </form>
       </div>

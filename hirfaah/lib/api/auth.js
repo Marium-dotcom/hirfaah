@@ -42,6 +42,14 @@ export const getCurrentUser = () => {
   return apiRequest("/users/me", { auth: true });
 };
 
+export const changePassword = (currentPassword, newPassword) => {
+  return apiRequest("/users/change-password", {
+    method: "PATCH",
+    body: { currentPassword, newPassword },
+    auth: true,
+  });
+};
+
 export const forgotPassword = (email) => {
   return apiRequest("/users/forgot-password", {
     method: "POST",

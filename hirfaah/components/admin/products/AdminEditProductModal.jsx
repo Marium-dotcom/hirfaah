@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { getCategories } from "@/lib/api/categories";
 import { adminUpdateProduct } from "@/lib/api/products";
 import ProductImageUploader from "@/components/shared/ProductImageUploader";
@@ -16,6 +17,8 @@ const inputClass =
 const labelClass = "mb-1.5 block text-xs font-medium text-muted uppercase tracking-wide";
 
 export default function AdminEditProductModal({ product, onClose, onSaved }) {
+  const t = useTranslations("adminDashboard.editProduct");
+
   const [formData, setFormData] = useState({
     name: product.name ?? "",
     nameAr: product.nameAr ?? "",
@@ -59,7 +62,7 @@ export default function AdminEditProductModal({ product, onClose, onSaved }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (images.length === 0) { setError("At least one image is required."); return; }
+    if (images.length === 0) { setError(t("imageRequired")); return; }
     setLoading(true);
     setError("");
     try {
@@ -96,104 +99,104 @@ export default function AdminEditProductModal({ product, onClose, onSaved }) {
       <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-border bg-white">
         {/* Header */}
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-white px-6 py-4">
-          <h3 className="font-semibold text-text">Edit product</h3>
+          <h3 className="font-semibold text-text">{t("title")}</h3>
           <button
             type="button"
             onClick={onClose}
             className="border border-border px-3 py-1.5 text-sm text-muted transition hover:border-primary hover:text-text"
           >
-            Cancel
+            {t("cancel")}
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-4 p-6">
           <div>
-            <label className={labelClass}>Product name</label>
+            <label className={labelClass}>{t("nameLabel")}</label>
             <input name="name" value={formData.name} onChange={handleChange} onBlur={handleNameBlur} required className={inputClass} />
           </div>
           <div>
             <label className={labelClass}>
-              Arabic name <span className="text-muted normal-case">(اختياري)</span>
+              {t("nameArLabel")} <span className="text-muted normal-case">(اختياري)</span>
             </label>
             <input name="nameAr" dir="rtl" value={formData.nameAr} onChange={handleChange} placeholder="اسم المنتج بالعربية" className={inputClass} />
           </div>
 
           <div>
-            <label className={labelClass}>Slug</label>
+            <label className={labelClass}>{t("slugLabel")}</label>
             <input name="slug" value={formData.slug} onChange={handleChange} required className={inputClass} />
           </div>
           <div>
             <label className={labelClass}>
-              Arabic short desc <span className="text-muted normal-case">(اختياري)</span>
+              {t("shortDescArLabel")} <span className="text-muted normal-case">(اختياري)</span>
             </label>
             <input name="shortDescriptionAr" dir="rtl" value={formData.shortDescriptionAr} onChange={handleChange} placeholder="وصف قصير بالعربية" className={inputClass} />
           </div>
 
           <div>
-            <label className={labelClass}>Short description</label>
+            <label className={labelClass}>{t("shortDescLabel")}</label>
             <input name="shortDescription" value={formData.shortDescription} onChange={handleChange} className={inputClass} />
           </div>
           <div>
             <label className={labelClass}>
-              Arabic description <span className="text-muted normal-case">(اختياري)</span>
+              {t("descArLabel")} <span className="text-muted normal-case">(اختياري)</span>
             </label>
             <textarea name="descriptionAr" dir="rtl" value={formData.descriptionAr} onChange={handleChange} placeholder="وصف المنتج بالعربية" rows={4} className={inputClass} />
           </div>
 
           <div>
-            <label className={labelClass}>Description</label>
+            <label className={labelClass}>{t("descLabel")}</label>
             <textarea name="description" value={formData.description} onChange={handleChange} required rows={4} className={inputClass} />
           </div>
 
           <div>
-            <label className={labelClass}>Category</label>
+            <label className={labelClass}>{t("categoryLabel")}</label>
             <select name="category" value={formData.category} onChange={handleChange} required className={inputClass}>
-              <option value="">Select category</option>
+              <option value="">{t("categoryPlaceholder")}</option>
               {categories.map((c) => (
                 <option key={c._id} value={c._id}>{c.name}</option>
               ))}
             </select>
           </div>
           <div>
-            <label className={labelClass}>Brand</label>
+            <label className={labelClass}>{t("brandLabel")}</label>
             <input name="brand" value={formData.brand} onChange={handleChange} className={inputClass} />
           </div>
 
           <div>
-            <label className={labelClass}>Price (EGP)</label>
+            <label className={labelClass}>{t("priceLabel")}</label>
             <input name="price" type="number" min="0" value={formData.price} onChange={handleChange} required className={inputClass} />
           </div>
           <div>
-            <label className={labelClass}>Compare at price</label>
+            <label className={labelClass}>{t("compareAtPriceLabel")}</label>
             <input name="compareAtPrice" type="number" min="0" value={formData.compareAtPrice} onChange={handleChange} className={inputClass} />
           </div>
 
           <div>
-            <label className={labelClass}>Stock</label>
+            <label className={labelClass}>{t("stockLabel")}</label>
             <input name="stock" type="number" min="0" value={formData.stock} onChange={handleChange} required className={inputClass} />
           </div>
           <div>
-            <label className={labelClass}>SKU</label>
+            <label className={labelClass}>{t("skuLabel")}</label>
             <input name="sku" value={formData.sku} onChange={handleChange} className={inputClass} />
           </div>
 
           <div className="col-span-2">
-            <label className={labelClass}>Tags (comma-separated)</label>
-            <input name="tags" value={formData.tags} onChange={handleChange} placeholder="pottery, handmade" className={inputClass} />
+            <label className={labelClass}>{t("tagsLabel")}</label>
+            <input name="tags" value={formData.tags} onChange={handleChange} placeholder={t("tagsPlaceholder")} className={inputClass} />
           </div>
 
           <div className="col-span-2">
-            <label className={labelClass}>Images</label>
+            <label className={labelClass}>{t("imagesLabel")}</label>
             <ProductImageUploader images={images} onChange={setImages} />
           </div>
 
-          {/* Status toggles — admin-only */}
+          {/* Status toggles */}
           <div className="col-span-2 grid grid-cols-3 gap-3 border border-border p-4">
             {[
-              { name: "isActive", label: "Active" },
-              { name: "isAccepted", label: "Accepted" },
-              { name: "isFeatured", label: "Featured" },
-            ].map(({ name, label }) => (
+              { name: "isActive", labelKey: "activeLabel" },
+              { name: "isAccepted", labelKey: "acceptedLabel" },
+              { name: "isFeatured", labelKey: "featuredLabel" },
+            ].map(({ name, labelKey }) => (
               <label key={name} className="flex cursor-pointer items-center gap-2 text-sm text-text">
                 <input
                   type="checkbox"
@@ -202,7 +205,7 @@ export default function AdminEditProductModal({ product, onClose, onSaved }) {
                   onChange={handleChange}
                   className="h-4 w-4 accent-primary"
                 />
-                {label}
+                {t(labelKey)}
               </label>
             ))}
           </div>
@@ -219,7 +222,7 @@ export default function AdminEditProductModal({ product, onClose, onSaved }) {
               disabled={loading}
               className="w-full border border-primary bg-primary px-4 py-3 text-sm font-medium text-text transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70"
             >
-              {loading ? "Saving..." : "Save changes"}
+              {loading ? t("saving") : t("save")}
             </button>
           </div>
         </form>
