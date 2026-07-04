@@ -3,6 +3,7 @@
     "home": "Home",
     "stores": "Stores",
     "categories": "Categories",
+    "cart": "Cart",
     "login": "Login",
     "register": "Register",
     "hello": "Hello, {name}",
