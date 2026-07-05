@@ -506,6 +506,8 @@
       "category": "Category",
       "categoryLoading": "Loading categories...",
       "categorySelect": "Select category",
+    "subcategory": "Subcategory",
+    "subcategorySelect": "All of this category (general)",
       "brand": "Brand",
       "brandPlaceholder": "Enter brand",
       "price": "Price",

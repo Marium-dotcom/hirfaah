@@ -26,12 +26,12 @@ export default function SearchBar({ className = "", autoFocus = false, onSearch 
         onChange={(e) => setTerm(e.target.value)}
         placeholder={t("searchPlaceholder")}
         autoFocus={autoFocus}
-        className="h-10 w-full rounded-2xl border-2 border-primary bg-white ps-4 pe-10 text-sm text-text outline-none transition placeholder:text-muted focus:border-primary"
+        className="h-10 w-full rounded-3xl border-2 border-primary bg-white ps-4 pe-10 text-sm text-text outline-none transition placeholder:text-muted focus:border-primary"
       />
       <button
         type="submit"
         aria-label={t("search")}
-        className="absolute inset-y-0 end-0 flex w-10 items-center justify-center text-muted transition hover:text-primary"
+        className="absolute inset-y-0 end-0 flex w-10 items-center justify-center  transition text-primary mx-2"
       >
         <FiSearch size={18} />
       </button>

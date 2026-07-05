@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { getCategories } from "@/lib/api/categories";
 import { updateMyProduct } from "@/lib/api/products";
 import ProductImageUploader from "@/components/shared/ProductImageUploader";
+import CategorySelect from "@/components/seller/CategorySelect";
 
 const slugify = (value) =>
   value
@@ -217,27 +218,14 @@ export default function EditProductForm({ product }) {
           />
         </div>
 
-        <div>
-          <label className={labelClass}>{t("fields.category")}</label>
-          <select
-            name="category"
-            value={formData.category}
-            onChange={handleChange}
-            required
-            className={`${inputClass} bg-white`}
-          >
-            <option value="">
-              {categoriesLoading
-                ? t("fields.categoryLoading")
-                : t("fields.categorySelect")}
-            </option>
-            {categories.map((cat) => (
-              <option key={cat._id} value={cat._id}>
-                {cat.name}
-              </option>
-            ))}
-          </select>
-        </div>
+        <CategorySelect
+          categories={categories}
+          loading={categoriesLoading}
+          value={formData.category}
+          onChange={(category) =>
+            setFormData((prev) => ({ ...prev, category }))
+          }
+        />
 
         <div>
           <label className={labelClass}>{t("fields.brand")}</label>

@@ -1,7 +1,11 @@
 import Product from "../models/product.model.js";
 import Store from "../models/store.model.js";
 import Category from "../models/category.model.js";
-import { sendProductUpdateNotification, sendProductApprovalNotification } from "../utils/mailer.js";
+import {
+  sendNewProductNotification,
+  sendProductUpdateNotification,
+  sendProductApprovalNotification,
+} from "../utils/mailer.js";
 
 const slugify = (value) =>
   String(value || "")
@@ -122,6 +126,10 @@ export const createProduct = async (req, res) => {
       .populate("seller", "name email")
       .populate("store", "name slug")
       .populate("category", "name slug");
+
+    sendNewProductNotification(product, req.user, store).catch((err) =>
+      console.error("Failed to send new product notification:", err.message)
+    );
 
     res.status(201).json({
       success: true,

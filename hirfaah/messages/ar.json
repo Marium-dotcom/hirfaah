@@ -506,6 +506,8 @@
       "category": "الفئة",
       "categoryLoading": "جارٍ تحميل الفئات...",
       "categorySelect": "اختر الفئة",
+    "subcategory": "الفئة الفرعية",
+    "subcategorySelect": "كل هذه الفئة (عام)",
       "brand": "العلامة التجارية",
       "brandPlaceholder": "أدخل العلامة التجارية",
       "price": "السعر",

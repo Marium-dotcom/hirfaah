@@ -61,7 +61,7 @@ export default function Navbar() {
           ))}
         </nav>
 
-        <SearchBar className=" max-sm:hidden sm:hidden md:block  w-96 px-1 me-4 rounded-2xl" />
+        <SearchBar className=" max-sm:hidden sm:hidden md:block  lg:w-[550px] px-1 me-4 rounded-2xl" />
       {user ? (
             <div className="group relative mr-5 lg:flex">
               <span className="cursor-pointer text-sm font-medium text-text">
