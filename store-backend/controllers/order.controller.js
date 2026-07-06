@@ -1,6 +1,11 @@
 import Order from "../models/order.model.js";
 import Product from "../models/product.model.js";
-import { sendOrderConfirmation, sendSellerNotification, sendAdminNotification } from "../utils/mailer.js";
+import {
+  sendOrderReceived,
+  sendSellerNotification,
+  sendAdminNotification,
+  sendOrderStatusUpdate,
+} from "../utils/mailer.js";
 
 export const placeOrder = async (req, res, next) => {
   try {
@@ -16,16 +21,19 @@ export const placeOrder = async (req, res, next) => {
       return res.status(400).json({ success: false, message: "Delivery address is required" });
     }
 
-    // Atomically decrement stock for each item; roll back on failure
+    // Atomically decrement stock for each item; roll back on failure.
+    // Build order items from the server-side product (store, seller, price)
+    // instead of trusting client-sent values.
     const decremented = [];
+    const orderItems = [];
 
     for (const item of items) {
-      const updated = await Product.findOneAndUpdate(
+      const product = await Product.findOneAndUpdate(
         { _id: item.product, stock: { $gte: item.qty }, isActive: true },
         { $inc: { stock: -item.qty, salesCount: item.qty } }
       );
 
-      if (!updated) {
+      if (!product) {
         // Roll back all previously decremented products
         for (const d of decremented) {
           await Product.findByIdAndUpdate(d.id, {
@@ -39,12 +47,24 @@ export const placeOrder = async (req, res, next) => {
       }
 
       decremented.push({ id: item.product, qty: item.qty });
+
+      orderItems.push({
+        product: product._id,
+        store: product.store,
+        seller: product.seller,
+        name: product.name,
+        nameAr: product.nameAr || "",
+        slug: product.slug,
+        price: product.price,
+        qty: item.qty,
+        image: product.images?.[0]?.url || item.image || "",
+      });
     }
 
-    const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
+    const total = orderItems.reduce((sum, i) => sum + i.price * i.qty, 0);
 
     const order = await Order.create({
-      items,
+      items: orderItems,
       customer,
       address,
       total,
@@ -53,11 +73,11 @@ export const placeOrder = async (req, res, next) => {
 
     // Fire all notification emails without blocking the response
     Promise.allSettled([
-      sendOrderConfirmation(order),
-      Product.find({ _id: { $in: items.map((i) => i.product) } })
+      sendOrderReceived(order),
+      Product.find({ _id: { $in: order.items.map((i) => i.product) } })
         .populate("store", "name")
         .then((products) => {
-          const enrichedItems = items.map((item) => {
+          const enrichedItems = order.items.map((item) => {
             const product = products.find(
               (p) => String(p._id) === String(item.product)
             );
@@ -66,7 +86,7 @@ export const placeOrder = async (req, res, next) => {
           return sendAdminNotification(order, enrichedItems);
         }),
       // Look up each unique seller and notify them of their items
-      Product.find({ _id: { $in: items.map((i) => i.product) } })
+      Product.find({ _id: { $in: order.items.map((i) => i.product) } })
         .populate("seller", "name email")
         .populate("store", "name")
         .then((products) => {
@@ -74,7 +94,7 @@ export const placeOrder = async (req, res, next) => {
           const sellerMap = new Map();
           for (const product of products) {
             if (!product.seller?.email) continue;
-            const orderItem = items.find(
+            const orderItem = order.items.find(
               (i) => String(i.product) === String(product._id)
             );
             if (!orderItem) continue;
@@ -108,8 +128,84 @@ export const placeOrder = async (req, res, next) => {
 
 export const getOrders = async (req, res, next) => {
   try {
-    const orders = await Order.find().sort({ createdAt: -1 });
-    return res.status(200).json({ success: true, count: orders.length, orders });
+    const limit = Math.min(Number(req.query.limit) || 20, 100);
+    const page = Math.max(Number(req.query.page) || 1, 1);
+
+    const total = await Order.countDocuments();
+
+    const orders = await Order.find()
+      .populate("items.store", "name nameAr slug")
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit);
+
+    return res.status(200).json({
+      success: true,
+      count: orders.length,
+      total,
+      page,
+      pages: Math.max(Math.ceil(total / limit), 1),
+      orders,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getMyStoreOrders = async (req, res, next) => {
+  try {
+    const storeId = req.user.store?._id || req.user.store;
+    if (!storeId) {
+      return res.status(400).json({ success: false, message: "You do not have a store" });
+    }
+
+    const orders = await Order.find({ "items.store": storeId }).sort({ createdAt: -1 });
+
+    // Only expose this store's line items, with a per-store subtotal
+    const storeOrders = orders.map((order) => {
+      const doc = order.toObject();
+      doc.items = doc.items.filter((i) => String(i.store) === String(storeId));
+      doc.storeTotal = doc.items.reduce((sum, i) => sum + i.price * i.qty, 0);
+      return doc;
+    });
+
+    return res
+      .status(200)
+      .json({ success: true, count: storeOrders.length, orders: storeOrders });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateOrderStatus = async (req, res, next) => {
+  try {
+    const { status } = req.body;
+    const allowedStatuses = Order.schema.path("status").enumValues;
+
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: `Invalid status. Allowed: ${allowedStatuses.join(", ")}`,
+      });
+    }
+
+    const order = await Order.findById(req.params.id);
+    if (!order) {
+      return res.status(404).json({ success: false, message: "Order not found" });
+    }
+
+    const statusChanged = order.status !== status;
+    order.status = status;
+    await order.save();
+
+    // Notify the customer without blocking the response
+    if (statusChanged) {
+      sendOrderStatusUpdate(order).catch((err) =>
+        console.error("Status update email failed:", err?.message)
+      );
+    }
+
+    return res.status(200).json({ success: true, order });
   } catch (error) {
     next(error);
   }

@@ -404,6 +404,7 @@
       "dashboard": "لوحة التحكم",
       "store": "متجرك",
       "products": "المنتجات",
+      "orders": "الطلبات",
       "settings": "الإعدادات",
       "changePassword": "تغيير كلمة المرور"
     },
@@ -563,12 +564,41 @@
       "description": "هل أنت متأكد من حذف \"{name}\"؟ لا يمكن التراجع عن هذا الإجراء."
     }
   },
+  "sellerOrdersList": {
+    "title": "الطلبات",
+    "subtitle": "الطلبات التي تتضمن منتجات من متجرك.",
+    "loading": "جارٍ تحميل الطلبات...",
+    "empty": "لا توجد طلبات لمتجرك بعد.",
+    "table": {
+      "order": "الطلب",
+      "date": "التاريخ",
+      "customer": "العميل",
+      "items": "المنتجات",
+      "total": "إجمالي المتجر",
+      "status": "الحالة"
+    },
+    "itemsCount": "{count, plural, one {منتج واحد} two {منتجان} few {# منتجات} many {# منتجًا} other {# منتج}}",
+    "details": "التفاصيل",
+    "hideDetails": "إخفاء",
+    "address": "عنوان التوصيل",
+    "status": {
+      "pending": "قيد الانتظار",
+      "confirmed": "مؤكد",
+      "shipped": "تم الشحن",
+      "delivered": "تم التوصيل",
+      "cancelled": "ملغي"
+    },
+    "errors": {
+      "fetchFailed": "تعذر جلب الطلبات"
+    }
+  },
   "adminDashboard": {
     "sidebar": {
       "title": "الإدارة",
       "dashboard": "لوحة التحكم",
       "categories": "الفئات",
       "stores": "المتاجر",
+      "orders": "الطلبات",
       "myStore": "متجري",
       "storeSettings": "إعدادات المتجر",
       "myProducts": "منتجاتي",
@@ -647,6 +677,38 @@
       "deleteTitle": "حذف المتجر",
       "deleteDescription": "هل أنت متأكد من حذف \"{name}\"؟ لا يمكن التراجع عن هذا.",
       "deletedSuccess": "تم حذف المتجر بنجاح"
+    },
+    "orders": {
+      "title": "الطلبات",
+      "subtitle": "جميع الطلبات في المتجر ({total} إجمالًا).",
+      "loading": "جارٍ تحميل الطلبات...",
+      "empty": "لا توجد طلبات بعد.",
+      "colOrder": "الطلب",
+      "colDate": "التاريخ",
+      "colCustomer": "العميل",
+      "colItems": "المنتجات",
+      "colTotal": "الإجمالي",
+      "colStatus": "الحالة",
+      "details": "التفاصيل",
+      "hideDetails": "إخفاء",
+      "address": "عنوان التوصيل",
+      "statusUpdated": "تم تحديث حالة الطلب، وتم إشعار العميل عبر البريد الإلكتروني.",
+      "status": {
+        "pending": "قيد الانتظار",
+        "confirmed": "مؤكد",
+        "shipped": "تم الشحن",
+        "delivered": "تم التوصيل",
+        "cancelled": "ملغي"
+      },
+      "pagination": {
+        "prev": "السابق",
+        "next": "التالي",
+        "pageOf": "صفحة {page} من {pages}"
+      },
+      "errors": {
+        "fetchFailed": "تعذر جلب الطلبات",
+        "updateFailed": "تعذر تحديث حالة الطلب"
+      }
     },
     "editStore": {
       "title": "تعديل المتجر",

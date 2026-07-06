@@ -11,7 +11,7 @@ const getTransporter = () =>
     },
   });
 
-export const sendOrderConfirmation = async (order) => {
+export const sendOrderReceived = async (order) => {
   const transporter = getTransporter();
   const { customer, items, address, total, orderNumber } = order;
 
@@ -47,9 +47,9 @@ export const sendOrderConfirmation = async (order) => {
           <!-- Body -->
           <tr>
             <td style="padding:36px 32px 24px;">
-              <h1 style="margin:0 0 8px;font-size:22px;font-weight:600;">Order Confirmed!</h1>
+              <h1 style="margin:0 0 8px;font-size:22px;font-weight:600;">We've received your order!</h1>
               <p style="margin:0 0 24px;font-size:14px;color:#6b6b6b;">
-                Hi ${customer.fullName}, thank you for your order. We've received it and will be in touch shortly to confirm delivery.
+                Hi ${customer.fullName}, thank you for your order. It is currently <strong>pending</strong> — our team is reviewing it, and we'll email you as soon as it's confirmed.
               </p>
 
               <p style="margin:0 0 6px;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;letter-spacing:1px;">Order Number</p>
@@ -106,7 +106,7 @@ export const sendOrderConfirmation = async (order) => {
   await transporter.sendMail({
     from: `"Hirfaah" <${process.env.SMTP_USER}>`,
     to: customer.email,
-    subject: `Order confirmed — Hirfaah ${orderNumber}`,
+    subject: `Order received — Hirfaah ${orderNumber}`,
     html,
   });
 };
@@ -507,6 +507,86 @@ export const sendProductUpdateNotification = async (product, seller, store) => {
     from: `"Hirfaah" <${process.env.SMTP_USER}>`,
     to: adminEmail,
     subject: `Product updated — "${product.name}" by ${seller.name}`,
+    html: emailWrapper(body),
+  });
+};
+
+const orderStatusContent = {
+  pending: {
+    subject: (orderNumber) => `Order update — Hirfaah ${orderNumber}`,
+    title: "Your order status was updated",
+    message: (name) =>
+      `Hi ${name}, the status of your order has been updated to <strong>pending</strong>. We'll keep you posted as it moves along.`,
+  },
+  confirmed: {
+    subject: (orderNumber) => `Order confirmed — Hirfaah ${orderNumber}`,
+    title: "Your order is confirmed!",
+    message: (name) =>
+      `Hi ${name}, good news — your order has been confirmed and our artisans are preparing it for delivery.`,
+  },
+  shipped: {
+    subject: (orderNumber) => `Order shipped — Hirfaah ${orderNumber}`,
+    title: "Your order is on its way!",
+    message: (name) =>
+      `Hi ${name}, your order has been shipped and is on its way to you. Please keep your phone nearby — our courier will contact you on delivery.`,
+  },
+  delivered: {
+    subject: (orderNumber) => `Order delivered — Hirfaah ${orderNumber}`,
+    title: "Your order has been delivered",
+    message: (name) =>
+      `Hi ${name}, your order has been delivered. We hope you love your handmade items — thank you for supporting Egyptian artisans!`,
+  },
+  cancelled: {
+    subject: (orderNumber) => `Order cancelled — Hirfaah ${orderNumber}`,
+    title: "Your order has been cancelled",
+    message: (name) =>
+      `Hi ${name}, your order has been cancelled. If you didn't request this or have any questions, please contact us and we'll be happy to help.`,
+  },
+};
+
+export const sendOrderStatusUpdate = async (order) => {
+  const content = orderStatusContent[order.status];
+  if (!content) return;
+
+  const transporter = getTransporter();
+  const { customer, orderNumber, status, items, total } = order;
+
+  const body = `
+    <h1 style="margin:0 0 8px;font-size:22px;font-weight:600;">${content.title}</h1>
+    <p style="margin:0 0 24px;font-size:14px;color:#6b6b6b;">${content.message(customer.fullName)}</p>
+
+    <p style="margin:0 0 6px;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;letter-spacing:1px;">Order Number</p>
+    <p style="margin:0 0 24px;font-size:13px;font-family:monospace;background:#f5f2ee;padding:8px 12px;display:inline-block;">${orderNumber}</p>
+
+    <p style="margin:0 0 6px;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;letter-spacing:1px;">Status</p>
+    <p style="margin:0 0 24px;font-size:14px;font-weight:600;text-transform:capitalize;">${status}</p>
+
+    <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #f0ede8;margin-bottom:24px;">
+      <thead>
+        <tr style="background:#f5f2ee;">
+          <th style="padding:10px 12px;text-align:left;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;">Item</th>
+          <th style="padding:10px 12px;text-align:center;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;">Qty</th>
+          <th style="padding:10px 12px;text-align:right;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;">Price</th>
+        </tr>
+      </thead>
+      <tbody>${buildItemRows(items)}</tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2" style="padding:12px;text-align:right;font-weight:600;font-size:14px;">Total</td>
+          <td style="padding:12px;text-align:right;font-weight:700;font-size:15px;color:#c8a84b;">${total.toFixed(2)} EGP</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <p style="margin:0;font-size:14px;color:#6b6b6b;">
+      Questions? Reply to this email or contact us at
+      <a href="mailto:${process.env.SMTP_USER}" style="color:#c8a84b;text-decoration:none;">${process.env.SMTP_USER}</a>.
+    </p>`;
+
+  await transporter.sendMail({
+    from: `"Hirfaah" <${process.env.SMTP_USER}>`,
+    to: customer.email,
+    subject: content.subject(orderNumber),
     html: emailWrapper(body),
   });
 };

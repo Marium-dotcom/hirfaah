@@ -3,6 +3,8 @@ import mongoose from "mongoose";
 const orderItemSchema = new mongoose.Schema(
   {
     product: { type: mongoose.Schema.Types.ObjectId, ref: "Product", required: true },
+    store: { type: mongoose.Schema.Types.ObjectId, ref: "Store", required: true, index: true },
+    seller: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
     name: { type: String, required: true },
     nameAr: { type: String, default: "" },
     slug: { type: String, required: true },

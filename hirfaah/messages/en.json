@@ -404,6 +404,7 @@
       "dashboard": "Dashboard",
       "store": "Your Store",
       "products": "Products",
+      "orders": "Orders",
       "settings": "Settings",
       "changePassword": "Change Password"
     },
@@ -563,12 +564,41 @@
       "description": "Are you sure you want to delete \"{name}\"? This cannot be undone."
     }
   },
+  "sellerOrdersList": {
+    "title": "Orders",
+    "subtitle": "Orders that include products from your store.",
+    "loading": "Loading orders...",
+    "empty": "No orders for your store yet.",
+    "table": {
+      "order": "Order",
+      "date": "Date",
+      "customer": "Customer",
+      "items": "Items",
+      "total": "Store total",
+      "status": "Status"
+    },
+    "itemsCount": "{count, plural, one {# item} other {# items}}",
+    "details": "Details",
+    "hideDetails": "Hide",
+    "address": "Delivery address",
+    "status": {
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    },
+    "errors": {
+      "fetchFailed": "Failed to fetch orders"
+    }
+  },
   "adminDashboard": {
     "sidebar": {
       "title": "Admin",
       "dashboard": "Dashboard",
       "categories": "Categories",
       "stores": "Stores",
+      "orders": "Orders",
       "myStore": "My Store",
       "storeSettings": "Store Settings",
       "myProducts": "My Products",
@@ -647,6 +677,38 @@
       "deleteTitle": "Delete store",
       "deleteDescription": "Are you sure you want to delete \"{name}\"? This cannot be undone.",
       "deletedSuccess": "Store deleted successfully"
+    },
+    "orders": {
+      "title": "Orders",
+      "subtitle": "All orders across the marketplace ({total} total).",
+      "loading": "Loading orders...",
+      "empty": "No orders yet.",
+      "colOrder": "Order",
+      "colDate": "Date",
+      "colCustomer": "Customer",
+      "colItems": "Items",
+      "colTotal": "Total",
+      "colStatus": "Status",
+      "details": "Details",
+      "hideDetails": "Hide",
+      "address": "Delivery address",
+      "statusUpdated": "Order status updated. The customer has been notified by email.",
+      "status": {
+        "pending": "Pending",
+        "confirmed": "Confirmed",
+        "shipped": "Shipped",
+        "delivered": "Delivered",
+        "cancelled": "Cancelled"
+      },
+      "pagination": {
+        "prev": "Previous",
+        "next": "Next",
+        "pageOf": "Page {page} of {pages}"
+      },
+      "errors": {
+        "fetchFailed": "Failed to fetch orders",
+        "updateFailed": "Failed to update order status"
+      }
     },
     "editStore": {
       "title": "Edit store",

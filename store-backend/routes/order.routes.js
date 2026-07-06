@@ -1,10 +1,19 @@
 import express from "express";
-import { placeOrder, getOrders, getOrderById } from "../controllers/order.controller.js";
+import {
+  placeOrder,
+  getOrders,
+  getOrderById,
+  getMyStoreOrders,
+  updateOrderStatus,
+} from "../controllers/order.controller.js";
+import { protect, authorize } from "../middlewares/auth.middleware.js";
 
 const router = express.Router();
 
 router.post("/", placeOrder);
-router.get("/", getOrders);
-router.get("/:id", getOrderById);
+router.get("/my-store", protect, authorize("seller", "admin"), getMyStoreOrders);
+router.get("/", protect, authorize("admin"), getOrders);
+router.patch("/:id/status", protect, authorize("admin"), updateOrderStatus);
+router.get("/:id", protect, authorize("admin"), getOrderById);
 
 export default router;

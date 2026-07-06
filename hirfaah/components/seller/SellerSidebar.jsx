@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { FiGrid, FiHome, FiPackage, FiLock } from "react-icons/fi";
+import { FiGrid, FiHome, FiPackage, FiLock, FiShoppingBag } from "react-icons/fi";
 
 const navItems = [
   { href: "/seller/dashboard", labelKey: "dashboard", icon: FiGrid },
   { href: "/seller/store", labelKey: "store", icon: FiHome },
   { href: "/seller/products", labelKey: "products", icon: FiPackage },
+  { href: "/seller/orders", labelKey: "orders", icon: FiShoppingBag },
 ];
 
 export default function SellerSidebar() {

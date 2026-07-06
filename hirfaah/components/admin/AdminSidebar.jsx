@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { FiGrid, FiFolder, FiShoppingBag, FiHome, FiPackage, FiPlusCircle, FiLock } from "react-icons/fi";
+import { FiGrid, FiFolder, FiShoppingBag, FiShoppingCart, FiHome, FiPackage, FiPlusCircle, FiLock } from "react-icons/fi";
 
 export default function AdminSidebar() {
   const pathname = usePathname();
@@ -13,6 +13,7 @@ export default function AdminSidebar() {
     { href: "/admin-dashboard", label: t("dashboard"), icon: FiGrid },
     { href: "/admin-dashboard/categories-settings", label: t("categories"), icon: FiFolder },
     { href: "/admin-dashboard/stores-settings", label: t("stores"), icon: FiShoppingBag },
+    { href: "/admin-dashboard/orders", label: t("orders"), icon: FiShoppingCart },
   ];
 
   const myStoreLinks = [
