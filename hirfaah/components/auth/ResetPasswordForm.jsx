@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { FiLock, FiEye, FiEyeOff } from "react-icons/fi";
 import { resetPassword } from "@/lib/api/auth";
 
 export default function ResetPasswordForm() {
+  const t = useTranslations("auth.resetPassword");
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
   const router = useRouter();
@@ -21,12 +23,12 @@ export default function ResetPasswordForm() {
     setError("");
 
     if (password.length < 6) {
-      setError("Password must be at least 6 characters");
+      setError(t("errors.tooShort"));
       return;
     }
 
     if (password !== confirm) {
-      setError("Passwords do not match");
+      setError(t("errors.mismatch"));
       return;
     }
 
@@ -35,7 +37,7 @@ export default function ResetPasswordForm() {
       await resetPassword(token, password);
       router.push("/login?reset=1");
     } catch (err) {
-      setError(err.message || "Reset link is invalid or has expired");
+      setError(err.message || t("errors.invalidOrExpired"));
     } finally {
       setLoading(false);
     }
@@ -44,9 +46,9 @@ export default function ResetPasswordForm() {
   if (!token) {
     return (
       <div className="mx-auto w-full max-w-md border border-gray-200 bg-white p-6">
-        <p className="text-sm text-red-600">Invalid reset link. Please request a new one.</p>
+        <p className="text-sm text-red-600">{t("invalidLink")}</p>
         <a href="/forgot-password" className="mt-4 block text-center text-sm font-medium text-black underline">
-          Request new link
+          {t("requestNewLink")}
         </a>
       </div>
     );
@@ -55,24 +57,22 @@ export default function ResetPasswordForm() {
   return (
     <div className="mx-auto w-full max-w-md border border-gray-200 bg-white p-6">
       <div className="mb-6">
-        <h2 className="text-2xl font-semibold text-gray-900">Set new password</h2>
-        <p className="mt-2 text-sm text-gray-600">
-          Choose a strong password for your account.
-        </p>
+        <h2 className="text-2xl font-semibold text-gray-900">{t("title")}</h2>
+        <p className="mt-2 text-sm text-gray-600">{t("subtitle")}</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
           <label htmlFor="password" className="mb-2 block text-sm font-medium text-gray-700">
-            New password
+            {t("password.label")}
           </label>
           <div className="flex items-center border border-gray-300 px-3">
-            <FiLock className="mr-2 text-gray-500" size={18} />
+            <FiLock className="me-2 text-gray-500" size={18} />
             <input
               id="password"
               name="password"
               type={showPassword ? "text" : "password"}
-              placeholder="At least 6 characters"
+              placeholder={t("password.placeholder")}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -90,15 +90,15 @@ export default function ResetPasswordForm() {
 
         <div>
           <label htmlFor="confirm" className="mb-2 block text-sm font-medium text-gray-700">
-            Confirm password
+            {t("confirm.label")}
           </label>
           <div className="flex items-center border border-gray-300 px-3">
-            <FiLock className="mr-2 text-gray-500" size={18} />
+            <FiLock className="me-2 text-gray-500" size={18} />
             <input
               id="confirm"
               name="confirm"
               type={showPassword ? "text" : "password"}
-              placeholder="Repeat your password"
+              placeholder={t("confirm.placeholder")}
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               required
@@ -118,7 +118,7 @@ export default function ResetPasswordForm() {
           disabled={loading}
           className="w-full border border-black bg-black px-4 py-3 text-sm font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-70"
         >
-          {loading ? "Updating..." : "Update password"}
+          {loading ? t("submitting") : t("submit")}
         </button>
       </form>
     </div>

@@ -1,10 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { FiMail } from "react-icons/fi";
 import { forgotPassword } from "@/lib/api/auth";
 
 export default function ForgotPasswordForm() {
+  const t = useTranslations("auth.forgotPassword");
+
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
@@ -19,7 +22,7 @@ export default function ForgotPasswordForm() {
       await forgotPassword(email);
       setSent(true);
     } catch (err) {
-      setError(err.message || "Something went wrong");
+      setError(err.message || t("errors.generic"));
     } finally {
       setLoading(false);
     }
@@ -29,16 +32,19 @@ export default function ForgotPasswordForm() {
     return (
       <div className="mx-auto w-full max-w-md border border-gray-200 bg-white p-6">
         <div className="mb-4">
-          <h2 className="text-2xl font-semibold text-gray-900">Check your email</h2>
+          <h2 className="text-2xl font-semibold text-gray-900">{t("sentTitle")}</h2>
         </div>
         <p className="text-sm text-gray-600">
-          If an account with <span className="font-medium">{email}</span> exists, a reset link has been sent. Check your inbox — it expires in 1 hour.
+          {t.rich("sentMessage", {
+            email,
+            strong: (chunks) => <span className="font-medium">{chunks}</span>,
+          })}
         </p>
         <a
           href="/login"
           className="mt-6 block text-center text-sm font-medium text-black underline"
         >
-          Back to sign in
+          {t("backToLogin")}
         </a>
       </div>
     );
@@ -47,24 +53,22 @@ export default function ForgotPasswordForm() {
   return (
     <div className="mx-auto w-full max-w-md border border-gray-200 bg-white p-6">
       <div className="mb-6">
-        <h2 className="text-2xl font-semibold text-gray-900">Forgot password?</h2>
-        <p className="mt-2 text-sm text-gray-600">
-          Enter your email and we&apos;ll send you a reset link.
-        </p>
+        <h2 className="text-2xl font-semibold text-gray-900">{t("title")}</h2>
+        <p className="mt-2 text-sm text-gray-600">{t("subtitle")}</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
           <label htmlFor="email" className="mb-2 block text-sm font-medium text-gray-700">
-            Email
+            {t("email.label")}
           </label>
           <div className="flex items-center border border-gray-300 px-3">
-            <FiMail className="mr-2 text-gray-500" size={18} />
+            <FiMail className="me-2 text-gray-500" size={18} />
             <input
               id="email"
               name="email"
               type="email"
-              placeholder="Enter your email"
+              placeholder={t("email.placeholder")}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -84,13 +88,13 @@ export default function ForgotPasswordForm() {
           disabled={loading}
           className="w-full border border-black bg-black px-4 py-3 text-sm font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-70"
         >
-          {loading ? "Sending..." : "Send reset link"}
+          {loading ? t("submitting") : t("submit")}
         </button>
 
         <p className="text-center text-sm text-gray-600">
-          Remember your password?{" "}
+          {t("rememberPassword")}{" "}
           <a href="/login" className="font-medium text-black underline">
-            Sign in
+            {t("loginLink")}
           </a>
         </p>
       </form>

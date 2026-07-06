@@ -6,6 +6,7 @@ import categoryRoutes from "./routes/category.routes.js";
 import storeRoutes from "./routes/store.routes.js";
 import productRoutes from "./routes/product.routes.js";
 import orderRoutes from "./routes/order.routes.js";
+import paymentRoutes from "./routes/payment.routes.js";
 import applicationRoutes from "./routes/application.routes.js";
 import errorHandler, { notFound } from "./middlewares/errorHandler.middleware.js";
 import { apiLimiter } from "./middlewares/rateLimit.middleware.js";
@@ -31,6 +32,7 @@ app.use("/api/categories", categoryRoutes);
 app.use("/api/stores", storeRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/orders", orderRoutes);
+app.use("/api/payments", paymentRoutes);
 app.use("/api/applications", applicationRoutes);
 
 app.get('/', (req, res) => {

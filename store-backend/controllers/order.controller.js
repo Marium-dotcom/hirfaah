@@ -7,6 +7,58 @@ import {
   sendAdminNotification,
   sendOrderStatusUpdate,
 } from "../utils/mailer.js";
+import { isPaymobConfigured, createPaymobIntention } from "../utils/paymob.js";
+
+// Fire all order notification emails (customer, admin, sellers) without blocking
+export const sendOrderNotifications = (order) => {
+  Promise.allSettled([
+    sendOrderReceived(order),
+    Product.find({ _id: { $in: order.items.map((i) => i.product) } })
+      .populate("store", "name")
+      .then((products) => {
+        const enrichedItems = order.items.map((item) => {
+          const product = products.find(
+            (p) => String(p._id) === String(item.product)
+          );
+          return { ...item.toObject?.() ?? item, storeName: product?.store?.name || "" };
+        });
+        return sendAdminNotification(order, enrichedItems);
+      }),
+    // Look up each unique seller and notify them of their items
+    Product.find({ _id: { $in: order.items.map((i) => i.product) } })
+      .populate("seller", "name email")
+      .populate("store", "name")
+      .then((products) => {
+        // Group order items by seller email, attaching store name to each item
+        const sellerMap = new Map();
+        for (const product of products) {
+          if (!product.seller?.email) continue;
+          const orderItem = order.items.find(
+            (i) => String(i.product) === String(product._id)
+          );
+          if (!orderItem) continue;
+          const key = product.seller.email;
+          if (!sellerMap.has(key)) {
+            sellerMap.set(key, { name: product.seller.name, items: [] });
+          }
+          sellerMap.get(key).items.push({
+            ...orderItem.toObject?.() ?? orderItem,
+            storeName: product.store?.name || "",
+          });
+        }
+        return Promise.allSettled(
+          [...sellerMap.entries()].map(([email, { name, items: sellerItems }]) =>
+            sendSellerNotification(name, email, sellerItems, order)
+          )
+        );
+      }),
+  ]).then((results) => {
+    results.forEach((r) => {
+      if (r.status === "rejected")
+        console.error("Notification email failed:", r.reason?.message);
+    });
+  });
+};
 
 export const placeOrder = async (req, res, next) => {
   try {
@@ -20,6 +72,14 @@ export const placeOrder = async (req, res, next) => {
     }
     if (!address?.governorate || !address?.city || !address?.street) {
       return res.status(400).json({ success: false, message: "Delivery address is required" });
+    }
+
+    const method = paymentMethod === "paymob" ? "paymob" : "cod";
+    if (method === "paymob" && !isPaymobConfigured()) {
+      return res.status(400).json({
+        success: false,
+        message: "Online payment is not available right now",
+      });
     }
 
     // Atomically decrement stock for each item; roll back on failure.
@@ -69,57 +129,45 @@ export const placeOrder = async (req, res, next) => {
       customer,
       address,
       total,
-      paymentMethod: paymentMethod || "cod",
+      paymentMethod: method,
+      paymentStatus: method === "paymob" ? "pending" : "unpaid",
     });
 
-    // Fire all notification emails without blocking the response
-    Promise.allSettled([
-      sendOrderReceived(order),
-      Product.find({ _id: { $in: order.items.map((i) => i.product) } })
-        .populate("store", "name")
-        .then((products) => {
-          const enrichedItems = order.items.map((item) => {
-            const product = products.find(
-              (p) => String(p._id) === String(item.product)
-            );
-            return { ...item.toObject?.() ?? item, storeName: product?.store?.name || "" };
+    if (method === "paymob") {
+      try {
+        const intention = await createPaymobIntention(order);
+
+        order.paymob.intentionId = String(intention.intentionId ?? "");
+        order.paymob.orderId = String(intention.paymobOrderId ?? "");
+        await order.save();
+
+        // Notifications are deferred until the webhook confirms payment
+        return res.status(201).json({
+          success: true,
+          order,
+          payment: { url: intention.checkoutUrl },
+        });
+      } catch (err) {
+        console.error("Paymob intention failed:", err.message);
+
+        // Roll back stock and remove the order so the customer can retry
+        for (const d of decremented) {
+          await Product.findByIdAndUpdate(d.id, {
+            $inc: { stock: d.qty, salesCount: -d.qty },
           });
-          return sendAdminNotification(order, enrichedItems);
-        }),
-      // Look up each unique seller and notify them of their items
-      Product.find({ _id: { $in: order.items.map((i) => i.product) } })
-        .populate("seller", "name email")
-        .populate("store", "name")
-        .then((products) => {
-          // Group order items by seller email, attaching store name to each item
-          const sellerMap = new Map();
-          for (const product of products) {
-            if (!product.seller?.email) continue;
-            const orderItem = order.items.find(
-              (i) => String(i.product) === String(product._id)
-            );
-            if (!orderItem) continue;
-            const key = product.seller.email;
-            if (!sellerMap.has(key)) {
-              sellerMap.set(key, { name: product.seller.name, items: [] });
-            }
-            sellerMap.get(key).items.push({
-              ...orderItem.toObject?.() ?? orderItem,
-              storeName: product.store?.name || "",
-            });
-          }
-          return Promise.allSettled(
-            [...sellerMap.entries()].map(([email, { name, items: sellerItems }]) =>
-              sendSellerNotification(name, email, sellerItems, order)
-            )
-          );
-        }),
-    ]).then((results) => {
-      results.forEach((r) => {
-        if (r.status === "rejected")
-          console.error("Notification email failed:", r.reason?.message);
-      });
-    });
+        }
+        await Order.findByIdAndDelete(order._id);
+
+        return res.status(502).json({
+          success: false,
+          message:
+            "Failed to start online payment. Please try again or choose cash on delivery.",
+        });
+      }
+    }
+
+    // COD: confirm immediately and fire notification emails without blocking
+    sendOrderNotifications(order);
 
     return res.status(201).json({ success: true, order });
   } catch (error) {
@@ -292,6 +340,137 @@ export const getMyStoreStats = async (req, res, next) => {
         byStatus: stats.byStatus,
         daily: stats.daily,
         topProducts: stats.topProducts,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getAdminStats = async (req, res, next) => {
+  try {
+    const since = new Date();
+    since.setDate(since.getDate() - 29);
+    since.setHours(0, 0, 0, 0);
+
+    const [stats] = await Order.aggregate([
+      {
+        $facet: {
+          totals: [
+            {
+              $group: {
+                _id: null,
+                orders: { $sum: 1 },
+                revenue: {
+                  $sum: {
+                    $cond: [{ $eq: ["$status", "cancelled"] }, 0, "$total"],
+                  },
+                },
+                itemsSold: {
+                  $sum: {
+                    $cond: [
+                      { $eq: ["$status", "cancelled"] },
+                      0,
+                      { $sum: "$items.qty" },
+                    ],
+                  },
+                },
+                pending: {
+                  $sum: { $cond: [{ $eq: ["$status", "pending"] }, 1, 0] },
+                },
+              },
+            },
+          ],
+          byStatus: [{ $group: { _id: "$status", count: { $sum: 1 } } }],
+          daily: [
+            {
+              $match: {
+                createdAt: { $gte: since },
+                status: { $ne: "cancelled" },
+              },
+            },
+            {
+              $group: {
+                _id: {
+                  $dateToString: {
+                    format: "%Y-%m-%d",
+                    date: "$createdAt",
+                    timezone: "Africa/Cairo",
+                  },
+                },
+                revenue: { $sum: "$total" },
+                orders: { $sum: 1 },
+              },
+            },
+            { $sort: { _id: 1 } },
+          ],
+          topProducts: [
+            { $match: { status: { $ne: "cancelled" } } },
+            { $unwind: "$items" },
+            {
+              $group: {
+                _id: "$items.product",
+                name: { $first: "$items.name" },
+                nameAr: { $first: "$items.nameAr" },
+                qty: { $sum: "$items.qty" },
+                revenue: {
+                  $sum: { $multiply: ["$items.price", "$items.qty"] },
+                },
+              },
+            },
+            { $sort: { revenue: -1 } },
+            { $limit: 5 },
+          ],
+          topStores: [
+            { $match: { status: { $ne: "cancelled" } } },
+            { $unwind: "$items" },
+            { $match: { "items.store": { $ne: null } } },
+            {
+              $group: {
+                _id: "$items.store",
+                revenue: {
+                  $sum: { $multiply: ["$items.price", "$items.qty"] },
+                },
+                qty: { $sum: "$items.qty" },
+                orderIds: { $addToSet: "$_id" },
+              },
+            },
+            { $addFields: { orders: { $size: "$orderIds" } } },
+            { $sort: { revenue: -1 } },
+            { $limit: 5 },
+            {
+              $lookup: {
+                from: "stores",
+                localField: "_id",
+                foreignField: "_id",
+                as: "store",
+              },
+            },
+            {
+              $unwind: { path: "$store", preserveNullAndEmptyArrays: true },
+            },
+            {
+              $project: {
+                revenue: 1,
+                qty: 1,
+                orders: 1,
+                name: "$store.name",
+                nameAr: "$store.nameAr",
+              },
+            },
+          ],
+        },
+      },
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      stats: {
+        totals: stats.totals[0] || { orders: 0, revenue: 0, itemsSold: 0, pending: 0 },
+        byStatus: stats.byStatus,
+        daily: stats.daily,
+        topProducts: stats.topProducts,
+        topStores: stats.topStores,
       },
     });
   } catch (error) {

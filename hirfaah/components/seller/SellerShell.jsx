@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { FiHeart, FiMail, FiPauseCircle } from "react-icons/fi";
 import { getCurrentUser } from "@/lib/api/auth";
@@ -124,6 +125,13 @@ export default function SellerShell({ children }) {
 
           <p className="mt-3 text-sm leading-relaxed text-muted">
             {t("pending.description")}
+          </p>
+
+          <p className="mt-3 text-sm leading-relaxed text-muted">
+            {t("pending.applyNote")}{" "}
+            <Link href="/become-a-seller" className="font-medium text-secondary underline">
+              {t("pending.applyLink")}
+            </Link>
           </p>
         </div>
       </main>

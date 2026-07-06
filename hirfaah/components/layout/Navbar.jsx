@@ -31,8 +31,8 @@ export default function Navbar() {
   };
 
   const NAV_LINKS = [
-    { href: "/", label: t("home") },
-    { href: "/stores", label: t("stores") },
+    // { href: "/", label: t("home") },
+    // { href: "/stores", label: t("stores") },
     { href: "/categories", label: t("categories") },
   ];
 
@@ -86,7 +86,7 @@ export default function Navbar() {
               </Link>
               <Link
                 href="/register"
-                className="border border-primary bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+                className="border border-primary bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 mr-2"
               >
                 {t("register")}
               </Link>

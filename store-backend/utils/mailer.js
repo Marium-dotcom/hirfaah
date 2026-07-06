@@ -11,6 +11,13 @@ const getTransporter = () =>
     },
   });
 
+const paymentLabel = (order) =>
+  order.paymentMethod === "paymob"
+    ? order.paymentStatus === "paid"
+      ? "Paid online (card / wallet)"
+      : "Online payment (card / wallet)"
+    : "Cash on delivery";
+
 export const sendOrderReceived = async (order) => {
   const transporter = getTransporter();
   const { customer, items, address, total, orderNumber } = order;
@@ -80,7 +87,7 @@ export const sendOrderReceived = async (order) => {
 
               <!-- Payment -->
               <p style="margin:0 0 6px;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;letter-spacing:1px;">Payment</p>
-              <p style="margin:0 0 32px;font-size:14px;">Cash on delivery</p>
+              <p style="margin:0 0 32px;font-size:14px;">${paymentLabel(order)}</p>
 
               <p style="margin:0;font-size:14px;color:#6b6b6b;">
                 Questions? Reply to this email or contact us at
@@ -191,7 +198,10 @@ export const sendSellerNotification = async (sellerName, sellerEmail, sellerItem
 
     <p style="margin:0 0 6px;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;letter-spacing:1px;">Delivery Address</p>
     <p style="margin:0 0 4px;font-size:14px;">${address.street}${address.building ? ", " + address.building : ""}</p>
-    <p style="margin:0 0 32px;font-size:14px;">${address.city}, ${address.governorate}</p>
+    <p style="margin:0 0 24px;font-size:14px;">${address.city}, ${address.governorate}</p>
+
+    <p style="margin:0 0 6px;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;letter-spacing:1px;">Payment</p>
+    <p style="margin:0 0 32px;font-size:14px;">${paymentLabel(order)}</p>
 
     <p style="margin:0;font-size:14px;color:#6b6b6b;">Please prepare the item(s) for delivery as soon as possible.</p>`;
 
@@ -630,7 +640,10 @@ export const sendAdminNotification = async (order, enrichedItems) => {
 
     <p style="margin:0 0 6px;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;letter-spacing:1px;">Delivery Address</p>
     <p style="margin:0 0 4px;font-size:14px;">${address.street}${address.building ? ", " + address.building : ""}</p>
-    <p style="margin:0;font-size:14px;">${address.city}, ${address.governorate}</p>`;
+    <p style="margin:0 0 24px;font-size:14px;">${address.city}, ${address.governorate}</p>
+
+    <p style="margin:0 0 6px;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;letter-spacing:1px;">Payment</p>
+    <p style="margin:0;font-size:14px;">${paymentLabel(order)}</p>`;
 
   await transporter.sendMail({
     from: `"Hirfaah" <${process.env.SMTP_USER}>`,

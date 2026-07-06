@@ -238,7 +238,9 @@
     "payment": {
       "title": "Payment method",
       "cod": "Cash on delivery",
-      "codNote": "Pay with cash when your order arrives."
+      "codNote": "Pay with cash when your order arrives.",
+      "online": "Pay online (card / wallet)",
+      "onlineNote": "You'll be redirected to our secure payment partner Paymob to complete your payment."
     },
     "summary": {
       "title": "Order Summary",
@@ -254,6 +256,71 @@
       "title": "Order placed!",
       "message": "Thank you for your order. We'll contact you shortly to confirm delivery details.",
       "cta": "Back to home"
+    },
+    "paymentResult": {
+      "successTitle": "Payment successful!",
+      "successMessage": "Thank you — we've received your payment and your order is being processed. A confirmation email is on its way.",
+      "failTitle": "Payment not completed",
+      "failMessage": "Your payment was declined or cancelled. No money was taken — you can try again or choose cash on delivery.",
+      "tryAgain": "Back to checkout",
+      "backHome": "Back to home"
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Sign in to your account to continue.",
+      "email": { "label": "Email", "placeholder": "Enter your email" },
+      "password": { "label": "Password", "placeholder": "Enter your password" },
+      "forgotPassword": "Forgot password?",
+      "submit": "Sign in",
+      "submitting": "Signing in...",
+      "success": "Login successful",
+      "noAccount": "Don't have an account?",
+      "registerLink": "Register",
+      "errors": { "generic": "Something went wrong" }
+    },
+    "register": {
+      "title": "Create account",
+      "subtitle": "Register to access the platform.",
+      "name": { "label": "Full name", "placeholder": "Enter your full name" },
+      "email": { "label": "Email", "placeholder": "Enter your email" },
+      "password": { "label": "Password", "placeholder": "Enter your password" },
+      "role": { "label": "Role", "user": "User", "seller": "Seller" },
+      "submit": "Register",
+      "submitting": "Creating account...",
+      "success": "Registered successfully",
+      "haveAccount": "Already have an account?",
+      "loginLink": "Sign in",
+      "errors": { "generic": "Something went wrong" }
+    },
+    "forgotPassword": {
+      "title": "Forgot password?",
+      "subtitle": "Enter your email and we'll send you a reset link.",
+      "email": { "label": "Email", "placeholder": "Enter your email" },
+      "submit": "Send reset link",
+      "submitting": "Sending...",
+      "sentTitle": "Check your email",
+      "sentMessage": "If an account with <strong>{email}</strong> exists, a reset link has been sent. Check your inbox — it expires in 1 hour.",
+      "backToLogin": "Back to sign in",
+      "rememberPassword": "Remember your password?",
+      "loginLink": "Sign in",
+      "errors": { "generic": "Something went wrong" }
+    },
+    "resetPassword": {
+      "title": "Set new password",
+      "subtitle": "Choose a strong password for your account.",
+      "password": { "label": "New password", "placeholder": "At least 6 characters" },
+      "confirm": { "label": "Confirm password", "placeholder": "Repeat your password" },
+      "submit": "Update password",
+      "submitting": "Updating...",
+      "invalidLink": "Invalid reset link. Please request a new one.",
+      "requestNewLink": "Request new link",
+      "errors": {
+        "tooShort": "Password must be at least 6 characters",
+        "mismatch": "Passwords do not match",
+        "invalidOrExpired": "Reset link is invalid or has expired"
+      }
     }
   },
   "becomeASeller": {
@@ -387,7 +454,9 @@
     "loadError": "Failed to load your account",
     "pending": {
       "title": "Thank you for applying, {name}!",
-      "description": "Our team is reviewing your application with care. This usually doesn't take long — we just want to make sure every seller on Hirfaah is a genuine Egyptian artisan. We'll let you know the moment you're approved. Thank you for your patience! 🌿"
+      "description": "Our team is reviewing your application with care. This usually doesn't take long — we just want to make sure every seller on Hirfaah is a genuine Egyptian artisan. We'll let you know the moment you're approved. Thank you for your patience! 🌿",
+      "applyNote": "If you've already submitted your seller application, it's currently under review. If you haven't applied yet, please fill out the application first:",
+      "applyLink": "Become a Seller"
     },
     "rejected": {
       "title": "An update on your store, {name}",
@@ -734,6 +803,40 @@
       "errors": {
         "fetchFailed": "Failed to fetch orders",
         "updateFailed": "Failed to update order status"
+      }
+    },
+    "insights": {
+      "loading": "Loading insights...",
+      "empty": "No orders yet — marketplace insights will appear here once the first order is placed.",
+      "currency": "EGP",
+      "kpi": {
+        "orders": "Total orders",
+        "revenue": "Revenue",
+        "itemsSold": "Items sold",
+        "pending": "Pending orders"
+      },
+      "revenueTitle": "Revenue — last 30 days",
+      "statusTitle": "Orders by status",
+      "topProductsTitle": "Top products by revenue",
+      "topStoresTitle": "Top stores",
+      "storesTable": {
+        "store": "Store",
+        "orders": "Orders",
+        "itemsSold": "Items sold",
+        "revenue": "Revenue"
+      },
+      "unknownStore": "Unknown store",
+      "noData": "No sales yet.",
+      "viewTable": "Table view",
+      "viewChart": "Chart view",
+      "table": {
+        "date": "Date",
+        "orders": "Orders",
+        "revenue": "Revenue"
+      },
+      "tooltipOrders": "{count} order(s)",
+      "errors": {
+        "fetchFailed": "Failed to load insights"
       }
     },
     "editStore": {

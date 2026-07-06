@@ -10,5 +10,7 @@ export const getMyStoreStats = () => apiRequest("/orders/my-store/stats");
 export const getAdminOrders = ({ page = 1, limit = 20 } = {}) =>
   apiRequest(`/orders?page=${page}&limit=${limit}`);
 
+export const getAdminStats = () => apiRequest("/orders/stats");
+
 export const updateOrderStatus = (orderId, status) =>
   apiRequest(`/orders/${orderId}/status`, { method: "PATCH", body: { status } });

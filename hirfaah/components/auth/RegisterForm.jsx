@@ -1,10 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { FiUser, FiMail, FiLock, FiEye, FiEyeOff } from "react-icons/fi";
 import { registerUser } from "@/lib/api/auth";
 
 export default function RegisterForm() {
+  const t = useTranslations("auth.register");
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -31,9 +34,9 @@ export default function RegisterForm() {
     setError("");
 
     try {
-      const data = await registerUser(formData);
+      await registerUser(formData);
 
-      setMessage(data.message || "Registered successfully");
+      setMessage(t("success"));
       setFormData({
         name: "",
         email: "",
@@ -41,7 +44,7 @@ export default function RegisterForm() {
         role: "user",
       });
     } catch (err) {
-      setError(err.message || "Something went wrong");
+      setError(err.message || t("errors.generic"));
     } finally {
       setLoading(false);
     }
@@ -50,10 +53,8 @@ export default function RegisterForm() {
   return (
     <div className="mx-auto w-full max-w-md border border-gray-200 bg-white p-6">
       <div className="mb-6">
-        <h2 className="text-2xl font-semibold text-gray-900">Create account</h2>
-        <p className="mt-2 text-sm text-gray-600">
-          Register to access the platform.
-        </p>
+        <h2 className="text-2xl font-semibold text-gray-900">{t("title")}</h2>
+        <p className="mt-2 text-sm text-gray-600">{t("subtitle")}</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5">
@@ -62,15 +63,15 @@ export default function RegisterForm() {
             htmlFor="name"
             className="mb-2 block text-sm font-medium text-gray-700"
           >
-            Full name
+            {t("name.label")}
           </label>
           <div className="flex items-center border border-gray-300 px-3">
-            <FiUser className="mr-2 text-gray-500" size={18} />
+            <FiUser className="me-2 text-gray-500" size={18} />
             <input
               id="name"
               name="name"
               type="text"
-              placeholder="Enter your full name"
+              placeholder={t("name.placeholder")}
               value={formData.name}
               onChange={handleChange}
               className="w-full py-3 text-sm text-gray-900 outline-none"
@@ -83,15 +84,15 @@ export default function RegisterForm() {
             htmlFor="email"
             className="mb-2 block text-sm font-medium text-gray-700"
           >
-            Email
+            {t("email.label")}
           </label>
           <div className="flex items-center border border-gray-300 px-3">
-            <FiMail className="mr-2 text-gray-500" size={18} />
+            <FiMail className="me-2 text-gray-500" size={18} />
             <input
               id="email"
               name="email"
               type="email"
-              placeholder="Enter your email"
+              placeholder={t("email.placeholder")}
               value={formData.email}
               onChange={handleChange}
               className="w-full py-3 text-sm text-gray-900 outline-none"
@@ -104,15 +105,15 @@ export default function RegisterForm() {
             htmlFor="password"
             className="mb-2 block text-sm font-medium text-gray-700"
           >
-            Password
+            {t("password.label")}
           </label>
           <div className="flex items-center border border-gray-300 px-3">
-            <FiLock className="mr-2 text-gray-500" size={18} />
+            <FiLock className="me-2 text-gray-500" size={18} />
             <input
               id="password"
               name="password"
               type={showPassword ? "text" : "password"}
-              placeholder="Enter your password"
+              placeholder={t("password.placeholder")}
               value={formData.password}
               onChange={handleChange}
               className="w-full py-3 text-sm text-gray-900 outline-none"
@@ -127,12 +128,12 @@ export default function RegisterForm() {
           </div>
         </div>
 
-        <div>
+        {/* <div>
           <label
             htmlFor="role"
             className="mb-2 block text-sm font-medium text-gray-700"
           >
-            Role
+            {t("role.label")}
           </label>
           <select
             id="role"
@@ -141,10 +142,10 @@ export default function RegisterForm() {
             onChange={handleChange}
             className="w-full border border-gray-300 px-3 py-3 text-sm text-gray-900 outline-none"
           >
-            <option value="user">User</option>
-            <option value="seller">Seller</option>
+            <option value="user">{t("role.user")}</option>
+            <option value="seller">{t("role.seller")}</option>
           </select>
-        </div>
+        </div> */}
 
         {message && (
           <p className="border border-green-300 bg-green-50 px-3 py-2 text-sm text-green-700">
@@ -163,8 +164,15 @@ export default function RegisterForm() {
           disabled={loading}
           className="w-full border border-black bg-black px-4 py-3 text-sm font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-70"
         >
-          {loading ? "Creating account..." : "Register"}
+          {loading ? t("submitting") : t("submit")}
         </button>
+
+        <p className="text-center text-sm text-gray-600">
+          {t("haveAccount")}{" "}
+          <a href="/login" className="font-medium text-black underline">
+            {t("loginLink")}
+          </a>
+        </p>
       </form>
     </div>
   );

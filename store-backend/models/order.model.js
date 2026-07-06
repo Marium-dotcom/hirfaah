@@ -32,7 +32,17 @@ const orderSchema = new mongoose.Schema(
       notes: { type: String, default: "" },
     },
     total: { type: Number, required: true },
-    paymentMethod: { type: String, default: "cod" },
+    paymentMethod: { type: String, enum: ["cod", "paymob"], default: "cod" },
+    paymentStatus: {
+      type: String,
+      enum: ["unpaid", "pending", "paid", "failed"],
+      default: "unpaid",
+    },
+    paymob: {
+      intentionId: { type: String, default: "" },
+      orderId: { type: String, default: "" },
+      transactionId: { type: String, default: "" },
+    },
     status: {
       type: String,
       enum: ["pending", "confirmed", "shipped", "delivered", "cancelled"],

@@ -2,10 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { FiMail, FiLock, FiEye, FiEyeOff } from "react-icons/fi";
 import { loginUser, saveAuthSession } from "@/lib/api/auth";
 
 export default function LoginForm() {
+  const t = useTranslations("auth.login");
 
   const [formData, setFormData] = useState({
     email: "",
@@ -36,15 +38,14 @@ export default function LoginForm() {
 
       saveAuthSession(data);
 
-      setMessage(data.message || "Login successful");
+      setMessage(t("success"));
       setFormData({ email: "", password: "" });
 
-      // TODO: redirect user based on role
       if (data.user.role === "admin") router.push("/admin-dashboard");
       if (data.user.role === "seller") router.push("/seller/dashboard");
       if (data.user.role === "user") router.push("/");
     } catch (err) {
-      setError(err.message || "Something went wrong");
+      setError(err.message || t("errors.generic"));
     } finally {
       setLoading(false);
     }
@@ -53,10 +54,8 @@ export default function LoginForm() {
   return (
     <div className="mx-auto w-full max-w-md border border-gray-200 bg-white p-6">
       <div className="mb-6">
-        <h2 className="text-2xl font-semibold text-gray-900">Welcome back</h2>
-        <p className="mt-2 text-sm text-gray-600">
-          Sign in to your account to continue.
-        </p>
+        <h2 className="text-2xl font-semibold text-gray-900">{t("title")}</h2>
+        <p className="mt-2 text-sm text-gray-600">{t("subtitle")}</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5">
@@ -65,15 +64,15 @@ export default function LoginForm() {
             htmlFor="email"
             className="mb-2 block text-sm font-medium text-gray-700"
           >
-            Email
+            {t("email.label")}
           </label>
           <div className="flex items-center border border-gray-300 px-3">
-            <FiMail className="mr-2 text-gray-500" size={18} />
+            <FiMail className="me-2 text-gray-500" size={18} />
             <input
               id="email"
               name="email"
               type="email"
-              placeholder="Enter your email"
+              placeholder={t("email.placeholder")}
               value={formData.email}
               onChange={handleChange}
               required
@@ -87,15 +86,15 @@ export default function LoginForm() {
             htmlFor="password"
             className="mb-2 block text-sm font-medium text-gray-700"
           >
-            Password
+            {t("password.label")}
           </label>
           <div className="flex items-center border border-gray-300 px-3">
-            <FiLock className="mr-2 text-gray-500" size={18} />
+            <FiLock className="me-2 text-gray-500" size={18} />
             <input
               id="password"
               name="password"
               type={showPassword ? "text" : "password"}
-              placeholder="Enter your password"
+              placeholder={t("password.placeholder")}
               value={formData.password}
               onChange={handleChange}
               required
@@ -125,7 +124,7 @@ export default function LoginForm() {
 
         <div className="flex justify-end">
           <a href="/forgot-password" className="text-sm text-gray-500 hover:text-black underline">
-            Forgot password?
+            {t("forgotPassword")}
           </a>
         </div>
 
@@ -134,13 +133,13 @@ export default function LoginForm() {
           disabled={loading}
           className="w-full border border-black bg-black px-4 py-3 text-sm font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-70"
         >
-          {loading ? "Signing in..." : "Sign in"}
+          {loading ? t("submitting") : t("submit")}
         </button>
 
         <p className="text-center text-sm text-gray-600">
-          Don&apos;t have an account?{" "}
+          {t("noAccount")}{" "}
           <a href="/register" className="font-medium text-black underline">
-            Register
+            {t("registerLink")}
           </a>
         </p>
       </form>

@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
   FiArrowLeft,
   FiCheck,
+  FiCreditCard,
   FiHome,
   FiMail,
   FiMapPin,
@@ -17,6 +18,7 @@ import { useCart } from "@/context/CartContext";
 import { useTranslations, useLocale } from "next-intl";
 import { loc } from "@/lib/i18n";
 import { placeOrder } from "@/lib/api/orders";
+import { getPaymentConfig } from "@/lib/api/payments";
 
 const GOVERNORATES = [
   "Alexandria", "Aswan", "Asyut", "Beheira", "Beni Suef", "Cairo",
@@ -57,6 +59,24 @@ export default function GuestCheckoutForm() {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("cod");
+  const [paymobEnabled, setPaymobEnabled] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    getPaymentConfig()
+      .then((data) => {
+        if (!cancelled) setPaymobEnabled(Boolean(data?.paymobEnabled));
+      })
+      .catch(() => {
+        // Online payment stays hidden; COD keeps working
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const set = (field) => (e) => setForm((prev) => ({ ...prev, [field]: e.target.value }));
 
@@ -65,7 +85,7 @@ export default function GuestCheckoutForm() {
     setLoading(true);
     setError("");
     try {
-      await placeOrder({
+      const data = await placeOrder({
         items: items.map((item) => ({
           product: item._id,
           name: item.name,
@@ -87,9 +107,16 @@ export default function GuestCheckoutForm() {
           building: form.building,
           notes: form.notes,
         },
-        paymentMethod: "cod",
+        paymentMethod,
       });
       clearCart();
+
+      if (data?.payment?.url) {
+        // Hand the customer to Paymob's hosted checkout to complete payment
+        window.location.href = data.payment.url;
+        return;
+      }
+
       setSubmitted(true);
     } catch (err) {
       setError(err.message || "Something went wrong. Please try again.");
@@ -272,19 +299,54 @@ export default function GuestCheckoutForm() {
               <h2 className="mb-4 text-base font-semibold text-text">
                 {t("payment.title")}
               </h2>
-              <label className="flex cursor-pointer items-start gap-3 rounded border border-primary bg-primary/5 p-4">
-                <input
-                  type="radio"
-                  name="payment"
-                  value="cod"
-                  defaultChecked
-                  className="mt-0.5"
-                />
-                <div>
-                  <p className="text-sm font-semibold text-text">{t("payment.cod")}</p>
-                  <p className="mt-0.5 text-xs text-muted">{t("payment.codNote")}</p>
-                </div>
-              </label>
+              <div className="space-y-3">
+                <label
+                  className={`flex cursor-pointer items-start gap-3 rounded border p-4 ${
+                    paymentMethod === "cod"
+                      ? "border-primary bg-primary/5"
+                      : "border-border bg-white"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="payment"
+                    value="cod"
+                    checked={paymentMethod === "cod"}
+                    onChange={() => setPaymentMethod("cod")}
+                    className="mt-0.5"
+                  />
+                  <div>
+                    <p className="text-sm font-semibold text-text">{t("payment.cod")}</p>
+                    <p className="mt-0.5 text-xs text-muted">{t("payment.codNote")}</p>
+                  </div>
+                </label>
+
+                {paymobEnabled && (
+                  <label
+                    className={`flex cursor-pointer items-start gap-3 rounded border p-4 ${
+                      paymentMethod === "paymob"
+                        ? "border-primary bg-primary/5"
+                        : "border-border bg-white"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="payment"
+                      value="paymob"
+                      checked={paymentMethod === "paymob"}
+                      onChange={() => setPaymentMethod("paymob")}
+                      className="mt-0.5"
+                    />
+                    <div>
+                      <p className="flex items-center gap-1.5 text-sm font-semibold text-text">
+                        <FiCreditCard size={14} className="text-primary" />
+                        {t("payment.online")}
+                      </p>
+                      <p className="mt-0.5 text-xs text-muted">{t("payment.onlineNote")}</p>
+                    </div>
+                  </label>
+                )}
+              </div>
             </section>
           </div>
 
