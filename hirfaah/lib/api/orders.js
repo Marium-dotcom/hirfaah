@@ -5,6 +5,8 @@ export const placeOrder = (payload) =>
 
 export const getMyStoreOrders = () => apiRequest("/orders/my-store");
 
+export const getMyStoreStats = () => apiRequest("/orders/my-store/stats");
+
 export const getAdminOrders = ({ page = 1, limit = 20 } = {}) =>
   apiRequest(`/orders?page=${page}&limit=${limit}`);
 

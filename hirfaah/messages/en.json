@@ -409,7 +409,33 @@
       "changePassword": "Change Password"
     },
     "welcome": "Welcome back",
-    "intro": "This is your seller dashboard. Set up your store to get started."
+    "intro": "This is your seller dashboard. Set up your store to get started.",
+    "insights": {
+      "loading": "Loading insights...",
+      "empty": "No orders yet — your insights will appear here once your store gets its first order.",
+      "currency": "EGP",
+      "kpi": {
+        "orders": "Total orders",
+        "revenue": "Revenue",
+        "itemsSold": "Items sold",
+        "pending": "Pending orders"
+      },
+      "revenueTitle": "Revenue — last 30 days",
+      "statusTitle": "Orders by status",
+      "topProductsTitle": "Top products by revenue",
+      "noProducts": "No sales yet.",
+      "viewTable": "Table view",
+      "viewChart": "Chart view",
+      "table": {
+        "date": "Date",
+        "orders": "Orders",
+        "revenue": "Revenue"
+      },
+      "tooltipOrders": "{count} order(s)",
+      "errors": {
+        "fetchFailed": "Failed to load insights"
+      }
+    }
   },
   "sellerStoreForm": {
     "loading": "Loading your store...",

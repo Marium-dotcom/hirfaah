@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Order from "../models/order.model.js";
 import Product from "../models/product.model.js";
 import {
@@ -172,6 +173,127 @@ export const getMyStoreOrders = async (req, res, next) => {
     return res
       .status(200)
       .json({ success: true, count: storeOrders.length, orders: storeOrders });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getMyStoreStats = async (req, res, next) => {
+  try {
+    const rawStoreId = req.user.store?._id || req.user.store;
+    if (!rawStoreId) {
+      return res.status(400).json({ success: false, message: "You do not have a store" });
+    }
+
+    const storeId = new mongoose.Types.ObjectId(String(rawStoreId));
+
+    const since = new Date();
+    since.setDate(since.getDate() - 29);
+    since.setHours(0, 0, 0, 0);
+
+    const [stats] = await Order.aggregate([
+      { $match: { "items.store": storeId } },
+      {
+        $addFields: {
+          storeItems: {
+            $filter: {
+              input: "$items",
+              as: "item",
+              cond: { $eq: ["$$item.store", storeId] },
+            },
+          },
+        },
+      },
+      {
+        $addFields: {
+          storeTotal: {
+            $sum: {
+              $map: {
+                input: "$storeItems",
+                as: "item",
+                in: { $multiply: ["$$item.price", "$$item.qty"] },
+              },
+            },
+          },
+          storeQty: { $sum: "$storeItems.qty" },
+        },
+      },
+      {
+        $facet: {
+          totals: [
+            {
+              $group: {
+                _id: null,
+                orders: { $sum: 1 },
+                revenue: {
+                  $sum: {
+                    $cond: [{ $eq: ["$status", "cancelled"] }, 0, "$storeTotal"],
+                  },
+                },
+                itemsSold: {
+                  $sum: {
+                    $cond: [{ $eq: ["$status", "cancelled"] }, 0, "$storeQty"],
+                  },
+                },
+                pending: {
+                  $sum: { $cond: [{ $eq: ["$status", "pending"] }, 1, 0] },
+                },
+              },
+            },
+          ],
+          byStatus: [{ $group: { _id: "$status", count: { $sum: 1 } } }],
+          daily: [
+            {
+              $match: {
+                createdAt: { $gte: since },
+                status: { $ne: "cancelled" },
+              },
+            },
+            {
+              $group: {
+                _id: {
+                  $dateToString: {
+                    format: "%Y-%m-%d",
+                    date: "$createdAt",
+                    timezone: "Africa/Cairo",
+                  },
+                },
+                revenue: { $sum: "$storeTotal" },
+                orders: { $sum: 1 },
+              },
+            },
+            { $sort: { _id: 1 } },
+          ],
+          topProducts: [
+            { $match: { status: { $ne: "cancelled" } } },
+            { $unwind: "$storeItems" },
+            {
+              $group: {
+                _id: "$storeItems.product",
+                name: { $first: "$storeItems.name" },
+                nameAr: { $first: "$storeItems.nameAr" },
+                qty: { $sum: "$storeItems.qty" },
+                revenue: {
+                  $sum: { $multiply: ["$storeItems.price", "$storeItems.qty"] },
+                },
+              },
+            },
+            { $sort: { revenue: -1 } },
+            { $limit: 5 },
+          ],
+        },
+      },
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      stats: {
+        totals: stats.totals[0] || { orders: 0, revenue: 0, itemsSold: 0, pending: 0 },
+        byStatus: stats.byStatus,
+        daily: stats.daily,
+        topProducts: stats.topProducts,
+      },
+    });
   } catch (error) {
     next(error);
   }
