@@ -520,6 +520,11 @@
       "submit": "حفظ التغييرات",
       "submitting": "جارٍ الحفظ..."
     },
+    "sections": {
+      "basicInfo": "المعلومات الأساسية",
+      "description": "الوصف",
+      "media": "الشعار والبانر"
+    },
     "fields": {
       "name": "اسم المتجر",
       "namePlaceholder": "مثال: استوديو النيل للفخار",
@@ -582,6 +587,11 @@
       "submit": "حفظ التغييرات",
       "submitting": "جارٍ الحفظ...",
       "cancel": "إلغاء"
+    },
+    "sections": {
+      "basicInfo": "المعلومات الأساسية",
+      "descriptions": "الأوصاف",
+      "pricingInventory": "التصنيف والسعر والمخزون"
     },
     "fields": {
       "name": "اسم المنتج",

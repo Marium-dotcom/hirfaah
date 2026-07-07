@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { getMyProductById } from "@/lib/api/products";
-import EditProductForm from "@/components/seller/EditProductForm";
+import ProductForm from "@/components/seller/ProductForm";
 
 export default function EditProductPage() {
   const { id } = useParams();
@@ -34,5 +34,5 @@ export default function EditProductPage() {
     );
   }
 
-  return <EditProductForm product={product} />;
+  return <ProductForm product={product} />;
 }

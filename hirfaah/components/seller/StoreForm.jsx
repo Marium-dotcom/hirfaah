@@ -2,6 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import {
+  FiFileText,
+  FiImage,
+  FiInfo,
+  FiLink,
+  FiMapPin,
+  FiShield,
+} from "react-icons/fi";
 import { ApiError } from "@/lib/api/client";
 import { createStore, getMyStore, updateMyStore } from "@/lib/api/stores";
 import SingleImageUploader from "@/components/shared/SingleImageUploader";
@@ -38,9 +46,12 @@ const emptyForm = {
 };
 
 const inputClass =
-  "w-full border border-border bg-white px-3 py-2 text-sm text-text outline-none focus:border-primary";
+  "w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-text outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20";
 
 const labelClass = "mb-2 block text-sm font-medium text-text";
+
+const legendClass =
+  "flex items-center gap-2 rounded-md bg-primary/10 px-3 py-1 text-sm font-medium text-text";
 
 export default function StoreForm() {
   const t = useTranslations("sellerStoreForm");
@@ -143,157 +154,177 @@ export default function StoreForm() {
 
   if (loading) {
     return (
-      <div className="w-full max-w-3xl border border-border bg-white p-6">
+      <div className="w-full max-w-3xl rounded-2xl border border-border bg-white p-6 shadow-sm">
         <p className="text-sm text-muted">{t("loading")}</p>
       </div>
     );
   }
 
   return (
-    <div className="w-full max-w-3xl border border-border bg-white p-6">
-      <div className="mb-6">
-        <h2 className="text-2xl font-semibold text-text">
-          {mode === "create" ? t("create.title") : t("edit.title")}
-        </h2>
-        <p className="mt-2 text-sm text-muted">
-          {mode === "create" ? t("create.subtitle") : t("edit.subtitle")}
-        </p>
+    <div className="w-full max-w-3xl rounded-2xl border border-border bg-white p-6 shadow-sm sm:p-8">
+      <div className="mb-6 flex items-start gap-3 border-b border-border pb-6">
+        <span className="mt-1 inline-block h-8 w-1.5 rounded-full bg-primary" />
+        <div>
+          <h2 className="text-2xl font-semibold text-text">
+            {mode === "create" ? t("create.title") : t("edit.title")}
+          </h2>
+          <p className="mt-1 text-sm text-muted">
+            {mode === "create" ? t("create.subtitle") : t("edit.subtitle")}
+          </p>
+        </div>
       </div>
 
       {error && (
-        <p className="mb-4 border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p className="mb-4 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">
           {error}
         </p>
       )}
 
       {message && (
-        <p className="mb-4 border border-primary bg-primary/10 px-3 py-2 text-sm text-text">
+        <p className="mb-4 rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-sm text-text">
           {message}
         </p>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className={labelClass}>{t("fields.name")}</label>
-            <input
-              name="name"
-              value={formData.name}
-              onChange={handleChange}
-              required
-              placeholder={t("fields.namePlaceholder")}
-              className={inputClass}
-            />
-          </div>
+        <section className="rounded-xl border border-border bg-bg/40 p-5">
+          <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-text">
+            <FiInfo className="text-primary" size={16} />
+            {t("sections.basicInfo")}
+          </h3>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className={labelClass}>{t("fields.name")}</label>
+              <input
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                required
+                placeholder={t("fields.namePlaceholder")}
+                className={inputClass}
+              />
+            </div>
 
-          <div>
-            <label className={labelClass}>
-              {t("fields.nameAr")}{" "}
-              <span className="text-xs text-muted">{t("fields.optional")}</span>
-            </label>
-            <input
-              name="nameAr"
-              dir="rtl"
-              value={formData.nameAr}
-              onChange={handleChange}
-              placeholder={t("fields.nameArPlaceholder")}
-              className={inputClass}
-            />
-          </div>
+            <div>
+              <label className={labelClass}>
+                {t("fields.nameAr")}{" "}
+                <span className="text-xs text-muted">{t("fields.optional")}</span>
+              </label>
+              <input
+                name="nameAr"
+                dir="rtl"
+                value={formData.nameAr}
+                onChange={handleChange}
+                placeholder={t("fields.nameArPlaceholder")}
+                className={inputClass}
+              />
+            </div>
 
-          <div>
-            <label className={labelClass}>{t("fields.slug")}</label>
-            <input
-              name="slug"
-              value={formData.slug}
-              onChange={handleChange}
-              placeholder={t("fields.slugPlaceholder")}
-              className={inputClass}
-            />
-          </div>
-        </div>
+            {/* <div>
+              <label className={labelClass}>{t("fields.slug")}</label>
+              <input
+                name="slug"
+                value={formData.slug}
+                onChange={handleChange}
+                placeholder={t("fields.slugPlaceholder")}
+                className={inputClass}
+              />
+            </div> */}
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className={labelClass}>{t("fields.description")}</label>
-            <textarea
-              name="description"
-              value={formData.description}
-              onChange={handleChange}
-              rows={3}
-              placeholder={t("fields.descriptionPlaceholder")}
-              className={inputClass}
-            />
-          </div>
+            <div>
+              <label className={labelClass}>{t("fields.contactEmail")}</label>
+              <input
+                name="contactEmail"
+                type="email"
+                value={formData.contactEmail}
+                onChange={handleChange}
+                className={inputClass}
+              />
+            </div>
 
-          <div>
-            <label className={labelClass}>
-              {t("fields.descriptionAr")}{" "}
-              <span className="text-xs text-muted">{t("fields.optional")}</span>
-            </label>
-            <textarea
-              name="descriptionAr"
-              dir="rtl"
-              value={formData.descriptionAr}
-              onChange={handleChange}
-              rows={3}
-              placeholder={t("fields.descriptionArPlaceholder")}
-              className={inputClass}
-            />
+            <div>
+              <label className={labelClass}>{t("fields.contactPhone")}</label>
+              <input
+                name="contactPhone"
+                value={formData.contactPhone}
+                onChange={handleChange}
+                className={inputClass}
+              />
+            </div>
           </div>
-        </div>
+        </section>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className={labelClass}>{t("fields.contactEmail")}</label>
-            <input
-              name="contactEmail"
-              type="email"
-              value={formData.contactEmail}
-              onChange={handleChange}
-              className={inputClass}
-            />
+        <section className="rounded-xl border border-border bg-bg/40 p-5">
+          <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-text">
+            <FiFileText className="text-primary" size={16} />
+            {t("sections.description")}
+          </h3>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className={labelClass}>{t("fields.description")}</label>
+              <textarea
+                name="description"
+                value={formData.description}
+                onChange={handleChange}
+                rows={3}
+                placeholder={t("fields.descriptionPlaceholder")}
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label className={labelClass}>
+                {t("fields.descriptionAr")}{" "}
+                <span className="text-xs text-muted">{t("fields.optional")}</span>
+              </label>
+              <textarea
+                name="descriptionAr"
+                dir="rtl"
+                value={formData.descriptionAr}
+                onChange={handleChange}
+                rows={3}
+                placeholder={t("fields.descriptionArPlaceholder")}
+                className={inputClass}
+              />
+            </div>
           </div>
+        </section>
 
-          <div>
-            <label className={labelClass}>{t("fields.contactPhone")}</label>
-            <input
-              name="contactPhone"
-              value={formData.contactPhone}
-              onChange={handleChange}
-              className={inputClass}
-            />
+        <section className="rounded-xl border border-border bg-bg/40 p-5">
+          <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-text">
+            <FiImage className="text-primary" size={16} />
+            {t("sections.media")}
+          </h3>
+          <div className="grid gap-6 sm:grid-cols-2">
+            <div>
+              <label className={labelClass}>{t("fields.logo")}</label>
+              <SingleImageUploader
+                endpoint="storeLogo"
+                value={formData.logo.url}
+                onChange={(url) =>
+                  setFormData((prev) => ({ ...prev, logo: { url } }))
+                }
+                aspectClass="h-24 object-contain"
+              />
+            </div>
+
+            <div>
+              <label className={labelClass}>{t("fields.banner")}</label>
+              <SingleImageUploader
+                endpoint="storeBanner"
+                value={formData.banner.url}
+                onChange={(url) =>
+                  setFormData((prev) => ({ ...prev, banner: { url } }))
+                }
+                aspectClass="h-24"
+              />
+            </div>
           </div>
-        </div>
+        </section>
 
-        <div className="grid gap-6 sm:grid-cols-2">
-          <div>
-            <label className={labelClass}>{t("fields.logo")}</label>
-            <SingleImageUploader
-              endpoint="storeLogo"
-              value={formData.logo.url}
-              onChange={(url) =>
-                setFormData((prev) => ({ ...prev, logo: { url } }))
-              }
-              aspectClass="h-24 object-contain"
-            />
-          </div>
-
-          <div>
-            <label className={labelClass}>{t("fields.banner")}</label>
-            <SingleImageUploader
-              endpoint="storeBanner"
-              value={formData.banner.url}
-              onChange={(url) =>
-                setFormData((prev) => ({ ...prev, banner: { url } }))
-              }
-              aspectClass="h-24"
-            />
-          </div>
-        </div>
-
-        <fieldset className="border border-border p-4">
-          <legend className="px-2 text-sm font-medium text-text">
+        <fieldset className="rounded-xl border border-border bg-bg/40 p-5">
+          <legend className={legendClass}>
+            <FiMapPin className="text-primary" size={14} />
             {t("address.title")}
           </legend>
           <div className="grid gap-4 sm:grid-cols-3">
@@ -312,8 +343,9 @@ export default function StoreForm() {
           </div>
         </fieldset>
 
-        <fieldset className="border border-border p-4">
-          <legend className="px-2 text-sm font-medium text-text">
+        <fieldset className="rounded-xl border border-border bg-bg/40 p-5">
+          <legend className={legendClass}>
+            <FiLink className="text-primary" size={14} />
             {t("socialLinks.title")}
           </legend>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -332,8 +364,9 @@ export default function StoreForm() {
           </div>
         </fieldset>
 
-        <fieldset className="border border-border p-4">
-          <legend className="px-2 text-sm font-medium text-text">
+        <fieldset className="rounded-xl border border-border bg-bg/40 p-5">
+          <legend className={legendClass}>
+            <FiShield className="text-primary" size={14} />
             {t("policies.title")}
           </legend>
           <div className="space-y-4">
@@ -356,7 +389,7 @@ export default function StoreForm() {
         <button
           type="submit"
           disabled={saving}
-          className="w-full border border-primary bg-primary px-4 py-3 text-sm font-medium text-text transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70"
+          className="w-full rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-text shadow-sm shadow-primary/30 transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-70"
         >
           {saving
             ? t("create.submitting")

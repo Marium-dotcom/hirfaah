@@ -520,6 +520,11 @@
       "submit": "Save changes",
       "submitting": "Saving..."
     },
+    "sections": {
+      "basicInfo": "Basic information",
+      "description": "Description",
+      "media": "Logo & banner"
+    },
     "fields": {
       "name": "Store name",
       "namePlaceholder": "e.g. Nile Pottery Studio",
@@ -582,6 +587,11 @@
       "submit": "Save changes",
       "submitting": "Saving...",
       "cancel": "Cancel"
+    },
+    "sections": {
+      "basicInfo": "Basic information",
+      "descriptions": "Descriptions",
+      "pricingInventory": "Category, pricing & inventory"
     },
     "fields": {
       "name": "Product name",

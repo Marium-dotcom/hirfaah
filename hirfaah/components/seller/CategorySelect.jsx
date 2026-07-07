@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { loc } from "@/lib/i18n";
 
 const inputClass =
-  "w-full border border-border bg-white px-4 py-3 text-sm text-text outline-none placeholder:text-muted focus:border-primary";
+  "w-full rounded-lg border border-border bg-white px-4 py-3 text-sm text-text outline-none transition placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/20";
 
 const labelClass = "mb-2 block text-sm font-medium text-text";
 

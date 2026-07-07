@@ -20,16 +20,16 @@ export default function ProductImageUploader({ images, onChange }) {
       {images.length > 0 && (
         <div className="flex flex-wrap gap-3">
           {images.map((img, index) => (
-            <div key={index} className="relative">
+            <div key={index} className="group relative">
               <img
                 src={img.url}
                 alt={`Product image ${index + 1}`}
-                className="h-24 w-24 border border-border object-cover"
+                className="h-24 w-24 rounded-lg border border-border object-cover shadow-sm"
               />
               <button
                 type="button"
                 onClick={() => removeImage(index)}
-                className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center border border-border bg-white text-xs text-muted hover:border-red-300 hover:text-red-500"
+                className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border border-border bg-white text-xs text-muted shadow-sm transition hover:border-red-300 hover:bg-red-50 hover:text-red-500"
               >
                 ✕
               </button>
@@ -44,7 +44,7 @@ export default function ProductImageUploader({ images, onChange }) {
         onUploadError={(err) => alert(`Upload failed: ${err.message}`)}
         appearance={{
           button:
-            "border border-border bg-white px-4 py-2 text-sm text-muted hover:border-primary hover:text-primary ut-uploading:opacity-70",
+            "rounded-lg border border-primary/50 bg-primary/10 px-4 py-2 text-sm font-medium text-text transition hover:border-primary hover:bg-primary/20 ut-uploading:opacity-70",
           allowedContent: "text-xs text-muted",
         }}
       />
