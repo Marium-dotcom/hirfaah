@@ -495,6 +495,21 @@ export const updateOrderStatus = async (req, res, next) => {
       return res.status(404).json({ success: false, message: "Order not found" });
     }
 
+    // Sellers may only update orders containing items from their own store
+    if (req.user.role === "seller") {
+      const storeId = req.user.store?._id || req.user.store;
+      if (!storeId) {
+        return res.status(400).json({ success: false, message: "You do not have a store" });
+      }
+      const ownsItem = order.items.some((i) => String(i.store) === String(storeId));
+      if (!ownsItem) {
+        return res.status(403).json({
+          success: false,
+          message: "You are not allowed to update this order",
+        });
+      }
+    }
+
     const statusChanged = order.status !== status;
     order.status = status;
     await order.save();

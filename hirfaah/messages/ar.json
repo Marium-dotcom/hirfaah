@@ -686,6 +686,7 @@
     "details": "التفاصيل",
     "hideDetails": "إخفاء",
     "address": "عنوان التوصيل",
+    "statusUpdated": "تم تحديث حالة الطلب، وتم إشعار العميل عبر البريد الإلكتروني.",
     "status": {
       "pending": "قيد الانتظار",
       "confirmed": "مؤكد",
@@ -693,8 +694,15 @@
       "delivered": "تم التوصيل",
       "cancelled": "ملغي"
     },
+    "statusModal": {
+      "title": "تغيير حالة الطلب؟",
+      "description": "هل أنت متأكد أنك تريد تعيين حالة هذا الطلب إلى \"{status}\"؟ سيتم إشعار العميل عبر البريد الإلكتروني.",
+      "confirm": "تأكيد",
+      "cancel": "إلغاء"
+    },
     "errors": {
-      "fetchFailed": "تعذر جلب الطلبات"
+      "fetchFailed": "تعذر جلب الطلبات",
+      "updateFailed": "تعذر تحديث حالة الطلب"
     }
   },
   "adminDashboard": {

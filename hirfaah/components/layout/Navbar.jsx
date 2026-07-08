@@ -2,33 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
 import { FiShoppingCart } from "react-icons/fi";
 import { useCart } from "@/context/CartContext";
+import { useAuth } from "@/context/AuthContext";
 import { useTranslations } from "next-intl";
-import { logoutUser } from "@/lib/api/auth";
 import LocaleSwitcher from "./LocaleSwitcher";
 import SearchBar from "./SearchBar";
 
 export default function Navbar() {
   const { cartCount } = useCart();
+  const { user, logout } = useAuth();
   const pathname = usePathname();
-  const [user, setUser] = useState(null);
   const t = useTranslations("nav");
-
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem("user");
-      if (stored) setUser(JSON.parse(stored));
-    } catch {}
-  }, []);
-
-  const logout = async () => {
-    try {
-      await logoutUser();
-    } catch {}
-    setUser(null);
-  };
 
   const NAV_LINKS = [
     // { href: "/", label: t("home") },

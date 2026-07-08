@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono, Noto_Sans_Arabic } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
+import { AuthProvider } from "@/context/AuthContext";
 import Navbar from "@/components/layout/Navbar";
 import BottomNav from "@/components/layout/BottomNav";
 import { NextIntlClientProvider } from "next-intl";
@@ -40,11 +41,13 @@ export default async function RootLayout({ children }) {
     >
       <body className="min-h-full flex flex-col pb-16 lg:pb-0">
         <NextIntlClientProvider messages={messages}>
-          <CartProvider>
-            <Navbar />
-            {children}
-            <BottomNav />
-          </CartProvider>
+          <AuthProvider>
+            <CartProvider>
+              <Navbar />
+              {children}
+              <BottomNav />
+            </CartProvider>
+          </AuthProvider>
         </NextIntlClientProvider>
       </body>
     </html>

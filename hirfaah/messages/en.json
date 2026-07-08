@@ -686,6 +686,7 @@
     "details": "Details",
     "hideDetails": "Hide",
     "address": "Delivery address",
+    "statusUpdated": "Order status updated. The customer has been notified by email.",
     "status": {
       "pending": "Pending",
       "confirmed": "Confirmed",
@@ -693,8 +694,15 @@
       "delivered": "Delivered",
       "cancelled": "Cancelled"
     },
+    "statusModal": {
+      "title": "Change order status?",
+      "description": "Are you sure you want to set this order's status to \"{status}\"? The customer will be notified by email.",
+      "confirm": "Confirm",
+      "cancel": "Cancel"
+    },
     "errors": {
-      "fetchFailed": "Failed to fetch orders"
+      "fetchFailed": "Failed to fetch orders",
+      "updateFailed": "Failed to update order status"
     }
   },
   "adminDashboard": {

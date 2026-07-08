@@ -5,9 +5,11 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { FiMail, FiLock, FiEye, FiEyeOff } from "react-icons/fi";
 import { loginUser, saveAuthSession } from "@/lib/api/auth";
+import { useAuth } from "@/context/AuthContext";
 
 export default function LoginForm() {
   const t = useTranslations("auth.login");
+  const { login } = useAuth();
 
   const [formData, setFormData] = useState({
     email: "",
@@ -37,6 +39,7 @@ export default function LoginForm() {
       const data = await loginUser(formData);
 
       saveAuthSession(data);
+      login(data.user);
 
       setMessage(t("success"));
       setFormData({ email: "", password: "" });

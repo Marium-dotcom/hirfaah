@@ -3,15 +3,18 @@
 import { Fragment, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { FiChevronDown, FiChevronUp } from "react-icons/fi";
-import { getMyStoreOrders } from "@/lib/api/orders";
+import { getMyStoreOrders, updateOrderStatus } from "@/lib/api/orders";
 import { loc } from "@/lib/i18n";
+import ConfirmModal from "@/components/ui/ConfirmModal";
+
+const statusOptions = ["pending", "confirmed", "cancelled"];
 
 const statusStyles = {
   pending: "border-amber-300 bg-amber-50 text-amber-700",
   confirmed: "border-blue-300 bg-blue-50 text-blue-700",
   shipped: "border-violet-300 bg-violet-50 text-violet-700",
-  delivered: "border-green-300 bg-green-50 text-green-700",
-  cancelled: "border-red-300 bg-red-50 text-red-700",
+  // delivered: "border-green-300 bg-green-50 text-green-700",
+  // cancelled: "border-red-300 bg-red-50 text-red-700",
 };
 
 export default function OrdersList() {
@@ -20,7 +23,10 @@ export default function OrdersList() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [pendingId, setPendingId] = useState(null);
   const [expandedId, setExpandedId] = useState(null);
+  const [pendingChange, setPendingChange] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -43,6 +49,34 @@ export default function OrdersList() {
     };
   }, [t]);
 
+  const handleStatusChange = async (orderId, status) => {
+    setPendingId(orderId);
+    setMessage("");
+    setError("");
+
+    try {
+      const data = await updateOrderStatus(orderId, status);
+
+      setOrders((prev) =>
+        prev.map((order) =>
+          order._id === orderId ? { ...order, status: data.order?.status || status } : order
+        )
+      );
+      setMessage(t("statusUpdated"));
+    } catch (err) {
+      setError(err.message || t("errors.updateFailed"));
+    } finally {
+      setPendingId(null);
+    }
+  };
+
+  const handleConfirmStatusChange = async () => {
+    if (!pendingChange) return;
+    const { orderId, status } = pendingChange;
+    setPendingChange(null);
+    await handleStatusChange(orderId, status);
+  };
+
   const formatDate = (value) =>
     new Date(value).toLocaleDateString(locale === "ar" ? "ar-EG" : "en-US", {
       year: "numeric",
@@ -56,6 +90,12 @@ export default function OrdersList() {
         <h1 className="text-2xl font-semibold text-text">{t("title")}</h1>
         <p className="mt-2 text-sm text-muted">{t("subtitle")}</p>
       </div>
+
+      {message && (
+        <p className="mb-4 border border-primary bg-primary/10 px-3 py-2 text-sm text-text">
+          {message}
+        </p>
+      )}
 
       {error && (
         <p className="mb-4 border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -105,14 +145,23 @@ export default function OrdersList() {
                       </td>
                       <td className="px-4 py-3 text-text">{order.storeTotal}</td>
                       <td className="px-4 py-3">
-                        <span
-                          className={`inline-block border px-2 py-0.5 text-xs font-medium ${
+                        <select
+                          value={order.status}
+                          disabled={pendingId === order._id}
+                          onChange={(e) =>
+                            setPendingChange({ orderId: order._id, status: e.target.value })
+                          }
+                          className={`border px-2 py-1 text-xs font-medium outline-none disabled:opacity-60 ${
                             statusStyles[order.status] ||
-                            "border-border bg-bg text-muted"
+                            "border-border bg-white text-text"
                           }`}
                         >
-                          {t(`status.${order.status}`)}
-                        </span>
+                          {statusOptions.map((status) => (
+                            <option key={status} value={status}>
+                              {t(`status.${status}`)}
+                            </option>
+                          ))}
+                        </select>
                       </td>
                       <td className="px-4 py-3">
                         <button
@@ -192,6 +241,23 @@ export default function OrdersList() {
           </table>
         </div>
       )}
+
+      <ConfirmModal
+        open={Boolean(pendingChange)}
+        title={t("statusModal.title")}
+        description={
+          pendingChange
+            ? t("statusModal.description", {
+                status: t(`status.${pendingChange.status}`),
+              })
+            : ""
+        }
+        confirmLabel={t("statusModal.confirm")}
+        cancelLabel={t("statusModal.cancel")}
+        loading={pendingId === pendingChange?.orderId}
+        onConfirm={handleConfirmStatusChange}
+        onCancel={() => setPendingChange(null)}
+      />
     </div>
   );
 }
