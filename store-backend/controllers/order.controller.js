@@ -510,6 +510,14 @@ export const updateOrderStatus = async (req, res, next) => {
           message: "You are not allowed to update this order",
         });
       }
+
+      // Delivered orders are final for sellers; only an admin can change them
+      if (order.status === "delivered") {
+        return res.status(403).json({
+          success: false,
+          message: "Delivered orders can no longer be updated",
+        });
+      }
     }
 
     const statusChanged = order.status !== status;

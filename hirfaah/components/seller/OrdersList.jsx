@@ -145,23 +145,31 @@ export default function OrdersList() {
                       </td>
                       <td className="px-4 py-3 text-text">{order.storeTotal}</td>
                       <td className="px-4 py-3">
-                        <select
-                          value={order.status}
-                          disabled={pendingId === order._id}
-                          onChange={(e) =>
-                            setPendingChange({ orderId: order._id, status: e.target.value })
-                          }
-                          className={`border px-2 py-1 text-xs font-medium outline-none disabled:opacity-60 ${
-                            statusStyles[order.status] ||
-                            "border-border bg-white text-text"
-                          }`}
-                        >
-                          {statusOptions.map((status) => (
-                            <option key={status} value={status}>
-                              {t(`status.${status}`)}
-                            </option>
-                          ))}
-                        </select>
+                        {order.status === "delivered" ? (
+                          <span
+                            className={`inline-block border px-2 py-0.5 text-xs font-medium ${statusStyles.delivered}`}
+                          >
+                            {t("status.delivered")}
+                          </span>
+                        ) : (
+                          <select
+                            value={order.status}
+                            disabled={pendingId === order._id}
+                            onChange={(e) =>
+                              setPendingChange({ orderId: order._id, status: e.target.value })
+                            }
+                            className={`border px-2 py-1 text-xs font-medium outline-none disabled:opacity-60 ${
+                              statusStyles[order.status] ||
+                              "border-border bg-white text-text"
+                            }`}
+                          >
+                            {statusOptions.map((status) => (
+                              <option key={status} value={status}>
+                                {t(`status.${status}`)}
+                              </option>
+                            ))}
+                          </select>
+                        )}
                       </td>
                       <td className="px-4 py-3">
                         <button
@@ -247,9 +255,11 @@ export default function OrdersList() {
         title={t("statusModal.title")}
         description={
           pendingChange
-            ? t("statusModal.description", {
-                status: t(`status.${pendingChange.status}`),
-              })
+            ? pendingChange.status === "delivered"
+              ? t("statusModal.descriptionDelivered")
+              : t("statusModal.description", {
+                  status: t(`status.${pendingChange.status}`),
+                })
             : ""
         }
         confirmLabel={t("statusModal.confirm")}

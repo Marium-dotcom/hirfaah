@@ -725,6 +725,7 @@
     "statusModal": {
       "title": "Change order status?",
       "description": "Are you sure you want to set this order's status to \"{status}\"? The customer will be notified by email.",
+      "descriptionDelivered": "Are you sure you want to mark this order as \"Delivered\"? The customer will be invited by email to review their purchase.",
       "confirm": "Confirm",
       "cancel": "Cancel"
     },
