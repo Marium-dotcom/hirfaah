@@ -104,7 +104,35 @@
     "sku": "رمز المنتج",
     "description": "الوصف",
     "addToCart": "أضف إلى السلة",
-    "buyNow": "اشترِ الآن"
+    "buyNow": "اشترِ الآن",
+    "reviews": {
+      "title": "التقييمات",
+      "summary": "{rating} ({count, plural, one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}})",
+      "empty": "لا توجد تقييمات لهذا المنتج بعد.",
+      "verified": "شراء موثّق",
+      "showing": "عرض {shown} من {total} تقييم"
+    }
+  },
+  "reviewPage": {
+    "title": "قيّم طلبك",
+    "subtitle": "الطلب {orderNumber} — قيّم المنتجات التي استلمتها وساعد المتسوقين الآخرين.",
+    "loading": "جارٍ تحميل طلبك...",
+    "invalidTitle": "رابط التقييم غير صالح",
+    "backToHome": "العودة للرئيسية",
+    "thanksTitle": "شكرًا لتقييمك!",
+    "thanksDescription": "تم إرسال تقييمك وسيظهر على صفحة المنتج بعد موافقة فريقنا.",
+    "alreadyTitle": "تم التقييم مسبقًا",
+    "alreadyDescription": "لقد قيّمت جميع منتجات هذا الطلب بالفعل. شكرًا لك!",
+    "starLabel": "قيّم {star} من 5",
+    "commentPlaceholder": "شاركنا رأيك في هذا المنتج (اختياري)",
+    "submit": "إرسال التقييم",
+    "submitting": "جارٍ الإرسال...",
+    "moderationNote": "تُنشر التقييمات بعد مراجعة سريعة من فريقنا.",
+    "errors": {
+      "invalidLink": "رابط التقييم غير صالح أو انتهت صلاحيته.",
+      "rateAtLeastOne": "يرجى تقييم منتج واحد على الأقل قبل الإرسال.",
+      "submitFailed": "تعذر إرسال تقييمك. حاول مرة أخرى."
+    }
   },
   "storeDetails": {
     "notFound": {
@@ -712,6 +740,7 @@
       "categories": "الفئات",
       "stores": "المتاجر",
       "orders": "الطلبات",
+      "reviews": "التقييمات",
       "myStore": "متجري",
       "storeSettings": "إعدادات المتجر",
       "myProducts": "منتجاتي",
@@ -724,6 +753,37 @@
     },
     "settings": {
       "title": "الإعدادات"
+    },
+    "reviews": {
+      "title": "التقييمات",
+      "subtitle": "{total} تقييم — وافق على تقييمات العملاء أو ارفضها قبل نشرها.",
+      "loading": "جارٍ تحميل التقييمات...",
+      "empty": "لا توجد تقييمات.",
+      "deletedProduct": "منتج محذوف",
+      "approve": "موافقة",
+      "reject": "رفض",
+      "approvedMessage": "تمت الموافقة على التقييم، وهو الآن ظاهر على صفحة المنتج.",
+      "rejectedMessage": "تم رفض التقييم ولن يظهر للعملاء.",
+      "filters": {
+        "pending": "قيد المراجعة",
+        "approved": "مقبول",
+        "rejected": "مرفوض",
+        "all": "الكل"
+      },
+      "status": {
+        "pending": "قيد المراجعة",
+        "approved": "مقبول",
+        "rejected": "مرفوض"
+      },
+      "pagination": {
+        "prev": "السابق",
+        "next": "التالي",
+        "pageOf": "صفحة {page} من {pages}"
+      },
+      "errors": {
+        "fetchFailed": "تعذر جلب التقييمات",
+        "updateFailed": "تعذر تحديث التقييم"
+      }
     },
     "guard": {
       "loading": "جارٍ التحميل..."

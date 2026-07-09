@@ -7,14 +7,14 @@ import { getMyStoreOrders, updateOrderStatus } from "@/lib/api/orders";
 import { loc } from "@/lib/i18n";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 
-const statusOptions = ["pending", "confirmed", "cancelled"];
+const statusOptions = ["pending", "confirmed", "cancelled",  "delivered"];
 
 const statusStyles = {
   pending: "border-amber-300 bg-amber-50 text-amber-700",
   confirmed: "border-blue-300 bg-blue-50 text-blue-700",
-  shipped: "border-violet-300 bg-violet-50 text-violet-700",
-  // delivered: "border-green-300 bg-green-50 text-green-700",
-  // cancelled: "border-red-300 bg-red-50 text-red-700",
+  // shipped: "border-violet-300 bg-violet-50 text-violet-700",
+  delivered: "border-green-300 bg-green-50 text-green-700",
+  cancelled: "border-red-300 bg-red-50 text-red-700",
 };
 
 export default function OrdersList() {

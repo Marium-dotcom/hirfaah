@@ -601,6 +601,52 @@ export const sendOrderStatusUpdate = async (order) => {
   });
 };
 
+export const sendReviewRequest = async (order, reviewUrl) => {
+  const transporter = getTransporter();
+  const { customer, orderNumber, items } = order;
+
+  const itemsList = items
+    .map(
+      (i) => `
+      <tr>
+        ${i.image ? `<td style="padding:8px 12px;border-bottom:1px solid #f0ede8;width:56px;"><img src="${i.image}" alt="${i.name}" width="48" height="48" style="display:block;object-fit:cover;" /></td>` : `<td style="padding:8px 12px;border-bottom:1px solid #f0ede8;width:56px;"></td>`}
+        <td style="padding:8px 12px;border-bottom:1px solid #f0ede8;font-size:14px;">${i.name}</td>
+      </tr>`
+    )
+    .join("");
+
+  const body = `
+    <h1 style="margin:0 0 8px;font-size:22px;font-weight:600;">Your order has been delivered — how was it?</h1>
+    <p style="margin:0 0 24px;font-size:14px;color:#6b6b6b;">
+      Hi ${customer.fullName}, your order <strong>${orderNumber}</strong> has been delivered.
+      We hope you love your handmade items — we'd love to hear what you think, and your review helps our artisans grow.
+    </p>
+
+    <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #f0ede8;margin-bottom:28px;">
+      <tbody>${itemsList}</tbody>
+    </table>
+
+    <a href="${reviewUrl}" style="display:inline-block;background:#c8a84b;color:#1a1a1a;padding:14px 28px;font-size:14px;font-weight:600;text-decoration:none;margin-bottom:24px;">
+      Write a Review
+    </a>
+
+    <p style="margin:0 0 8px;font-size:13px;color:#6b6b6b;">
+      Or copy this link into your browser:
+    </p>
+    <p style="margin:0 0 24px;font-size:12px;font-family:monospace;background:#f5f2ee;padding:10px 12px;word-break:break-all;">${reviewUrl}</p>
+
+    <p style="margin:0;font-size:13px;color:#6b6b6b;">
+      This link is personal to your order and expires in <strong>60 days</strong>.
+    </p>`;
+
+  await transporter.sendMail({
+    from: `"Hirfaah" <${process.env.SMTP_USER}>`,
+    to: customer.email,
+    subject: `Order delivered — how was it? Hirfaah ${orderNumber}`,
+    html: emailWrapper(body),
+  });
+};
+
 export const sendAdminNotification = async (order, enrichedItems) => {
   const adminEmail = process.env.ADMIN_EMAIL;
   if (!adminEmail) return;

@@ -4,6 +4,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { getProductBySlug } from "@/lib/api/products";
 import ProductGallery from "@/components/products/ProductGallery";
 import ProductActions from "@/components/products/ProductActions";
+import ProductReviews from "@/components/products/ProductReviews";
+import RatingStars from "@/components/products/RatingStars";
 import { loc } from "@/lib/i18n";
 
 export default async function ProductDetailsPage({ params }) {
@@ -70,6 +72,18 @@ export default async function ProductDetailsPage({ params }) {
             <h1 className="mt-2 text-3xl font-semibold text-text">
               {productName}
             </h1>
+
+            {product.totalReviews > 0 && (
+              <div className="mt-2 flex items-center gap-2 text-sm text-muted">
+                <RatingStars rating={product.averageRating || 0} />
+                <span>
+                  {t("reviews.summary", {
+                    rating: (product.averageRating || 0).toFixed(1),
+                    count: product.totalReviews,
+                  })}
+                </span>
+              </div>
+            )}
 
             {shortDescription && (
               <p className="mt-3 text-sm leading-relaxed text-muted">
@@ -148,6 +162,8 @@ export default async function ProductDetailsPage({ params }) {
             {description}
           </p>
         </div>
+
+        <ProductReviews product={product} />
       </div>
     </main>
   );

@@ -6,8 +6,10 @@ import {
   sendSellerNotification,
   sendAdminNotification,
   sendOrderStatusUpdate,
+  sendReviewRequest,
 } from "../utils/mailer.js";
 import { isPaymobConfigured, createPaymobIntention } from "../utils/paymob.js";
+import { signReviewToken } from "../utils/reviewToken.js";
 
 // Fire all order notification emails (customer, admin, sellers) without blocking
 export const sendOrderNotifications = (order) => {
@@ -514,11 +516,25 @@ export const updateOrderStatus = async (req, res, next) => {
     order.status = status;
     await order.save();
 
-    // Notify the customer without blocking the response
+    // Notify the customer without blocking the response.
+    // On delivery, the review request email doubles as the delivery notice.
     if (statusChanged) {
-      sendOrderStatusUpdate(order).catch((err) =>
-        console.error("Status update email failed:", err?.message)
-      );
+      if (status === "delivered") {
+        const clientUrl =
+          process.env.CLIENT_URL ||
+          (process.env.NODE_ENV === "production"
+            ? "https://hirfaah.com"
+            : "http://localhost:3000");
+        const reviewUrl = `${clientUrl}/review?token=${signReviewToken(order._id)}`;
+
+        sendReviewRequest(order, reviewUrl).catch((err) =>
+          console.error("Review request email failed:", err?.message)
+        );
+      } else {
+        sendOrderStatusUpdate(order).catch((err) =>
+          console.error("Status update email failed:", err?.message)
+        );
+      }
     }
 
     return res.status(200).json({ success: true, order });

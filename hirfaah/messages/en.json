@@ -104,7 +104,35 @@
     "sku": "SKU",
     "description": "Description",
     "addToCart": "Add to cart",
-    "buyNow": "Buy now"
+    "buyNow": "Buy now",
+    "reviews": {
+      "title": "Reviews",
+      "summary": "{rating} ({count, plural, one {# review} other {# reviews}})",
+      "empty": "No reviews yet for this product.",
+      "verified": "Verified purchase",
+      "showing": "Showing {shown} of {total} reviews"
+    }
+  },
+  "reviewPage": {
+    "title": "Review your order",
+    "subtitle": "Order {orderNumber} — rate the products you received and help other shoppers.",
+    "loading": "Loading your order...",
+    "invalidTitle": "This review link is not valid",
+    "backToHome": "Back to home",
+    "thanksTitle": "Thank you for your review!",
+    "thanksDescription": "Your review has been submitted and will appear on the product page once it is approved by our team.",
+    "alreadyTitle": "Already reviewed",
+    "alreadyDescription": "You have already reviewed all products in this order. Thank you!",
+    "starLabel": "Rate {star} out of 5",
+    "commentPlaceholder": "Share your thoughts about this product (optional)",
+    "submit": "Submit review",
+    "submitting": "Submitting...",
+    "moderationNote": "Reviews are published after a quick check by our team.",
+    "errors": {
+      "invalidLink": "This review link is invalid or has expired.",
+      "rateAtLeastOne": "Please rate at least one product before submitting.",
+      "submitFailed": "Failed to submit your review. Please try again."
+    }
   },
   "storeDetails": {
     "notFound": {
@@ -712,6 +740,7 @@
       "categories": "Categories",
       "stores": "Stores",
       "orders": "Orders",
+      "reviews": "Reviews",
       "myStore": "My Store",
       "storeSettings": "Store Settings",
       "myProducts": "My Products",
@@ -724,6 +753,37 @@
     },
     "settings": {
       "title": "Settings"
+    },
+    "reviews": {
+      "title": "Reviews",
+      "subtitle": "{total} reviews — approve or reject customer reviews before they go live.",
+      "loading": "Loading reviews...",
+      "empty": "No reviews found.",
+      "deletedProduct": "Deleted product",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approvedMessage": "Review approved. It is now visible on the product page.",
+      "rejectedMessage": "Review rejected. It will not be shown publicly.",
+      "filters": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "all": "All"
+      },
+      "status": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "pagination": {
+        "prev": "Previous",
+        "next": "Next",
+        "pageOf": "Page {page} of {pages}"
+      },
+      "errors": {
+        "fetchFailed": "Failed to fetch reviews",
+        "updateFailed": "Failed to update review"
+      }
     },
     "guard": {
       "loading": "Loading..."
