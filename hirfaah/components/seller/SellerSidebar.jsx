@@ -19,7 +19,7 @@ export default function SellerSidebar() {
   const isSettingsActive = pathname === "/seller/settings";
 
   return (
-    <aside className="w-56 shrink-0 border-r border-border bg-white">
+    <aside className="w-16 shrink-0 border-r border-border bg-white md:w-48 ">
       <nav className="flex flex-col">
         {navItems.map(({ href, labelKey, icon: Icon }) => {
           const isActive = pathname === href;
@@ -28,32 +28,34 @@ export default function SellerSidebar() {
             <Link
               key={href}
               href={href}
-              className={`flex items-center gap-2 border-l-2 px-4 py-3 text-sm font-medium transition ${
+              title={t(labelKey)}
+              className={`flex items-center sm:justify-center gap-2 border-l-2 px-4 py-3 text-sm font-medium transition md:justify-start ${
                 isActive
                   ? "border-primary bg-primary/10 text-text"
                   : "border-transparent text-muted hover:bg-bg hover:text-text"
               }`}
             >
               <Icon size={18} />
-              {t(labelKey)}
+              <span className="max-sm:hidden sm:hidden md:inline ">{t(labelKey)}</span>
             </Link>
           );
         })}
 
         <div className="mt-auto border-t border-border pt-2">
-          <p className="px-4 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-widest text-muted">
+          <p className="max-sm:hidden sm:hidden  px-4 pb-1 pt-3 text-[11px] md:font-semibold uppercase tracking-widest text-muted ">
             {t("settings")}
           </p>
           <Link
             href="/seller/settings"
-            className={`flex items-center gap-2 border-l-2 px-4 py-3 text-sm font-medium transition ${
+            title={t("changePassword")}
+            className={`flex items-center max-sm:justify-center gap-2 border-l-2 px-5 py-3 text-sm font-medium transition md:justify-start ${
               isSettingsActive
                 ? "border-primary bg-primary/10 text-text"
                 : "border-transparent text-muted hover:bg-bg hover:text-text"
             }`}
           >
             <FiLock size={18} />
-            {t("changePassword")}
+            <span className="max-sm:hidden sm:hidden md:inline">{t("changePassword")}</span>
           </Link>
         </div>
       </nav>

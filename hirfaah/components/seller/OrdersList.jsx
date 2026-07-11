@@ -7,7 +7,7 @@ import { getMyStoreOrders, updateOrderStatus } from "@/lib/api/orders";
 import { loc } from "@/lib/i18n";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 
-const statusOptions = ["pending", "confirmed", "cancelled",  "delivered"];
+const statusOptions = ["pending", "confirmed", "cancelled"];
 
 const statusStyles = {
   pending: "border-amber-300 bg-amber-50 text-amber-700",
@@ -84,6 +84,78 @@ export default function OrdersList() {
       day: "numeric",
     });
 
+  const renderStatusControl = (order) =>
+    order.status === "delivered" ? (
+      <span
+        className={`inline-block border px-2 py-0.5 text-xs font-medium ${statusStyles.delivered}`}
+      >
+        {t("status.delivered")}
+      </span>
+    ) : (
+      <select
+        value={order.status}
+        disabled={pendingId === order._id}
+        onChange={(e) =>
+          setPendingChange({ orderId: order._id, status: e.target.value })
+        }
+        className={`border px-2 py-1 text-xs font-medium outline-none disabled:opacity-60 ${
+          statusStyles[order.status] || "border-border bg-white text-text"
+        }`}
+      >
+        {statusOptions.map((status) => (
+          <option key={status} value={status}>
+            {t(`status.${status}`)}
+          </option>
+        ))}
+      </select>
+    );
+
+  const renderOrderDetails = (order) => (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <div>
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
+          {t("table.items")}
+        </p>
+        <ul className="space-y-1">
+          {order.items?.map((item, index) => (
+            <li
+              key={`${item.product}-${index}`}
+              className="flex items-center justify-between gap-4 text-sm text-text"
+            >
+              <span>
+                {loc(item, "name", locale)}
+                <span className="text-muted"> × {item.qty}</span>
+              </span>
+              <span className="text-muted">{item.price * item.qty}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
+          {t("address")}
+        </p>
+        <p className="text-sm text-text">
+          {[
+            order.address?.street,
+            order.address?.building,
+            order.address?.city,
+            order.address?.governorate,
+          ]
+            .filter(Boolean)
+            .join("، ")}
+        </p>
+        {order.address?.notes && (
+          <p className="mt-1 text-xs text-muted">{order.address.notes}</p>
+        )}
+        <p className="mt-2 text-xs text-muted" dir="ltr">
+          {order.customer?.email}
+        </p>
+      </div>
+    </div>
+  );
+
   return (
     <div>
       <div className="mb-6">
@@ -108,146 +180,131 @@ export default function OrdersList() {
       ) : orders.length === 0 ? (
         <p className="text-sm text-muted">{t("empty")}</p>
       ) : (
-        <div className="overflow-x-auto border border-border bg-white">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-border bg-bg text-text">
-              <tr>
-                <th className="px-4 py-3 font-medium">{t("table.order")}</th>
-                <th className="px-4 py-3 font-medium">{t("table.date")}</th>
-                <th className="px-4 py-3 font-medium">{t("table.customer")}</th>
-                <th className="px-4 py-3 font-medium">{t("table.items")}</th>
-                <th className="px-4 py-3 font-medium">{t("table.total")}</th>
-                <th className="px-4 py-3 font-medium">{t("table.status")}</th>
-                <th className="px-4 py-3" />
-              </tr>
-            </thead>
-            <tbody>
-              {orders.map((order) => {
-                const isExpanded = expandedId === order._id;
+        <>
+          {/* Mobile: order cards */}
+          <div className="space-y-4 md:hidden">
+            {orders.map((order) => {
+              const isExpanded = expandedId === order._id;
 
-                return (
-                  <Fragment key={order._id}>
-                    <tr className="border-b border-border">
-                      <td className="px-4 py-3 font-medium text-text">
-                        {order.orderNumber}
-                      </td>
-                      <td className="px-4 py-3 text-muted">
+              return (
+                <div key={order._id} className="border border-border bg-white p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="font-medium text-text">{order.orderNumber}</p>
+                      <p className="mt-0.5 text-xs text-muted">
                         {formatDate(order.createdAt)}
-                      </td>
-                      <td className="px-4 py-3 text-text">
-                        {order.customer?.fullName}
-                        <div className="text-xs text-muted" dir="ltr">
-                          {order.customer?.phone}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-muted">
-                        {t("itemsCount", { count: order.items?.length || 0 })}
-                      </td>
-                      <td className="px-4 py-3 text-text">{order.storeTotal}</td>
-                      <td className="px-4 py-3">
-                        {order.status === "delivered" ? (
-                          <span
-                            className={`inline-block border px-2 py-0.5 text-xs font-medium ${statusStyles.delivered}`}
-                          >
-                            {t("status.delivered")}
-                          </span>
-                        ) : (
-                          <select
-                            value={order.status}
-                            disabled={pendingId === order._id}
-                            onChange={(e) =>
-                              setPendingChange({ orderId: order._id, status: e.target.value })
-                            }
-                            className={`border px-2 py-1 text-xs font-medium outline-none disabled:opacity-60 ${
-                              statusStyles[order.status] ||
-                              "border-border bg-white text-text"
-                            }`}
-                          >
-                            {statusOptions.map((status) => (
-                              <option key={status} value={status}>
-                                {t(`status.${status}`)}
-                              </option>
-                            ))}
-                          </select>
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setExpandedId(isExpanded ? null : order._id)
-                          }
-                          className="flex items-center gap-1 border border-border px-3 py-1.5 text-xs font-medium text-muted transition hover:border-primary hover:text-text"
-                        >
-                          {isExpanded ? (
-                            <FiChevronUp size={12} />
-                          ) : (
-                            <FiChevronDown size={12} />
-                          )}
-                          {isExpanded ? t("hideDetails") : t("details")}
-                        </button>
-                      </td>
-                    </tr>
+                      </p>
+                    </div>
+                    {renderStatusControl(order)}
+                  </div>
 
-                    {isExpanded && (
-                      <tr className="border-b border-border bg-bg/50">
-                        <td colSpan={7} className="px-4 py-4">
-                          <div className="grid gap-4 sm:grid-cols-2">
-                            <div>
-                              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
-                                {t("table.items")}
-                              </p>
-                              <ul className="space-y-1">
-                                {order.items?.map((item, index) => (
-                                  <li
-                                    key={`${item.product}-${index}`}
-                                    className="flex items-center justify-between gap-4 text-sm text-text"
-                                  >
-                                    <span>
-                                      {loc(item, "name", locale)}
-                                      <span className="text-muted"> × {item.qty}</span>
-                                    </span>
-                                    <span className="text-muted">
-                                      {item.price * item.qty}
-                                    </span>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
+                  <div className="mt-3 text-sm text-text">
+                    {order.customer?.fullName}
+                    <div className="text-xs text-muted" dir="ltr">
+                      {order.customer?.phone}
+                    </div>
+                  </div>
 
-                            <div>
-                              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
-                                {t("address")}
-                              </p>
-                              <p className="text-sm text-text">
-                                {[
-                                  order.address?.street,
-                                  order.address?.building,
-                                  order.address?.city,
-                                  order.address?.governorate,
-                                ]
-                                  .filter(Boolean)
-                                  .join("، ")}
-                              </p>
-                              {order.address?.notes && (
-                                <p className="mt-1 text-xs text-muted">
-                                  {order.address.notes}
-                                </p>
-                              )}
-                              <p className="mt-2 text-xs text-muted" dir="ltr">
-                                {order.customer?.email}
-                              </p>
-                            </div>
+                  <div className="mt-3 flex items-center justify-between text-sm">
+                    <span className="text-muted">
+                      {t("itemsCount", { count: order.items?.length || 0 })}
+                    </span>
+                    <span className="font-medium text-text">{order.storeTotal}</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setExpandedId(isExpanded ? null : order._id)}
+                    className="mt-3 flex w-full items-center justify-center gap-1 border border-border px-3 py-1.5 text-xs font-medium text-muted transition hover:border-primary hover:text-text"
+                  >
+                    {isExpanded ? (
+                      <FiChevronUp size={12} />
+                    ) : (
+                      <FiChevronDown size={12} />
+                    )}
+                    {isExpanded ? t("hideDetails") : t("details")}
+                  </button>
+
+                  {isExpanded && (
+                    <div className="mt-4 border-t border-border pt-4">
+                      {renderOrderDetails(order)}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop: table */}
+          <div className="max-sm:hidden sm:hidden overflow-x-auto border border-border bg-white md:block">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-border bg-bg text-text">
+                <tr>
+                  <th className="px-4 py-3 font-medium">{t("table.order")}</th>
+                  <th className="px-4 py-3 font-medium">{t("table.date")}</th>
+                  <th className="px-4 py-3 font-medium">{t("table.customer")}</th>
+                  <th className="px-4 py-3 font-medium">{t("table.items")}</th>
+                  <th className="px-4 py-3 font-medium">{t("table.total")}</th>
+                  <th className="px-4 py-3 font-medium">{t("table.status")}</th>
+                  <th className="px-4 py-3" />
+                </tr>
+              </thead>
+              <tbody>
+                {orders.map((order) => {
+                  const isExpanded = expandedId === order._id;
+
+                  return (
+                    <Fragment key={order._id}>
+                      <tr className="border-b border-border">
+                        <td className="px-4 py-3 font-medium text-text">
+                          {order.orderNumber}
+                        </td>
+                        <td className="px-4 py-3 text-muted">
+                          {formatDate(order.createdAt)}
+                        </td>
+                        <td className="px-4 py-3 text-text">
+                          {order.customer?.fullName}
+                          <div className="text-xs text-muted" dir="ltr">
+                            {order.customer?.phone}
                           </div>
                         </td>
+                        <td className="px-4 py-3 text-muted">
+                          {t("itemsCount", { count: order.items?.length || 0 })}
+                        </td>
+                        <td className="px-4 py-3 text-text">{order.storeTotal}</td>
+                        <td className="px-4 py-3">{renderStatusControl(order)}</td>
+                        <td className="px-4 py-3">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedId(isExpanded ? null : order._id)
+                            }
+                            className="flex items-center gap-1 border border-border px-3 py-1.5 text-xs font-medium text-muted transition hover:border-primary hover:text-text"
+                          >
+                            {isExpanded ? (
+                              <FiChevronUp size={12} />
+                            ) : (
+                              <FiChevronDown size={12} />
+                            )}
+                            {isExpanded ? t("hideDetails") : t("details")}
+                          </button>
+                        </td>
                       </tr>
-                    )}
-                  </Fragment>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+
+                      {isExpanded && (
+                        <tr className="border-b border-border bg-bg/50">
+                          <td colSpan={7} className="px-4 py-4">
+                            {renderOrderDetails(order)}
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       <ConfirmModal
