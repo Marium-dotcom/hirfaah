@@ -9,6 +9,7 @@ import orderRoutes from "./routes/order.routes.js";
 import paymentRoutes from "./routes/payment.routes.js";
 import applicationRoutes from "./routes/application.routes.js";
 import reviewRoutes from "./routes/review.routes.js";
+import notificationRoutes from "./routes/notification.routes.js";
 import errorHandler, { notFound } from "./middlewares/errorHandler.middleware.js";
 import { apiLimiter } from "./middlewares/rateLimit.middleware.js";
 
@@ -36,6 +37,7 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/applications", applicationRoutes);
 app.use("/api/reviews", reviewRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 app.get('/', (req, res) => {
   res.json({ message: 'Store API is running' });

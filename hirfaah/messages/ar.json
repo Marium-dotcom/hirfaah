@@ -11,6 +11,16 @@
     "search": "بحث",
     "searchPlaceholder": "ابحث عن المنتجات..."
   },
+  "notifications": {
+    "title": "الإشعارات",
+    "markAllRead": "تحديد الكل كمقروء",
+    "empty": "لا توجد إشعارات بعد.",
+    "loading": "جارٍ التحميل...",
+    "loadError": "تعذر تحميل الإشعارات.",
+    "justNow": "الآن",
+    "newOrder": "طلب جديد {orderNumber}",
+    "orderSummary": "{count, plural, one {منتج واحد} two {منتجان} few {# منتجات} other {# منتجًا}} · {total} جنيه"
+  },
   "search": {
     "title": "نتائج البحث عن \"{query}\"",
     "results": "{count} نتيجة",

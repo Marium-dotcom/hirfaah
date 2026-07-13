@@ -10,10 +10,13 @@ import {
 } from "../utils/mailer.js";
 import { isPaymobConfigured, createPaymobIntention } from "../utils/paymob.js";
 import { signReviewToken } from "../utils/reviewToken.js";
+import { createOrderNotifications } from "./notification.controller.js";
 
-// Fire all order notification emails (customer, admin, sellers) without blocking
+// Fire all order notifications (customer/admin/seller emails + in-app
+// notifications for sellers) without blocking
 export const sendOrderNotifications = (order) => {
   Promise.allSettled([
+    createOrderNotifications(order),
     sendOrderReceived(order),
     Product.find({ _id: { $in: order.items.map((i) => i.product) } })
       .populate("store", "name")
@@ -57,7 +60,7 @@ export const sendOrderNotifications = (order) => {
   ]).then((results) => {
     results.forEach((r) => {
       if (r.status === "rejected")
-        console.error("Notification email failed:", r.reason?.message);
+        console.error("Order notification failed:", r.reason?.message);
     });
   });
 };

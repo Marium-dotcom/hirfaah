@@ -8,6 +8,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useTranslations } from "next-intl";
 import LocaleSwitcher from "./LocaleSwitcher";
 import SearchBar from "./SearchBar";
+import NotificationsBell from "./NotificationsBell";
 
 export default function Navbar() {
   const { cartCount } = useCart();
@@ -79,6 +80,8 @@ export default function Navbar() {
           )}
         <div className="flex items-center gap-2">
           <LocaleSwitcher />
+
+          {user && <NotificationsBell />}
 
           <Link
             href="/cart"

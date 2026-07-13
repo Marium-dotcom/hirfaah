@@ -11,6 +11,16 @@
     "search": "Search",
     "searchPlaceholder": "Search products..."
   },
+  "notifications": {
+    "title": "Notifications",
+    "markAllRead": "Mark all as read",
+    "empty": "No notifications yet.",
+    "loading": "Loading...",
+    "loadError": "Failed to load notifications.",
+    "justNow": "Just now",
+    "newOrder": "New order {orderNumber}",
+    "orderSummary": "{count, plural, one {# item} other {# items}} · {total} EGP"
+  },
   "search": {
     "title": "Search results for \"{query}\"",
     "results": "{count} results",
