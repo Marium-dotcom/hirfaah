@@ -47,6 +47,11 @@ export const paymobWebhook = async (req, res, next) => {
         order.paymob.orderId = String(obj.order?.id ?? order.paymob.orderId ?? "");
         await order.save();
 
+        // The "sale" ledger entry (what the platform owes each vendor) is
+        // booked at delivery, not here -- see updateOrderStatus. Payment
+        // success alone doesn't finalize the sale (a paid order can still
+        // be cancelled/refunded before it ships).
+
         // Customer, admin, and seller emails go out only once payment is confirmed
         sendOrderNotifications(order);
       }

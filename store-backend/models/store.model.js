@@ -123,8 +123,18 @@ const storeSchema = new mongoose.Schema(
       website: { type: String, default: "" },
     },
 
+    shippingPrice: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
     policies: {
       returnPolicy: {
+        type: String,
+        default: "",
+      },
+      returnPolicyAr: {
         type: String,
         default: "",
       },
@@ -132,7 +142,15 @@ const storeSchema = new mongoose.Schema(
         type: String,
         default: "",
       },
+      shippingPolicyAr: {
+        type: String,
+        default: "",
+      },
       warrantyPolicy: {
+        type: String,
+        default: "",
+      },
+      warrantyPolicyAr: {
         type: String,
         default: "",
       },

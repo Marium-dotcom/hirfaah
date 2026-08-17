@@ -7,7 +7,9 @@ import { getMyStoreOrders, updateOrderStatus } from "@/lib/api/orders";
 import { loc } from "@/lib/i18n";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 
-const statusOptions = ["pending", "confirmed", "cancelled"];
+// Sellers may only move an order forward to confirmed or cancelled.
+// "pending" is the default an order starts in, never something they can set back to.
+const statusOptions = ["confirmed", "cancelled"];
 
 const statusStyles = {
   pending: "border-amber-300 bg-amber-50 text-amber-700",
@@ -84,12 +86,16 @@ export default function OrdersList() {
       day: "numeric",
     });
 
+  // A seller decides once, while the order is still pending. After that the
+  // status is final for them and shows as a read-only badge.
   const renderStatusControl = (order) =>
-    order.status === "delivered" ? (
+    order.status !== "pending" ? (
       <span
-        className={`inline-block border px-2 py-0.5 text-xs font-medium ${statusStyles.delivered}`}
+        className={`inline-block border px-2 py-0.5 text-xs font-medium ${
+          statusStyles[order.status] || "border-border bg-white text-text"
+        }`}
       >
-        {t("status.delivered")}
+        {t(`status.${order.status}`)}
       </span>
     ) : (
       <select
@@ -102,6 +108,10 @@ export default function OrdersList() {
           statusStyles[order.status] || "border-border bg-white text-text"
         }`}
       >
+        {/* Current (pending) state stays visible but cannot be re-selected */}
+        <option value={order.status} disabled>
+          {t(`status.${order.status}`)}
+        </option>
         {statusOptions.map((status) => (
           <option key={status} value={status}>
             {t(`status.${status}`)}
@@ -130,6 +140,21 @@ export default function OrdersList() {
             </li>
           ))}
         </ul>
+
+        <div className="mt-3 space-y-1 border-t border-border pt-3 text-sm">
+          <div className="flex items-center justify-between gap-4 text-muted">
+            <span>{t("totals.subtotal")}</span>
+            <span>{order.storeSubtotal}</span>
+          </div>
+          <div className="flex items-center justify-between gap-4 text-muted">
+            <span>{t("totals.shipping")}</span>
+            <span>{order.shippingPrice}</span>
+          </div>
+          <div className="flex items-center justify-between gap-4 font-medium text-text">
+            <span>{t("totals.total")}</span>
+            <span>{order.storeTotal}</span>
+          </div>
+        </div>
       </div>
 
       <div>

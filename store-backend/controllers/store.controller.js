@@ -32,6 +32,7 @@ export const createStore = async (req, res) => {
       contactPhone,
       address,
       socialLinks,
+      shippingPrice,
       policies,
       logo,
       banner,
@@ -58,6 +59,7 @@ export const createStore = async (req, res) => {
       contactPhone,
       address,
       socialLinks,
+      shippingPrice,
       policies,
       logo,
       banner,
@@ -194,6 +196,7 @@ export const updateMyStore = async (req, res) => {
       contactPhone,
       address,
       socialLinks,
+      shippingPrice,
       policies,
       logo,
       banner,
@@ -209,6 +212,7 @@ export const updateMyStore = async (req, res) => {
     if (address !== undefined) store.address = { ...store.address, ...address };
     if (socialLinks !== undefined)
       store.socialLinks = { ...store.socialLinks, ...socialLinks };
+    if (shippingPrice !== undefined) store.shippingPrice = shippingPrice;
     if (policies !== undefined)
       store.policies = { ...store.policies, ...policies };
     if (logo !== undefined) store.logo = logo;
@@ -286,6 +290,7 @@ export const updateStore = async (req, res) => {
       contactPhone,
       address,
       socialLinks,
+      shippingPrice,
       policies,
       logo,
       banner,
@@ -303,6 +308,7 @@ export const updateStore = async (req, res) => {
     if (address !== undefined) store.address = { ...store.address, ...address };
     if (socialLinks !== undefined)
       store.socialLinks = { ...store.socialLinks, ...socialLinks };
+    if (shippingPrice !== undefined) store.shippingPrice = shippingPrice;
     if (policies !== undefined)
       store.policies = { ...store.policies, ...policies };
     if (logo !== undefined) store.logo = logo;

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
+  FiAlertCircle,
   FiArrowLeft,
   FiCheck,
   FiCreditCard,
@@ -19,6 +20,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { loc } from "@/lib/i18n";
 import { placeOrder } from "@/lib/api/orders";
 import { getPaymentConfig } from "@/lib/api/payments";
+import { calculateServiceFee } from "@/lib/commission";
 
 const GOVERNORATES = [
   "Alexandria", "Aswan", "Asyut", "Beheira", "Beni Suef", "Cairo",
@@ -45,6 +47,16 @@ export default function GuestCheckoutForm() {
   const locale = useLocale();
   const { items, cartTotal, clearCart } = useCart();
   const governorates = locale === "ar" ? GOVERNORATES_AR : GOVERNORATES;
+
+  const shippingByStore = new Map();
+  items.forEach((item) => {
+    const store = item.store;
+    if (store?._id) shippingByStore.set(store._id, store.shippingPrice || 0);
+  });
+  const shippingTotal = [...shippingByStore.values()].reduce((sum, p) => sum + p, 0);
+  const hasMultipleVendors = shippingByStore.size > 1;
+  const serviceFee = calculateServiceFee(cartTotal + shippingTotal);
+  const grandTotal = cartTotal + shippingTotal + serviceFee;
 
   const [form, setForm] = useState({
     fullName: "",
@@ -161,6 +173,13 @@ export default function GuestCheckoutForm() {
           {t("backToCart")}
         </Link>
       </div>
+
+      {hasMultipleVendors && (
+        <div className="mb-8 flex items-start gap-2 border border-primary/30 bg-primary/5 px-4 py-3 text-sm text-text">
+          <FiAlertCircle size={16} className="mt-0.5 shrink-0 text-primary" />
+          <span>{t("multiVendorNotice")}</span>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit}>
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
@@ -397,12 +416,24 @@ export default function GuestCheckoutForm() {
                 </div>
                 <div className="flex justify-between text-muted">
                   <span>{t("summary.shipping")}</span>
-                  <span className="text-secondary">{t("summary.shippingNote")}</span>
+                  <span className="text-secondary">
+                    {shippingTotal > 0
+                      ? `${shippingTotal.toFixed(2)} ${t("currency")}`
+                      : t("summary.shippingNote")}
+                  </span>
+                </div>
+                <div className="flex justify-between text-muted">
+                  <span>{t("summary.serviceFee")}</span>
+                  <span>{serviceFee.toFixed(2)} {t("currency")}</span>
                 </div>
                 <div className="flex justify-between border-t border-border pt-3 text-base font-semibold text-text">
                   <span>{t("summary.total")}</span>
-                  <span>{cartTotal.toFixed(2)} {t("currency")}</span>
+                  <span>{grandTotal.toFixed(2)} {t("currency")}</span>
                 </div>
+                {shippingTotal > 0 && (
+                  <p className="text-xs text-muted">{t("summary.shippingDisclaimer")}</p>
+                )}
+                <p className="text-xs text-muted">{t("summary.serviceFeeNote")}</p>
               </div>
 
               {/* Submit */}

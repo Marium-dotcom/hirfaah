@@ -9,6 +9,7 @@ import {
   FiLink,
   FiMapPin,
   FiShield,
+  FiTruck,
 } from "react-icons/fi";
 import { ApiError } from "@/lib/api/client";
 import { createStore, getMyStore, updateMyStore } from "@/lib/api/stores";
@@ -36,14 +37,20 @@ const emptyForm = {
     twitter: "",
     website: "",
   },
+  shippingPrice: "",
   policies: {
     returnPolicy: "",
+    returnPolicyAr: "",
     shippingPolicy: "",
+    shippingPolicyAr: "",
     warrantyPolicy: "",
+    warrantyPolicyAr: "",
   },
   logo: { url: "" },
   banner: { url: "" },
 };
+
+const policyFields = ["returnPolicy", "shippingPolicy", "warrantyPolicy"];
 
 const inputClass =
   "w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-text outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20";
@@ -82,6 +89,10 @@ export default function StoreForm() {
           contactPhone: store.contactPhone || "",
           address: { ...emptyForm.address, ...store.address },
           socialLinks: { ...emptyForm.socialLinks, ...store.socialLinks },
+          shippingPrice:
+            store.shippingPrice !== undefined && store.shippingPrice !== null
+              ? String(store.shippingPrice)
+              : "",
           policies: { ...emptyForm.policies, ...store.policies },
           logo: { url: store.logo?.url || "" },
           banner: { url: store.banner?.url || "" },
@@ -131,6 +142,7 @@ export default function StoreForm() {
       contactPhone: formData.contactPhone.trim(),
       address: formData.address,
       socialLinks: formData.socialLinks,
+      shippingPrice: formData.shippingPrice === "" ? 0 : Number(formData.shippingPrice),
       policies: formData.policies,
       logo: formData.logo,
       banner: formData.banner,
@@ -345,6 +357,30 @@ export default function StoreForm() {
 
         <fieldset className="rounded-xl border border-border bg-bg/40 p-5">
           <legend className={legendClass}>
+            <FiTruck className="text-primary" size={14} />
+            {t("shipping.title")}
+          </legend>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label className="mb-2 block text-xs font-medium text-muted">
+                {t("shipping.price")}
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                name="shippingPrice"
+                value={formData.shippingPrice}
+                onChange={handleChange}
+                placeholder={t("shipping.pricePlaceholder")}
+                className={inputClass}
+              />
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset className="rounded-xl border border-border bg-bg/40 p-5">
+          <legend className={legendClass}>
             <FiLink className="text-primary" size={14} />
             {t("socialLinks.title")}
           </legend>
@@ -370,17 +406,35 @@ export default function StoreForm() {
             {t("policies.title")}
           </legend>
           <div className="space-y-4">
-            {Object.keys(emptyForm.policies).map((field) => (
-              <div key={field}>
-                <label className="mb-2 block text-xs font-medium text-muted">
-                  {t(`policies.${field}`)}
-                </label>
-                <textarea
-                  value={formData.policies[field]}
-                  onChange={handleNestedChange("policies", field)}
-                  rows={2}
-                  className={inputClass}
-                />
+            {policyFields.map((field) => (
+              <div key={field} className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-2 block text-xs font-medium text-muted">
+                    {t(`policies.${field}`)}
+                  </label>
+                  <textarea
+                    value={formData.policies[field]}
+                    onChange={handleNestedChange("policies", field)}
+                    rows={2}
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-2 block text-xs font-medium text-muted">
+                    {t(`policies.${field}Ar`)}{" "}
+                    <span className="text-xs text-muted">
+                      {t("fields.optional")}
+                    </span>
+                  </label>
+                  <textarea
+                    dir="rtl"
+                    value={formData.policies[`${field}Ar`]}
+                    onChange={handleNestedChange("policies", `${field}Ar`)}
+                    rows={2}
+                    className={inputClass}
+                  />
+                </div>
               </div>
             ))}
           </div>

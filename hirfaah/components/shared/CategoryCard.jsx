@@ -4,11 +4,12 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { FiGrid } from "react-icons/fi";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { loc } from "@/lib/i18n";
 
 export default function CategoryCard({ category, childCount = 0, subcategories = [] }) {
   const locale = useLocale();
+  const t = useTranslations("categoryCard");
   const [imgError, setImgError] = useState(false);
 
   const name = loc(category, "name", locale);
@@ -21,7 +22,7 @@ export default function CategoryCard({ category, childCount = 0, subcategories =
           .map((s) => loc(s, "name", locale))
           .join(", ")
       : childCount > 0
-        ? `${childCount} subcategor${childCount === 1 ? "y" : "ies"}`
+        ? t("subcategoryCount", { count: childCount })
         : null);
 
   return (

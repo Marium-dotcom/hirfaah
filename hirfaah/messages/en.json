@@ -144,6 +144,19 @@
       "submitFailed": "Failed to submit your review. Please try again."
     }
   },
+  "stores": {
+    "hero": {
+      "title": "Browse Stores",
+      "subtitle": "Discover authentic handmade storefronts from artisans across Egypt."
+    },
+    "fetchError": "Failed to load stores. Please try again later.",
+    "empty": {
+      "title": "No stores yet",
+      "description": "Check back soon — artisans are joining every day."
+    },
+    "count": "{count, plural, one {# store} other {# stores}} available",
+    "featured": "Featured"
+  },
   "storeDetails": {
     "notFound": {
       "title": "Store not found",
@@ -164,6 +177,10 @@
       "shipping": "Shipping",
       "returns": "Returns",
       "warranty": "Warranty"
+    },
+    "shipping": {
+      "price": "Shipping: {price} EGP",
+      "free": "Free shipping"
     },
     "products": {
       "title": "Products",
@@ -244,6 +261,7 @@
     "item": "item",
     "items": "items",
     "clearAll": "Clear all",
+    "multiVendorNotice": "Your cart contains items from different vendors. Shipping price may vary per store and each seller ships separately.",
     "summary": {
       "title": "Order Summary",
       "subtotal": "Subtotal",
@@ -251,7 +269,9 @@
       "shippingNote": "Calculated at checkout",
       "total": "Total",
       "checkout": "Proceed to Checkout",
-      "continueShopping": "Continue Shopping"
+      "continueShopping": "Continue Shopping",
+      "serviceFee": "Service fee",
+      "serviceFeeNote": "A platform service fee is added to every order and is shown separately here."
     },
     "currency": "EGP"
   },
@@ -259,19 +279,44 @@
     "label": "Secure Checkout",
     "title": "Complete your order",
     "backToCart": "Back to cart",
+    "multiVendorNotice": "You're ordering from different vendors. Shipping price may vary per store and each seller ships separately.",
     "contact": {
       "title": "Contact information",
-      "fullName": { "label": "Full name", "placeholder": "Your full name" },
-      "email": { "label": "Email address", "placeholder": "For order confirmation" },
-      "phone": { "label": "Phone number", "placeholder": "e.g. 01012345678" }
+      "fullName": {
+        "label": "Full name",
+        "placeholder": "Your full name"
+      },
+      "email": {
+        "label": "Email address",
+        "placeholder": "For order confirmation"
+      },
+      "phone": {
+        "label": "Phone number",
+        "placeholder": "e.g. 01012345678"
+      }
     },
     "delivery": {
       "title": "Delivery address",
-      "governorate": { "label": "Governorate", "placeholder": "Select your governorate" },
-      "city": { "label": "City / District", "placeholder": "City or district" },
-      "street": { "label": "Street address", "placeholder": "Street name and number" },
-      "building": { "label": "Building / Apartment", "placeholder": "Building no., floor, apt. no." },
-      "notes": { "label": "Delivery notes", "placeholder": "Any special instructions for delivery (optional)" }
+      "governorate": {
+        "label": "Governorate",
+        "placeholder": "Select your governorate"
+      },
+      "city": {
+        "label": "City / District",
+        "placeholder": "City or district"
+      },
+      "street": {
+        "label": "Street address",
+        "placeholder": "Street name and number"
+      },
+      "building": {
+        "label": "Building / Apartment",
+        "placeholder": "Building no., floor, apt. no."
+      },
+      "notes": {
+        "label": "Delivery notes",
+        "placeholder": "Any special instructions for delivery (optional)"
+      }
     },
     "payment": {
       "title": "Payment method",
@@ -285,7 +330,10 @@
       "subtotal": "Subtotal",
       "shipping": "Shipping",
       "shippingNote": "Calculated after order",
-      "total": "Total"
+      "shippingDisclaimer": "Shipping shown per store is an estimate and will be confirmed with your order.",
+      "total": "Total",
+      "serviceFee": "Service fee",
+      "serviceFeeNote": "A platform service fee is added to every order and is shown separately here."
     },
     "submit": "Place Order",
     "submitting": "Placing order…",
@@ -308,34 +356,60 @@
     "login": {
       "title": "Welcome back",
       "subtitle": "Sign in to your account to continue.",
-      "email": { "label": "Email", "placeholder": "Enter your email" },
-      "password": { "label": "Password", "placeholder": "Enter your password" },
+      "email": {
+        "label": "Email",
+        "placeholder": "Enter your email"
+      },
+      "password": {
+        "label": "Password",
+        "placeholder": "Enter your password"
+      },
       "forgotPassword": "Forgot password?",
       "submit": "Sign in",
       "submitting": "Signing in...",
       "success": "Login successful",
       "noAccount": "Don't have an account?",
       "registerLink": "Register",
-      "errors": { "generic": "Something went wrong" }
+      "errors": {
+        "generic": "Something went wrong"
+      }
     },
     "register": {
       "title": "Create account",
       "subtitle": "Register to access the platform.",
-      "name": { "label": "Full name", "placeholder": "Enter your full name" },
-      "email": { "label": "Email", "placeholder": "Enter your email" },
-      "password": { "label": "Password", "placeholder": "Enter your password" },
-      "role": { "label": "Role", "user": "User", "seller": "Seller" },
+      "name": {
+        "label": "Full name",
+        "placeholder": "Enter your full name"
+      },
+      "email": {
+        "label": "Email",
+        "placeholder": "Enter your email"
+      },
+      "password": {
+        "label": "Password",
+        "placeholder": "Enter your password"
+      },
+      "role": {
+        "label": "Role",
+        "user": "User",
+        "seller": "Seller"
+      },
       "submit": "Register",
       "submitting": "Creating account...",
       "success": "Registered successfully",
       "haveAccount": "Already have an account?",
       "loginLink": "Sign in",
-      "errors": { "generic": "Something went wrong" }
+      "errors": {
+        "generic": "Something went wrong"
+      }
     },
     "forgotPassword": {
       "title": "Forgot password?",
       "subtitle": "Enter your email and we'll send you a reset link.",
-      "email": { "label": "Email", "placeholder": "Enter your email" },
+      "email": {
+        "label": "Email",
+        "placeholder": "Enter your email"
+      },
       "submit": "Send reset link",
       "submitting": "Sending...",
       "sentTitle": "Check your email",
@@ -343,13 +417,21 @@
       "backToLogin": "Back to sign in",
       "rememberPassword": "Remember your password?",
       "loginLink": "Sign in",
-      "errors": { "generic": "Something went wrong" }
+      "errors": {
+        "generic": "Something went wrong"
+      }
     },
     "resetPassword": {
       "title": "Set new password",
       "subtitle": "Choose a strong password for your account.",
-      "password": { "label": "New password", "placeholder": "At least 6 characters" },
-      "confirm": { "label": "Confirm password", "placeholder": "Repeat your password" },
+      "password": {
+        "label": "New password",
+        "placeholder": "At least 6 characters"
+      },
+      "confirm": {
+        "label": "Confirm password",
+        "placeholder": "Repeat your password"
+      },
       "submit": "Update password",
       "submitting": "Updating...",
       "invalidLink": "Invalid reset link. Please request a new one.",
@@ -372,16 +454,37 @@
     },
     "personal": {
       "title": "Personal information",
-      "fullName": { "label": "Full name", "placeholder": "Enter your full name" },
-      "phone": { "label": "Phone number", "placeholder": "e.g. 01012345678" },
-      "email": { "label": "Email", "placeholder": "Enter your email" },
-      "password": { "label": "Password", "placeholder": "Create a password" },
-      "nationalId": { "label": "National ID number", "placeholder": "14-digit national ID" },
-      "city": { "label": "City / Governorate", "placeholder": "e.g. Cairo, Aswan, Luxor" }
+      "fullName": {
+        "label": "Full name",
+        "placeholder": "Enter your full name"
+      },
+      "phone": {
+        "label": "Phone number",
+        "placeholder": "e.g. 01012345678"
+      },
+      "email": {
+        "label": "Email",
+        "placeholder": "Enter your email"
+      },
+      "password": {
+        "label": "Password",
+        "placeholder": "Create a password"
+      },
+      "nationalId": {
+        "label": "National ID number",
+        "placeholder": "14-digit national ID"
+      },
+      "city": {
+        "label": "City / Governorate",
+        "placeholder": "e.g. Cairo, Aswan, Luxor"
+      }
     },
     "store": {
       "title": "Store information",
-      "name": { "label": "Store name", "placeholder": "What should we call your store?" },
+      "name": {
+        "label": "Store name",
+        "placeholder": "What should we call your store?"
+      },
       "category": {
         "label": "Craft category",
         "placeholder": "Select a category",
@@ -393,13 +496,22 @@
         "homeDecor": "Home Decor",
         "other": "Other"
       },
-      "description": { "label": "Tell us about your craft", "placeholder": "Describe what you make, your materials, and your process" }
+      "description": {
+        "label": "Tell us about your craft",
+        "placeholder": "Describe what you make, your materials, and your process"
+      }
     },
     "identity": {
       "title": "Identity verification",
       "note": "Upload clear photos of your national ID. This is used to verify your identity and is never shared with buyers.",
-      "front": { "label": "National ID — front", "cta": "Click to upload front side" },
-      "back": { "label": "National ID — back", "cta": "Click to upload back side" }
+      "front": {
+        "label": "National ID — front",
+        "cta": "Click to upload front side"
+      },
+      "back": {
+        "label": "National ID — back",
+        "cta": "Click to upload back side"
+      }
     },
     "terms": "I confirm that the information provided is accurate and I agree to <link>Hirfaah's seller terms and verification process</link>.",
     "nav": {
@@ -513,7 +625,8 @@
       "products": "Products",
       "orders": "Orders",
       "settings": "Settings",
-      "changePassword": "Change Password"
+      "changePassword": "Change Password",
+      "balance": "Balance"
     },
     "welcome": "Welcome back",
     "intro": "This is your seller dashboard. Set up your store to get started.",
@@ -596,11 +709,19 @@
       "twitter": "Twitter",
       "website": "Website"
     },
+    "shipping": {
+      "title": "Shipping",
+      "price": "Shipping price",
+      "pricePlaceholder": "0.00"
+    },
     "policies": {
       "title": "Policies",
       "returnPolicy": "Return policy",
+      "returnPolicyAr": "Return policy (Arabic)",
       "shippingPolicy": "Shipping policy",
-      "warrantyPolicy": "Warranty policy"
+      "shippingPolicyAr": "Shipping policy (Arabic)",
+      "warrantyPolicy": "Warranty policy",
+      "warrantyPolicyAr": "Warranty policy (Arabic)"
     },
     "errors": {
       "loadFailed": "Failed to load your store",
@@ -650,8 +771,8 @@
       "category": "Category",
       "categoryLoading": "Loading categories...",
       "categorySelect": "Select category",
-    "subcategory": "Subcategory",
-    "subcategorySelect": "All of this category (general)",
+      "subcategory": "Subcategory",
+      "subcategorySelect": "All of this category (general)",
       "brand": "Brand",
       "brandPlaceholder": "Enter brand",
       "price": "Price",
@@ -721,6 +842,14 @@
       "status": "Status"
     },
     "itemsCount": "{count, plural, one {# item} other {# items}}",
+    "totals": {
+      "subtotal": "Items subtotal",
+      "shipping": "Shipping",
+      "total": "Total",
+      "serviceFee": "Platform fee",
+      "net": "Your net",
+      "netNote": "The platform fee is paid by the customer on top of your prices. This is what settles to your balance."
+    },
     "details": "Details",
     "hideDetails": "Hide",
     "address": "Delivery address",
@@ -734,7 +863,7 @@
     },
     "statusModal": {
       "title": "Change order status?",
-      "description": "Are you sure you want to set this order's status to \"{status}\"? The customer will be notified by email.",
+      "description": "Are you sure you want to set this order's status to \"{status}\"? This cannot be undone, and the customer will be notified by email.",
       "descriptionDelivered": "Are you sure you want to mark this order as \"Delivered\"? The customer will be invited by email to review their purchase.",
       "confirm": "Confirm",
       "cancel": "Cancel"
@@ -757,7 +886,8 @@
       "myProducts": "My Products",
       "addProduct": "Add Product",
       "settings": "Settings",
-      "changePassword": "Change Password"
+      "changePassword": "Change Password",
+      "finance": "Finance"
     },
     "page": {
       "title": "Admin dashboard"
@@ -1015,6 +1145,94 @@
       "imageRequired": "At least one image is required.",
       "save": "Save changes",
       "saving": "Saving..."
+    }
+  },
+  "sellerBalance": {
+    "title": "Balance",
+    "subtitle": "What you are owed, what you owe, and every movement behind it.",
+    "currency": "EGP",
+    "loading": "Loading balance...",
+    "owedToYou": "Owed to you",
+    "owedByYou": "You owe the platform",
+    "owedToYouNote": "This is paid out to you in the next settlement run.",
+    "owedByYouNote": "Service fees on cash-on-delivery orders you collected. It is offset automatically against future online payouts.",
+    "pending": {
+      "title": "{count, plural, =0 {No orders in progress} one {# order in progress} other {# orders in progress}}",
+      "note": "Nothing is owed either way until they are delivered. Service fees of {fees} {currency} will apply then."
+    },
+    "statement": {
+      "title": "Statement",
+      "empty": "No movements yet. Entries appear once your orders are delivered.",
+      "date": "Date",
+      "type": "Type",
+      "order": "Order",
+      "amount": "Amount"
+    },
+    "types": {
+      "sale": "Sale",
+      "service_fee": "Platform fee",
+      "payout": "Paid out",
+      "collection": "Collected",
+      "adjustment": "Adjustment",
+      "commission": "Platform fee"
+    },
+    "errors": {
+      "fetchFailed": "Failed to load your balance"
+    }
+  },
+  "adminFinance": {
+    "title": "Finance",
+    "subtitle": "Platform revenue and settlement position for every store.",
+    "currency": "EGP",
+    "loading": "Loading...",
+    "cards": {
+      "revenueEarned": "Revenue earned",
+      "revenueEarnedNote": "Service fees on delivered orders.",
+      "revenuePending": "Revenue pending",
+      "revenuePendingNote": "Fees on orders not yet delivered.",
+      "owedToStores": "Owed to stores",
+      "owedToStoresNote": "Payouts you still have to send.",
+      "owedByStores": "Owed by stores",
+      "owedByStoresNote": "COD fees you still have to collect."
+    },
+    "stores": {
+      "title": "Store balances",
+      "empty": "No stores yet.",
+      "store": "Store",
+      "owner": "Owner",
+      "balance": "Balance",
+      "action": "",
+      "manage": "Manage"
+    },
+    "modal": {
+      "close": "Close",
+      "weOwe": "You owe this store",
+      "theyOwe": "This store owes you",
+      "amountPlaceholder": "Amount",
+      "notePlaceholder": "Reference or note (optional)",
+      "record": "Record",
+      "saving": "Saving...",
+      "empty": "No ledger entries yet.",
+      "date": "Date",
+      "type": "Type",
+      "order": "Order / note",
+      "amount": "Amount",
+      "record_payout": "Record a payout to this store",
+      "record_collection": "Record cash collected from this store",
+      "record_adjustment": "Post a manual correction",
+      "noteRequired": "Reason for this correction (required)"
+    },
+    "types": {
+      "sale": "Sale",
+      "service_fee": "Platform fee",
+      "payout": "Paid out",
+      "collection": "Collected",
+      "adjustment": "Adjustment",
+      "commission": "Platform fee (legacy)"
+    },
+    "errors": {
+      "fetchFailed": "Failed to load finance data",
+      "settleFailed": "Failed to record the settlement"
     }
   }
 }

@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Order from "../models/order.model.js";
 import Product from "../models/product.model.js";
+import Store from "../models/store.model.js";
 import {
   sendOrderReceived,
   sendSellerNotification,
@@ -9,6 +10,8 @@ import {
   sendReviewRequest,
 } from "../utils/mailer.js";
 import { isPaymobConfigured, createPaymobIntention } from "../utils/paymob.js";
+import { calculateServiceFee, allocateServiceFee } from "../utils/commission.js";
+import { createDeliveryLedgerEntries } from "../utils/settlement.js";
 import { signReviewToken } from "../utils/reviewToken.js";
 import { createOrderNotifications } from "./notification.controller.js";
 
@@ -129,11 +132,44 @@ export const placeOrder = async (req, res, next) => {
 
     const total = orderItems.reduce((sum, i) => sum + i.price * i.qty, 0);
 
+    // Snapshot each store's shipping price now, so later edits to a store's
+    // shippingPrice never change what this order was quoted
+    const storeIds = [...new Set(orderItems.map((i) => String(i.store)))];
+    const stores = await Store.find({ _id: { $in: storeIds } }).select("shippingPrice");
+    const shipping = storeIds.map((storeId) => ({
+      store: storeId,
+      price:
+        stores.find((s) => String(s._id) === storeId)?.shippingPrice || 0,
+    }));
+    const shippingTotal = shipping.reduce((sum, s) => sum + s.price, 0);
+
+    // Service fee is tiered on the whole order's value (items + shipping),
+    // then split across the stores present in the order proportionally to
+    // each store's own subtotal + shipping -- see utils/commission.js.
+    const orderBase = total + shippingTotal;
+    const { rate, flatFee, serviceFee } = calculateServiceFee(orderBase);
+
+    const storeBases = storeIds.map((storeId) => {
+      const itemsBase = orderItems
+        .filter((i) => String(i.store) === storeId)
+        .reduce((sum, i) => sum + i.price * i.qty, 0);
+      const shippingBase =
+        shipping.find((s) => String(s.store) === storeId)?.price || 0;
+      return { store: storeId, base: itemsBase + shippingBase };
+    });
+    const commission = allocateServiceFee(storeBases, serviceFee);
+
     const order = await Order.create({
       items: orderItems,
+      shipping,
+      shippingTotal,
       customer,
       address,
       total,
+      serviceFee,
+      commissionRate: rate,
+      commissionFlatFee: flatFee,
+      commission,
       paymentMethod: method,
       paymentStatus: method === "paymob" ? "pending" : "unpaid",
     });
@@ -215,11 +251,16 @@ export const getMyStoreOrders = async (req, res, next) => {
 
     const orders = await Order.find({ "items.store": storeId }).sort({ createdAt: -1 });
 
-    // Only expose this store's line items, with a per-store subtotal
+    // Only expose this store's line items, with a per-store subtotal. Shipping
+    // comes from the snapshot taken when the order was placed, not the store's
+    // current shippingPrice, so past orders keep the price they were quoted.
     const storeOrders = orders.map((order) => {
       const doc = order.toObject();
       doc.items = doc.items.filter((i) => String(i.store) === String(storeId));
-      doc.storeTotal = doc.items.reduce((sum, i) => sum + i.price * i.qty, 0);
+      doc.storeSubtotal = doc.items.reduce((sum, i) => sum + i.price * i.qty, 0);
+      doc.shippingPrice =
+        doc.shipping?.find((s) => String(s.store) === String(storeId))?.price || 0;
+      doc.storeTotal = doc.storeSubtotal + doc.shippingPrice;
       return doc;
     });
 
@@ -483,6 +524,9 @@ export const getAdminStats = async (req, res, next) => {
   }
 };
 
+// Statuses a seller is allowed to set on their own orders
+const SELLER_ALLOWED_STATUSES = ["confirmed", "cancelled"];
+
 export const updateOrderStatus = async (req, res, next) => {
   try {
     const { status } = req.body;
@@ -514,11 +558,22 @@ export const updateOrderStatus = async (req, res, next) => {
         });
       }
 
-      // Delivered orders are final for sellers; only an admin can change them
-      if (order.status === "delivered") {
+      // A seller decides once, while the order is still pending. Once it is
+      // confirmed or cancelled the decision is final for them, and shipped/
+      // delivered belong to the admin — only an admin can change it further.
+      if (order.status !== "pending") {
         return res.status(403).json({
           success: false,
-          message: "Delivered orders can no longer be updated",
+          message: `This order is already ${order.status} and can no longer be updated`,
+        });
+      }
+
+      // Sellers may only confirm or cancel. "pending" is the state an order
+      // starts in, and shipped/delivered stay with the admin.
+      if (!SELLER_ALLOWED_STATUSES.includes(status)) {
+        return res.status(403).json({
+          success: false,
+          message: `Sellers may only set an order to: ${SELLER_ALLOWED_STATUSES.join(", ")}`,
         });
       }
     }
@@ -526,6 +581,16 @@ export const updateOrderStatus = async (req, res, next) => {
     const statusChanged = order.status !== status;
     order.status = status;
     await order.save();
+
+    // Both payment methods finalize their ledger entry here, once the sale
+    // is final -- COD books what the store owes back (they already hold
+    // the fee in cash), online books what the platform owes the store
+    // (the gateway already holds their share). Awaited (not
+    // fire-and-forget) because this is a financial record, not a notice --
+    // a failure here should surface as a 500, not vanish silently.
+    if (statusChanged && status === "delivered") {
+      await createDeliveryLedgerEntries(order);
+    }
 
     // Notify the customer without blocking the response.
     // On delivery, the review request email doubles as the delivery notice.

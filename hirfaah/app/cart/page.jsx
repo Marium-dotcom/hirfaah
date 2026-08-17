@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  FiAlertCircle,
   FiMinus,
   FiPlus,
   FiShoppingBag,
@@ -17,6 +18,9 @@ export default function CartPage() {
   const { items, cartTotal, updateQty, removeFromCart, clearCart } = useCart();
   const t = useTranslations("cart");
   const locale = useLocale();
+
+  const storeIds = new Set(items.map((item) => item.store?._id).filter(Boolean));
+  const hasMultipleVendors = storeIds.size > 1;
 
   if (items.length === 0) {
     return (
@@ -61,6 +65,13 @@ export default function CartPage() {
             {t("clearAll")}
           </button>
         </div>
+
+        {hasMultipleVendors && (
+          <div className="mb-6 flex items-start gap-2 border border-primary/30 bg-primary/5 px-4 py-3 text-sm text-text">
+            <FiAlertCircle size={16} className="mt-0.5 shrink-0 text-primary" />
+            <span>{t("multiVendorNotice")}</span>
+          </div>
+        )}
 
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
           <div className="flex-1 divide-y divide-border border border-border bg-white">

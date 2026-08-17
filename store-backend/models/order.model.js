@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { getNextSequence } from "../utils/counter.js";
 
 const orderItemSchema = new mongoose.Schema(
   {
@@ -15,10 +16,35 @@ const orderItemSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// Shipping price per store, captured at checkout so later changes to a
+// store's shippingPrice never rewrite what past orders were quoted
+const orderShippingSchema = new mongoose.Schema(
+  {
+    store: { type: mongoose.Schema.Types.ObjectId, ref: "Store", required: true },
+    price: { type: Number, required: true, default: 0, min: 0 },
+  },
+  { _id: false }
+);
+
+// Each store's share of the order's service fee, captured at checkout.
+// `base` is that store's own subtotal + its own shipping price -- the
+// amount its `feeShare` was proportioned from -- so a later settlement can
+// always re-derive how a vendor's share was calculated.
+const orderCommissionSchema = new mongoose.Schema(
+  {
+    store: { type: mongoose.Schema.Types.ObjectId, ref: "Store", required: true },
+    base: { type: Number, required: true, min: 0 },
+    feeShare: { type: Number, required: true, min: 0 },
+  },
+  { _id: false }
+);
+
 const orderSchema = new mongoose.Schema(
   {
     orderNumber: { type: String, unique: true },
     items: { type: [orderItemSchema], required: true },
+    shipping: { type: [orderShippingSchema], default: [] },
+    shippingTotal: { type: Number, default: 0, min: 0 },
     customer: {
       fullName: { type: String, required: true },
       email: { type: String, required: true },
@@ -32,6 +58,15 @@ const orderSchema = new mongoose.Schema(
       notes: { type: String, default: "" },
     },
     total: { type: Number, required: true },
+    // Platform service fee (commission), computed once at checkout from the
+    // COMMISSION_TIERS table in utils/commission.js and snapshotted here so
+    // later rate-table changes never rewrite what past orders were charged.
+    // Added on top of what the customer pays -- never deducted from a
+    // vendor's price. `commission` breaks it down per store for settlement.
+    serviceFee: { type: Number, default: 0, min: 0 },
+    commissionRate: { type: Number, default: 0, min: 0 },
+    commissionFlatFee: { type: Number, default: 0, min: 0 },
+    commission: { type: [orderCommissionSchema], default: [] },
     paymentMethod: { type: String, enum: ["cod", "paymob"], default: "cod" },
     paymentStatus: {
       type: String,
@@ -54,8 +89,12 @@ const orderSchema = new mongoose.Schema(
 
 orderSchema.pre("save", async function () {
   if (!this.isNew) return;
-  const count = await mongoose.model("Order").countDocuments();
-  this.orderNumber = `ORD-${String(count + 1).padStart(4, "0")}`;
+  // countDocuments() reads and writes as two separate steps, so concurrent
+  // checkouts can both read the same count and collide on the same
+  // orderNumber. $inc on a counter document is atomic in MongoDB, so this
+  // can never hand out the same number twice.
+  const seq = await getNextSequence("orderNumber");
+  this.orderNumber = `ORD-${String(seq).padStart(4, "0")}`;
 });
 
 const Order = mongoose.model("Order", orderSchema);

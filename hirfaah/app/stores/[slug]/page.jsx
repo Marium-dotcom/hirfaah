@@ -1,4 +1,4 @@
-import { FiFacebook, FiGlobe, FiHome, FiInstagram, FiMapPin, FiPhone, FiTwitter } from "react-icons/fi";
+import { FiFacebook, FiGlobe, FiHome, FiInstagram, FiMapPin, FiPhone, FiTruck, FiTwitter } from "react-icons/fi";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getStoreBySlug } from "@/lib/api/stores";
 import { getProducts } from "@/lib/api/products";
@@ -32,6 +32,11 @@ export default async function StoreDetailsPage({ params }) {
   const addressLine = [address.street, address.area, address.city, country]
     .filter(Boolean)
     .join(locale === "ar" ? "، " : ", ");
+
+  const policies = store.policies || {};
+  const shippingPolicy = loc(policies, "shippingPolicy", locale);
+  const returnPolicy = loc(policies, "returnPolicy", locale);
+  const warrantyPolicy = loc(policies, "warrantyPolicy", locale);
 
   const socialLinks = [
     { key: "facebook", icon: FiFacebook, href: store.socialLinks?.facebook },
@@ -107,6 +112,13 @@ export default async function StoreDetailsPage({ params }) {
                   {store.contactPhone}
                 </p>
               )}
+
+              <p className="flex items-center gap-2">
+                <FiTruck size={16} className="shrink-0 text-secondary" />
+                {store.shippingPrice
+                  ? t("shipping.price", { price: store.shippingPrice })
+                  : t("shipping.free")}
+              </p>
             </div>
 
             {socialLinks.length > 0 && (
@@ -128,40 +140,32 @@ export default async function StoreDetailsPage({ params }) {
           </div>
         </div>
 
-        {(store.policies?.returnPolicy ||
-          store.policies?.shippingPolicy ||
-          store.policies?.warrantyPolicy) && (
+        {(returnPolicy || shippingPolicy || warrantyPolicy) && (
           <div className="grid grid-cols-1 gap-4 border-t border-border p-6 sm:grid-cols-3">
-            {store.policies?.shippingPolicy && (
+            {shippingPolicy && (
               <div>
                 <h3 className="text-sm font-semibold text-text">
                   {t("policies.shipping")}
                 </h3>
-                <p className="mt-1 text-sm text-muted">
-                  {store.policies.shippingPolicy}
-                </p>
+                <p className="mt-1 text-sm text-muted">{shippingPolicy}</p>
               </div>
             )}
 
-            {store.policies?.returnPolicy && (
+            {returnPolicy && (
               <div>
                 <h3 className="text-sm font-semibold text-text">
                   {t("policies.returns")}
                 </h3>
-                <p className="mt-1 text-sm text-muted">
-                  {store.policies.returnPolicy}
-                </p>
+                <p className="mt-1 text-sm text-muted">{returnPolicy}</p>
               </div>
             )}
 
-            {store.policies?.warrantyPolicy && (
+            {warrantyPolicy && (
               <div>
                 <h3 className="text-sm font-semibold text-text">
                   {t("policies.warranty")}
                 </h3>
-                <p className="mt-1 text-sm text-muted">
-                  {store.policies.warrantyPolicy}
-                </p>
+                <p className="mt-1 text-sm text-muted">{warrantyPolicy}</p>
               </div>
             )}
           </div>

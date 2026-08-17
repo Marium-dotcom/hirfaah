@@ -3,43 +3,82 @@ import crypto from "crypto";
 const getBaseUrl = () =>
   (process.env.PAYMOB_BASE_URL || "https://accept.paymob.com").replace(/\/$/, "");
 
+const toCents = (amount) => Math.round(Number(amount || 0) * 100);
+
+const requiredText = (value, fallback = "NA") => {
+  const text = String(value || "").trim();
+  return text || fallback;
+};
+
 export const isPaymobConfigured = () =>
   Boolean(
     process.env.PAYMOB_SECRET_KEY &&
       process.env.PAYMOB_PUBLIC_KEY &&
-      process.env.PAYMOB_INTEGRATION_ID &&
+      Number.isInteger(Number(process.env.PAYMOB_INTEGRATION_ID)) &&
       process.env.PAYMOB_HMAC_SECRET
   );
 
 export const createPaymobIntention = async (order) => {
-  const [firstName, ...restOfName] = order.customer.fullName.trim().split(/\s+/);
+  const [firstName, ...restOfName] = requiredText(
+    order.customer.fullName,
+    "Customer"
+  ).split(/\s+/);
   const lastName = restOfName.join(" ") || firstName;
 
   const clientUrl = (process.env.CLIENT_URL || "http://localhost:3000").replace(/\/$/, "");
   const serverUrl = (process.env.SERVER_URL || "").replace(/\/$/, "");
+  const paymentIntegrationId = Number(process.env.PAYMOB_INTEGRATION_ID);
+
+  const intentionItems = order.items.map((item) => ({
+    name: requiredText(item.name, "Product"),
+    // Unit price, not the line total: Paymob multiplies by `quantity`
+    // itself and rejects the intention with 406 unmatched_item_prices
+    // unless sum(amount * quantity) equals the declared `amount` below.
+    amount: toCents(item.price),
+    description: requiredText(item.slug, "Order item"),
+    quantity: Number(item.qty) || 1,
+  }));
+
+  if (order.shippingTotal > 0) {
+    intentionItems.push({
+      name: "Shipping",
+      amount: toCents(order.shippingTotal),
+      description: "Delivery fees",
+      quantity: 1,
+    });
+  }
+
+  if (order.serviceFee > 0) {
+    intentionItems.push({
+      name: "Service fee",
+      amount: toCents(order.serviceFee),
+      description: "Platform service fee",
+      quantity: 1,
+    });
+  }
+
+  const amount = intentionItems.reduce((sum, item) => sum + item.amount * item.quantity, 0);
 
   const body = {
     // Paymob amounts are in cents
-    amount: Math.round(order.total * 100),
+    amount,
     currency: "EGP",
-    payment_methods: [Number(process.env.PAYMOB_INTEGRATION_ID)],
-    items: order.items.map((item) => ({
-      name: item.name,
-      amount: Math.round(item.price * 100),
-      quantity: item.qty,
-    })),
+    payment_methods: [paymentIntegrationId],
+    items: intentionItems,
     billing_data: {
       first_name: firstName,
       last_name: lastName,
-      phone_number: order.customer.phone,
-      email: order.customer.email,
-      street: order.address.street,
-      building: order.address.building || "NA",
+      phone_number: requiredText(order.customer.phone),
+      email: requiredText(order.customer.email, "customer@example.com"),
+      street: requiredText(order.address.street),
+      building: requiredText(order.address.building),
       floor: "NA",
       apartment: "NA",
-      city: order.address.city,
-      state: order.address.governorate,
-      country: "Egypt",
+      postal_code: "NA",
+      shipping_method: "NA",
+      city: requiredText(order.address.city),
+      state: requiredText(order.address.governorate),
+      country: "EG",
     },
     // Comes back as order.merchant_order_id in the webhook — our correlation key
     special_reference: order.orderNumber,

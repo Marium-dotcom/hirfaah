@@ -218,7 +218,7 @@ export default function ProductForm({ product }) {
               />
             </div>
 
-            {/* <div>
+            <div>
               <label className={labelClass}>{t("fields.slug")}</label>
               <input
                 name="slug"
@@ -228,7 +228,7 @@ export default function ProductForm({ product }) {
                 required
                 className={inputClass}
               />
-            </div> */}
+            </div>
 
             <div>
               <label className={labelClass}>{t("fields.brand")}</label>

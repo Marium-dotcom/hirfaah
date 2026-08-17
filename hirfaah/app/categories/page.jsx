@@ -1,4 +1,5 @@
 import { FiGrid } from "react-icons/fi";
+import { getTranslations } from "next-intl/server";
 import { getCategories } from "@/lib/api/categories";
 import CategoryCard from "@/components/shared/CategoryCard";
 
@@ -8,6 +9,7 @@ export const metadata = {
 };
 
 export default async function CategoriesPage() {
+  const t = await getTranslations("categoriesPage");
   let allCategories = [];
   let fetchError = false;
 
@@ -42,17 +44,15 @@ export default async function CategoriesPage() {
       {/* Hero */}
       <section className="border-b border-border bg-white px-4 py-12">
         <div className="mx-auto max-w-6xl">
-          <h1 className="text-3xl font-semibold text-text">All Categories</h1>
-          <p className="mt-2 text-sm text-muted">
-            Explore handmade products across every craft and tradition.
-          </p>
+          <h1 className="text-3xl font-semibold text-text">{t("hero.title")}</h1>
+          <p className="mt-2 text-sm text-muted">{t("hero.subtitle")}</p>
         </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-10">
         {fetchError ? (
           <div className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            Failed to load categories. Please try again later.
+            {t("fetchError")}
           </div>
         ) : rootCategories.length === 0 ? (
           <div className="flex flex-col items-center gap-4 border border-border bg-white px-4 py-16 text-center">
@@ -60,15 +60,14 @@ export default async function CategoriesPage() {
               <FiGrid size={28} className="text-primary" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-text">No categories yet</h2>
-              <p className="mt-1 text-sm text-muted">Check back soon.</p>
+              <h2 className="text-lg font-semibold text-text">{t("empty.title")}</h2>
+              <p className="mt-1 text-sm text-muted">{t("empty.description")}</p>
             </div>
           </div>
         ) : (
           <>
             <p className="mb-6 text-sm text-muted">
-              {rootCategories.length}{" "}
-              {rootCategories.length === 1 ? "category" : "categories"}
+              {t("count", { count: rootCategories.length })}
             </p>
 
             <div className="grid grid-cols-4 gap-2 sm:gap-4 lg:gap-6">

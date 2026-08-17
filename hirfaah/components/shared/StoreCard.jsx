@@ -4,16 +4,21 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { FiHome, FiMapPin, FiStar } from "react-icons/fi";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { loc } from "@/lib/i18n";
 
 export default function StoreCard({ store }) {
   const locale = useLocale();
+  const t = useTranslations("stores");
+  const tDetails = useTranslations("storeDetails");
   const [bannerError, setBannerError] = useState(false);
   const [logoError, setLogoError] = useState(false);
 
   const city = store.address?.city;
-  const country = store.address?.country || "Egypt";
+  const country =
+    store.address?.country === "Egypt"
+      ? tDetails("address.egypt")
+      : store.address?.country || tDetails("address.egypt");
   const location = city ? `${city}, ${country}` : country;
   const name = loc(store, "name", locale);
   const description = loc(store, "description", locale);
@@ -42,7 +47,7 @@ export default function StoreCard({ store }) {
 
         {store.isFeatured && (
           <span className="absolute left-2 top-2 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-            Featured
+            {t("featured")}
           </span>
         )}
       </div>
@@ -55,7 +60,7 @@ export default function StoreCard({ store }) {
             {store.logo?.url && !logoError ? (
               <Image
                 src={store.logo.url}
-                alt={`${store.name} logo`}
+                alt={tDetails("logoAlt", { storeName: name })}
                 width={36}
                 height={36}
                 onError={() => setLogoError(true)}

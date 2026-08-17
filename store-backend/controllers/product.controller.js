@@ -178,7 +178,7 @@ export const getAllProducts = async (req, res) => {
     const total = await Product.countDocuments(query);
 
     const products = await Product.find(query)
-      .populate("store", "name slug")
+      .populate("store", "name slug shippingPrice")
       .populate("category", "name slug")
       .sort({ createdAt: -1 })
       .skip(limit > 0 ? (page - 1) * limit : 0)
@@ -288,7 +288,7 @@ export const getProductBySlug = async (req, res) => {
       isActive: true,
       isAccepted: true,
     })
-      .populate("store", "name nameAr slug")
+      .populate("store", "name nameAr slug shippingPrice")
       .populate("category", "name nameAr slug")
       .populate("seller", "name");
 
