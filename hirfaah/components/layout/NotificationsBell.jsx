@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { FiBell, FiShoppingBag } from "react-icons/fi";
+import { FiBell, FiShoppingBag, FiTruck, FiAlertTriangle } from "react-icons/fi";
 import {
   getMyNotifications,
   getUnreadNotificationsCount,
@@ -133,7 +133,13 @@ export default function NotificationsBell() {
     }
 
     setOpen(false);
-    router.push("/seller/orders");
+    // Delivery reports are addressed to admins and are acted on from the
+    // admin orders table; a new-order notice belongs to the seller.
+    router.push(
+      notification.type === "delivery_report"
+        ? "/admin-dashboard/orders"
+        : "/seller/orders"
+    );
   };
 
   const formatTime = (value) => {
@@ -206,40 +212,68 @@ export default function NotificationsBell() {
               <p className="px-4 py-8 text-center text-sm text-muted">{t("empty")}</p>
             ) : (
               <ul>
-                {items.map((notification) => (
-                  <li key={notification._id}>
-                    <button
-                      type="button"
-                      onClick={() => handleItemClick(notification)}
-                      className={`flex w-full items-start gap-3 border-b border-border px-4 py-3 text-start transition hover:bg-bg ${
-                        notification.read ? "" : "bg-primary/5"
-                      }`}
-                    >
-                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center border border-primary/30 bg-primary/10 text-secondary">
-                        <FiShoppingBag size={14} />
-                      </span>
+                {items.map((notification) => {
+                  const isReport = notification.type === "delivery_report";
+                  const failed =
+                    isReport && notification.deliveryStatus === "not_delivered";
+                  const Icon = isReport
+                    ? failed
+                      ? FiAlertTriangle
+                      : FiTruck
+                    : FiShoppingBag;
 
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium text-text">
-                          {t("newOrder", { orderNumber: notification.orderNumber })}
+                  return (
+                    <li key={notification._id}>
+                      <button
+                        type="button"
+                        onClick={() => handleItemClick(notification)}
+                        className={`flex w-full items-start gap-3 border-b border-border px-4 py-3 text-start transition hover:bg-bg ${
+                          notification.read ? "" : "bg-primary/5"
+                        }`}
+                      >
+                        <span
+                          className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center border ${
+                            failed
+                              ? "border-red-300 bg-red-50 text-red-700"
+                              : "border-primary/30 bg-primary/10 text-secondary"
+                          }`}
+                        >
+                          <Icon size={14} />
                         </span>
-                        <span className="mt-0.5 block text-xs text-muted">
-                          {t("orderSummary", {
-                            count: notification.itemsCount,
-                            total: notification.total,
-                          })}
-                        </span>
-                        <span className="mt-1 block text-[11px] text-muted">
-                          {formatTime(notification.createdAt)}
-                        </span>
-                      </span>
 
-                      {!notification.read && (
-                        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" />
-                      )}
-                    </button>
-                  </li>
-                ))}
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-medium text-text">
+                            {isReport
+                              ? t(`deliveryReport.${notification.deliveryStatus}`, {
+                                  orderNumber: notification.orderNumber,
+                                })
+                              : t("newOrder", {
+                                  orderNumber: notification.orderNumber,
+                                })}
+                          </span>
+                          <span className="mt-0.5 block text-xs text-muted">
+                            {isReport
+                              ? notification.note ||
+                                t("deliveryReport.from", {
+                                  store: notification.storeName || "—",
+                                })
+                              : t("orderSummary", {
+                                  count: notification.itemsCount,
+                                  total: notification.total,
+                                })}
+                          </span>
+                          <span className="mt-1 block text-[11px] text-muted">
+                            {formatTime(notification.createdAt)}
+                          </span>
+                        </span>
+
+                        {!notification.read && (
+                          <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" />
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             )}
 

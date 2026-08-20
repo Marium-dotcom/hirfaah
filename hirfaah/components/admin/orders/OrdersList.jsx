@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { FiChevronDown, FiChevronUp } from "react-icons/fi";
+import { FiChevronDown, FiChevronUp, FiCheckCircle, FiXCircle } from "react-icons/fi";
 import { getAdminOrders, updateOrderStatus } from "@/lib/api/orders";
 import { loc } from "@/lib/i18n";
 
@@ -16,6 +16,21 @@ const statusStyles = {
   shipped: "border-violet-300 bg-violet-50 text-violet-700",
   delivered: "border-green-300 bg-green-50 text-green-700",
   cancelled: "border-red-300 bg-red-50 text-red-700",
+};
+
+// What a seller reported back about their own part of the order. Advisory
+// only -- the admin still sets the order's real status from the select.
+const reportStyles = {
+  delivered: {
+    badge: "border-green-300 bg-green-50 text-green-700",
+    panel: "border-green-300 bg-green-50",
+    Icon: FiCheckCircle,
+  },
+  not_delivered: {
+    badge: "border-red-300 bg-red-50 text-red-700",
+    panel: "border-red-300 bg-red-50",
+    Icon: FiXCircle,
+  },
 };
 
 export default function OrdersList() {
@@ -88,6 +103,14 @@ export default function OrdersList() {
 
   const formatNumber = (value) => new Intl.NumberFormat(locale).format(value);
 
+  const formatDateTime = (value) =>
+    new Date(value).toLocaleString(locale === "ar" ? "ar-EG" : "en-US", {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    });
+
   return (
     <div className="w-full border border-border bg-bg p-6">
       <div className="mb-6">
@@ -124,6 +147,9 @@ export default function OrdersList() {
                 <th className="px-4 py-3 font-medium">{t("colItems")}</th>
                 <th className="px-4 py-3 font-medium">{t("colTotal")}</th>
                 <th className="px-4 py-3 font-medium">{t("colStatus")}</th>
+                <th className="px-4 py-3 font-medium">
+                  {t("deliveryReport.column")}
+                </th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
@@ -170,6 +196,25 @@ export default function OrdersList() {
                         </select>
                       </td>
                       <td className="px-4 py-3">
+                        {order.deliveryReports?.length ? (
+                          <div className="space-y-1">
+                            {order.deliveryReports.map((report) => (
+                              <span
+                                key={String(report.store?._id || report.store)}
+                                className={`block w-fit border px-2 py-0.5 text-xs font-medium ${
+                                  reportStyles[report.status]?.badge ||
+                                  "border-border bg-white text-text"
+                                }`}
+                              >
+                                {t(`deliveryReport.status.${report.status}`)}
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="text-xs text-muted">—</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
                         <button
                           type="button"
                           onClick={() =>
@@ -189,7 +234,7 @@ export default function OrdersList() {
 
                     {isExpanded && (
                       <tr className="border-b border-border bg-bg/50">
-                        <td colSpan={7} className="px-4 py-4">
+                        <td colSpan={8} className="px-4 py-4">
                           <div className="grid gap-4 sm:grid-cols-2">
                             <div>
                               <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
@@ -243,6 +288,60 @@ export default function OrdersList() {
                               </p>
                             </div>
                           </div>
+
+                          {order.deliveryReports?.length > 0 && (
+                            <div className="mt-4 border-t border-border pt-4">
+                              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
+                                {t("deliveryReport.heading")}
+                              </p>
+
+                              <div className="space-y-2">
+                                {order.deliveryReports.map((report) => {
+                                  const style = reportStyles[report.status];
+                                  const Icon = style?.Icon;
+
+                                  return (
+                                    <div
+                                      key={String(report.store?._id || report.store)}
+                                      className={`flex items-start gap-3 border px-3 py-3 ${
+                                        style?.panel || "border-border bg-white"
+                                      }`}
+                                    >
+                                      {Icon && <Icon size={18} className="mt-0.5 shrink-0" />}
+
+                                      <div className="min-w-0 flex-1">
+                                        <p className="text-sm font-medium text-text">
+                                          {t(`deliveryReport.message.${report.status}`, {
+                                            store:
+                                              loc(report.store, "name", locale) ||
+                                              report.seller?.name ||
+                                              "—",
+                                          })}
+                                        </p>
+
+                                        {report.note && (
+                                          <p className="mt-1.5 border-s-2 border-border ps-2 text-sm text-text">
+                                            {report.note}
+                                          </p>
+                                        )}
+
+                                        <p className="mt-1.5 text-[11px] text-muted">
+                                          {t("deliveryReport.reportedBy", {
+                                            seller: report.seller?.name || "—",
+                                            date: formatDateTime(report.reportedAt),
+                                          })}
+                                        </p>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+
+                              <p className="mt-2 text-xs text-muted">
+                                {t("deliveryReport.hint")}
+                              </p>
+                            </div>
+                          )}
                         </td>
                       </tr>
                     )}

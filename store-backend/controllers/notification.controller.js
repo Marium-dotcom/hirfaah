@@ -1,4 +1,5 @@
 import Notification from "../models/notification.model.js";
+import User from "../models/user.model.js";
 
 // Create an in-app notification for each unique seller with items in the order.
 // Order items already carry the seller id, so no product lookup is needed.
@@ -26,6 +27,27 @@ export const createOrderNotifications = async (order) => {
       orderNumber: order.orderNumber,
       itemsCount,
       total,
+    }))
+  );
+};
+
+// A seller's delivery report goes to the admins and nobody else -- the
+// customer is only told once an admin sets the order's real status. Every
+// active admin gets their own in-app notification so whoever opens the
+// dashboard first sees it.
+export const createDeliveryReportNotifications = async (order, report, storeName) => {
+  const admins = await User.find({ role: "admin", isActive: true }).select("_id");
+  if (!admins.length) return;
+
+  await Notification.insertMany(
+    admins.map((admin) => ({
+      user: admin._id,
+      type: "delivery_report",
+      order: order._id,
+      orderNumber: order.orderNumber,
+      deliveryStatus: report.status,
+      storeName,
+      note: report.note || "",
     }))
   );
 };

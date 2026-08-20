@@ -2,14 +2,24 @@
 
 import { Fragment, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { FiChevronDown, FiChevronUp } from "react-icons/fi";
-import { getMyStoreOrders, updateOrderStatus } from "@/lib/api/orders";
+import { FiChevronDown, FiChevronUp, FiSend } from "react-icons/fi";
+import {
+  getMyStoreOrders,
+  updateOrderStatus,
+  reportOrderDelivery,
+} from "@/lib/api/orders";
 import { loc } from "@/lib/i18n";
 import ConfirmModal from "@/components/ui/ConfirmModal";
+import DeliveryReportModal from "@/components/seller/DeliveryReportModal";
 
 // Sellers may only move an order forward to confirmed or cancelled.
 // "pending" is the default an order starts in, never something they can set back to.
 const statusOptions = ["confirmed", "cancelled"];
+
+// Once the order is confirmed the seller can tell the admin whether it
+// reached the customer. Before that there is nothing to deliver yet, and
+// after the admin settles it the question is closed.
+const REPORTABLE_STATUSES = ["confirmed", "shipped"];
 
 const statusStyles = {
   pending: "border-amber-300 bg-amber-50 text-amber-700",
@@ -17,6 +27,11 @@ const statusStyles = {
   // shipped: "border-violet-300 bg-violet-50 text-violet-700",
   delivered: "border-green-300 bg-green-50 text-green-700",
   cancelled: "border-red-300 bg-red-50 text-red-700",
+};
+
+const reportStyles = {
+  delivered: "border-green-300 bg-green-50 text-green-700",
+  not_delivered: "border-red-300 bg-red-50 text-red-700",
 };
 
 export default function OrdersList() {
@@ -29,6 +44,11 @@ export default function OrdersList() {
   const [pendingId, setPendingId] = useState(null);
   const [expandedId, setExpandedId] = useState(null);
   const [pendingChange, setPendingChange] = useState(null);
+  // The order currently being reported on, plus that modal's own error so a
+  // failed submit stays next to the form instead of scrolling off the page
+  const [reportingOrder, setReportingOrder] = useState(null);
+  const [reportSubmitting, setReportSubmitting] = useState(false);
+  const [reportError, setReportError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -79,6 +99,32 @@ export default function OrdersList() {
     await handleStatusChange(orderId, status);
   };
 
+  const handleSubmitReport = async (status, note) => {
+    if (!reportingOrder || !status) return;
+
+    setReportSubmitting(true);
+    setReportError("");
+
+    try {
+      const data = await reportOrderDelivery(reportingOrder._id, { status, note });
+
+      setOrders((prev) =>
+        prev.map((order) =>
+          order._id === reportingOrder._id
+            ? { ...order, deliveryReport: data.report }
+            : order
+        )
+      );
+      setReportingOrder(null);
+      setError("");
+      setMessage(t("deliveryReport.sent"));
+    } catch (err) {
+      setReportError(err.message || t("errors.reportFailed"));
+    } finally {
+      setReportSubmitting(false);
+    }
+  };
+
   const formatDate = (value) =>
     new Date(value).toLocaleDateString(locale === "ar" ? "ar-EG" : "en-US", {
       year: "numeric",
@@ -119,6 +165,66 @@ export default function OrdersList() {
         ))}
       </select>
     );
+
+  // Sent to the admin, never to the customer, and it leaves the order's own
+  // status untouched -- so it lives beside the status control, not in it.
+  const renderDeliveryReportControl = (order) => {
+    const report = order.deliveryReport;
+    const canReport = REPORTABLE_STATUSES.includes(order.status);
+
+    if (!report && !canReport) {
+      return (
+        <span className="text-xs text-muted">
+          {order.status === "pending"
+            ? t("deliveryReport.afterConfirmation")
+            : "—"}
+        </span>
+      );
+    }
+
+    if (!report) {
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            setReportError("");
+            setReportingOrder(order);
+          }}
+          className="flex items-center gap-1.5 border border-primary px-3 py-1.5 text-xs font-medium text-secondary transition hover:bg-primary/10"
+        >
+          <FiSend size={12} />
+          {t("deliveryReport.action")}
+        </button>
+      );
+    }
+
+    return (
+      <div className="space-y-1">
+        <span
+          className={`inline-block border px-2 py-0.5 text-xs font-medium ${
+            reportStyles[report.status] || "border-border bg-white text-text"
+          }`}
+        >
+          {t(`deliveryReport.status.${report.status}`)}
+        </span>
+        <p className="text-[11px] text-muted">
+          {t("deliveryReport.reportedOn", { date: formatDate(report.reportedAt) })}
+        </p>
+        {canReport && (
+          <button
+            type="button"
+            onClick={() => {
+              setReportError("");
+              setReportingOrder(order);
+            }}
+            className="text-[11px] font-medium text-secondary underline transition hover:text-primary"
+          >
+            {t("deliveryReport.update")}
+          </button>
+        )}
+      </div>
+    );
+  };
 
   const renderOrderDetails = (order) => (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -177,6 +283,17 @@ export default function OrdersList() {
         <p className="mt-2 text-xs text-muted" dir="ltr">
           {order.customer?.email}
         </p>
+
+        {order.deliveryReport?.note && (
+          <>
+            <p className="mt-4 mb-1 text-xs font-semibold uppercase tracking-wide text-muted">
+              {t("deliveryReport.yourNote")}
+            </p>
+            <p className="border border-border bg-bg px-3 py-2 text-sm text-text">
+              {order.deliveryReport.note}
+            </p>
+          </>
+        )}
       </div>
     </div>
   );
@@ -237,6 +354,13 @@ export default function OrdersList() {
                     <span className="font-medium text-text">{order.storeTotal}</span>
                   </div>
 
+                  <div className="mt-3 flex items-start justify-between gap-3 border-t border-border pt-3">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-muted">
+                      {t("deliveryReport.label")}
+                    </span>
+                    <div className="text-end">{renderDeliveryReportControl(order)}</div>
+                  </div>
+
                   <button
                     type="button"
                     onClick={() => setExpandedId(isExpanded ? null : order._id)}
@@ -271,6 +395,9 @@ export default function OrdersList() {
                   <th className="px-4 py-3 font-medium">{t("table.items")}</th>
                   <th className="px-4 py-3 font-medium">{t("table.total")}</th>
                   <th className="px-4 py-3 font-medium">{t("table.status")}</th>
+                  <th className="px-4 py-3 font-medium">
+                    {t("deliveryReport.label")}
+                  </th>
                   <th className="px-4 py-3" />
                 </tr>
               </thead>
@@ -299,6 +426,9 @@ export default function OrdersList() {
                         <td className="px-4 py-3 text-text">{order.storeTotal}</td>
                         <td className="px-4 py-3">{renderStatusControl(order)}</td>
                         <td className="px-4 py-3">
+                          {renderDeliveryReportControl(order)}
+                        </td>
+                        <td className="px-4 py-3">
                           <button
                             type="button"
                             onClick={() =>
@@ -318,7 +448,7 @@ export default function OrdersList() {
 
                       {isExpanded && (
                         <tr className="border-b border-border bg-bg/50">
-                          <td colSpan={7} className="px-4 py-4">
+                          <td colSpan={8} className="px-4 py-4">
                             {renderOrderDetails(order)}
                           </td>
                         </tr>
@@ -350,6 +480,20 @@ export default function OrdersList() {
         onConfirm={handleConfirmStatusChange}
         onCancel={() => setPendingChange(null)}
       />
+
+      {reportingOrder && (
+        <DeliveryReportModal
+          orderNumber={reportingOrder.orderNumber}
+          current={reportingOrder.deliveryReport?.status || null}
+          loading={reportSubmitting}
+          error={reportError}
+          onSubmit={handleSubmitReport}
+          onCancel={() => {
+            setReportingOrder(null);
+            setReportError("");
+          }}
+        />
+      )}
     </div>
   );
 }

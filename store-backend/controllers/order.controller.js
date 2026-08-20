@@ -8,12 +8,16 @@ import {
   sendAdminNotification,
   sendOrderStatusUpdate,
   sendReviewRequest,
+  sendDeliveryReportNotification,
 } from "../utils/mailer.js";
 import { isPaymobConfigured, createPaymobIntention } from "../utils/paymob.js";
 import { calculateServiceFee, allocateServiceFee } from "../utils/commission.js";
 import { createDeliveryLedgerEntries } from "../utils/settlement.js";
 import { signReviewToken } from "../utils/reviewToken.js";
-import { createOrderNotifications } from "./notification.controller.js";
+import {
+  createOrderNotifications,
+  createDeliveryReportNotifications,
+} from "./notification.controller.js";
 
 // Fire all order notifications (customer/admin/seller emails + in-app
 // notifications for sellers) without blocking
@@ -225,6 +229,8 @@ export const getOrders = async (req, res, next) => {
 
     const orders = await Order.find()
       .populate("items.store", "name nameAr slug")
+      .populate("deliveryReports.store", "name nameAr slug")
+      .populate("deliveryReports.seller", "name email")
       .sort({ createdAt: -1 })
       .skip((page - 1) * limit)
       .limit(limit);
@@ -261,6 +267,11 @@ export const getMyStoreOrders = async (req, res, next) => {
       doc.shippingPrice =
         doc.shipping?.find((s) => String(s.store) === String(storeId))?.price || 0;
       doc.storeTotal = doc.storeSubtotal + doc.shippingPrice;
+      // Only this store's own delivery report -- what other stores told the
+      // admin about their part of a shared order is none of their business
+      doc.deliveryReport =
+        doc.deliveryReports?.find((r) => String(r.store) === String(storeId)) || null;
+      delete doc.deliveryReports;
       return doc;
     });
 
@@ -614,6 +625,109 @@ export const updateOrderStatus = async (req, res, next) => {
     }
 
     return res.status(200).json({ success: true, order });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Order states in which a seller still has something to report. Before
+// confirmation there is nothing to deliver yet, and once the admin has
+// settled the order as delivered or cancelled the question is closed.
+const REPORTABLE_STATUSES = ["confirmed", "shipped"];
+
+// A seller tells the admin whether their part of the order reached the
+// customer. This is a message to the admin, not a status change -- the
+// order's `status`, the customer's emails and the settlement ledger all
+// stay with the admin, who acts on the report from the dashboard.
+export const reportOrderDelivery = async (req, res, next) => {
+  try {
+    const { status, note } = req.body;
+
+    if (!["delivered", "not_delivered"].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid report. Allowed: delivered, not_delivered",
+      });
+    }
+
+    const storeId = req.user.store?._id || req.user.store;
+    if (!storeId) {
+      return res
+        .status(400)
+        .json({ success: false, message: "You do not have a store" });
+    }
+
+    const order = await Order.findById(req.params.id);
+    if (!order) {
+      return res.status(404).json({ success: false, message: "Order not found" });
+    }
+
+    const ownsItem = order.items.some((i) => String(i.store) === String(storeId));
+    if (!ownsItem) {
+      return res.status(403).json({
+        success: false,
+        message: "You are not allowed to report on this order",
+      });
+    }
+
+    if (!REPORTABLE_STATUSES.includes(order.status)) {
+      return res.status(403).json({
+        success: false,
+        message:
+          order.status === "pending"
+            ? "Confirm this order before reporting on its delivery"
+            : `This order is already ${order.status} and no longer needs a delivery report`,
+      });
+    }
+
+    const existing = order.deliveryReports.find(
+      (r) => String(r.store) === String(storeId)
+    );
+
+    // Re-sending the same verdict would only mail the admin twice. Flipping
+    // it (a failed attempt that later succeeded) is the case worth reporting.
+    if (existing?.status === status) {
+      return res.status(400).json({
+        success: false,
+        message: `You have already reported this order as ${status.replace("_", " ")}`,
+      });
+    }
+
+    const seller = order.items.find(
+      (i) => String(i.store) === String(storeId)
+    ).seller;
+
+    const report = {
+      store: storeId,
+      seller,
+      status,
+      note: typeof note === "string" ? note.trim().slice(0, 500) : "",
+      reportedAt: new Date(),
+    };
+
+    if (existing) {
+      Object.assign(existing, report);
+    } else {
+      order.deliveryReports.push(report);
+    }
+
+    await order.save();
+
+    const storeName = req.user.store?.name || "";
+
+    // Admin-only: in-app notification for every admin plus one email.
+    // Fire-and-forget -- a mail failure must not lose the saved report.
+    Promise.allSettled([
+      createDeliveryReportNotifications(order, report, storeName),
+      sendDeliveryReportNotification(order, report, storeName, req.user.name),
+    ]).then((results) => {
+      results.forEach((r) => {
+        if (r.status === "rejected")
+          console.error("Delivery report notification failed:", r.reason?.message);
+      });
+    });
+
+    return res.status(200).json({ success: true, report });
   } catch (error) {
     next(error);
   }

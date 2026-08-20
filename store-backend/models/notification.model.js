@@ -8,9 +8,11 @@ const notificationSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
+    // "order": a new order landed for a seller.
+    // "delivery_report": a seller told the admin whether they delivered.
     type: {
       type: String,
-      enum: ["order"],
+      enum: ["order", "delivery_report"],
       default: "order",
     },
     order: {
@@ -22,6 +24,14 @@ const notificationSchema = new mongoose.Schema(
     orderNumber: { type: String, default: "" },
     itemsCount: { type: Number, default: 0 },
     total: { type: Number, default: 0 },
+    // delivery_report only
+    deliveryStatus: {
+      type: String,
+      enum: ["delivered", "not_delivered", null],
+      default: null,
+    },
+    storeName: { type: String, default: "" },
+    note: { type: String, default: "" },
     read: { type: Boolean, default: false },
   },
   { timestamps: true }

@@ -19,7 +19,12 @@
     "loadError": "تعذر تحميل الإشعارات.",
     "justNow": "الآن",
     "newOrder": "طلب جديد {orderNumber}",
-    "orderSummary": "{count, plural, one {منتج واحد} two {منتجان} few {# منتجات} other {# منتجًا}} · {total} جنيه"
+    "orderSummary": "{count, plural, one {منتج واحد} two {منتجان} few {# منتجات} other {# منتجًا}} · {total} جنيه",
+    "deliveryReport": {
+      "delivered": "تم توصيل الطلب {orderNumber}",
+      "not_delivered": "لم يتم توصيل الطلب {orderNumber}",
+      "from": "بلاغ من {store}"
+    }
   },
   "search": {
     "title": "نتائج البحث عن \"{query}\"",
@@ -868,9 +873,35 @@
       "confirm": "تأكيد",
       "cancel": "إلغاء"
     },
+    "deliveryReport": {
+      "label": "بلاغ التوصيل",
+      "action": "إبلاغ الإدارة",
+      "update": "تحديث البلاغ",
+      "afterConfirmation": "متاح بعد تأكيد الطلب",
+      "reportedOn": "أُرسل في {date}",
+      "yourNote": "ملاحظتك للإدارة",
+      "sent": "تم إرسال بلاغ التوصيل إلى الإدارة.",
+      "status": {
+        "delivered": "تم التوصيل",
+        "not_delivered": "لم يتم التوصيل"
+      },
+      "modal": {
+        "title": "إبلاغ الإدارة بحالة التوصيل",
+        "description": "أخبر فريق حِرفة إذا كان الطلب {orderNumber} قد وصل إلى العميل أم لا. هذا البلاغ يصل إلى الإدارة فقط — لن يتم إشعار العميل، وحالة الطلب تظل كما هي حتى تُحدّثها الإدارة.",
+        "currentReport": "سبق أن أبلغت عن هذا الطلب بأنه \"{status}\".",
+        "deliveredHint": "استلم العميل المنتجات.",
+        "notDeliveredHint": "فشل التوصيل أو رفضه العميل أو تعذّر إتمامه.",
+        "noteLabel": "ملاحظة للإدارة (اختياري)",
+        "notePlaceholder": "أي شيء يجب أن تعرفه الإدارة — محاولة توصيل فاشلة، عنوان خاطئ، تأخير...",
+        "submit": "إرسال للإدارة",
+        "sending": "جارٍ الإرسال...",
+        "cancel": "إلغاء"
+      }
+    },
     "errors": {
       "fetchFailed": "تعذر جلب الطلبات",
-      "updateFailed": "تعذر تحديث حالة الطلب"
+      "updateFailed": "تعذر تحديث حالة الطلب",
+      "reportFailed": "تعذر إرسال بلاغ التوصيل"
     }
   },
   "adminDashboard": {
@@ -1013,6 +1044,20 @@
         "shipped": "تم الشحن",
         "delivered": "تم التوصيل",
         "cancelled": "ملغي"
+      },
+      "deliveryReport": {
+        "column": "بلاغ البائع",
+        "heading": "بلاغات التوصيل من البائعين",
+        "hint": "البائعون يبلّغون بما حدث من جانبهم، وتحديد حالة الطلب بالأعلى يظل من صلاحياتك.",
+        "reportedBy": "بلاغ من {seller} · {date}",
+        "status": {
+          "delivered": "تم التوصيل",
+          "not_delivered": "لم يتم التوصيل"
+        },
+        "message": {
+          "delivered": "أبلغ {store} بأن هذا الطلب تم توصيله إلى العميل.",
+          "not_delivered": "أبلغ {store} بأن هذا الطلب لم يتم توصيله."
+        }
       },
       "pagination": {
         "prev": "السابق",

@@ -647,6 +647,76 @@ export const sendReviewRequest = async (order, reviewUrl) => {
   });
 };
 
+// Sent to the admin only -- a seller reporting whether their part of an
+// order reached the customer. The order's real status (and the customer's
+// own email) stays with the admin, so nothing here goes to the buyer.
+export const sendDeliveryReportNotification = async (
+  order,
+  report,
+  storeName,
+  sellerName
+) => {
+  const adminEmail = process.env.ADMIN_EMAIL;
+  if (!adminEmail) return;
+
+  const transporter = getTransporter();
+  const { orderNumber, customer, address } = order;
+  const delivered = report.status === "delivered";
+
+  const row = (label, value) =>
+    `<tr>
+      <td style="padding:8px 12px;border-bottom:1px solid #f0ede8;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap;vertical-align:top;">${label}</td>
+      <td style="padding:8px 12px;border-bottom:1px solid #f0ede8;font-size:14px;color:#1a1a1a;">${value || "—"}</td>
+    </tr>`;
+
+  const body = `
+    <h1 style="margin:0 0 8px;font-size:22px;font-weight:600;">Seller Delivery Report</h1>
+    <p style="margin:0 0 24px;font-size:14px;color:#6b6b6b;">
+      <strong>${storeName || sellerName}</strong> reported on order <strong>${orderNumber}</strong>.
+      The order's status has <em>not</em> been changed — update it yourself from the admin dashboard.
+    </p>
+
+    <p style="margin:0 0 24px;padding:14px 16px;font-size:16px;font-weight:700;background:${delivered ? "#eef8f0" : "#fdeeee"};color:${delivered ? "#1e7a3c" : "#a32020"};border:1px solid ${delivered ? "#bfe3c9" : "#f2c4c4"};">
+      ${delivered ? "✔ Delivered to the customer" : "✕ Not delivered"}
+    </p>
+
+    ${report.note ? `
+    <p style="margin:0 0 6px;font-size:12px;font-weight:600;color:#6b6b6b;text-transform:uppercase;letter-spacing:1px;">Seller's note</p>
+    <p style="margin:0 0 24px;font-size:14px;line-height:1.6;background:#f5f2ee;padding:12px 14px;">${report.note}</p>` : ""}
+
+    <p style="margin:0 0 8px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#1a1a1a;">Report</p>
+    <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #f0ede8;margin-bottom:24px;">
+      <tbody>
+        ${row("Order", orderNumber)}
+        ${row("Store", storeName)}
+        ${row("Seller", sellerName)}
+        ${row("Order status", order.status)}
+        ${row("Payment", paymentLabel(order))}
+      </tbody>
+    </table>
+
+    <p style="margin:0 0 8px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#1a1a1a;">Customer</p>
+    <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #f0ede8;margin-bottom:24px;">
+      <tbody>
+        ${row("Name", customer.fullName)}
+        ${row("Phone", customer.phone)}
+        ${row("Email", customer.email)}
+        ${row("Address", `${address.street}${address.building ? ", " + address.building : ""}, ${address.city}, ${address.governorate}`)}
+      </tbody>
+    </table>
+
+    <p style="margin:0;font-size:14px;color:#6b6b6b;">
+      Log in to the admin dashboard to review this report and set the order's final status.
+    </p>`;
+
+  await transporter.sendMail({
+    from: `"Hirfaah" <${process.env.SMTP_USER}>`,
+    to: adminEmail,
+    subject: `${delivered ? "Delivered" : "Not delivered"} — order ${orderNumber} reported by ${storeName || sellerName}`,
+    html: emailWrapper(body),
+  });
+};
+
 export const sendAdminNotification = async (order, enrichedItems) => {
   const adminEmail = process.env.ADMIN_EMAIL;
   if (!adminEmail) return;

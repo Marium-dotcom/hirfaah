@@ -19,7 +19,12 @@
     "loadError": "Failed to load notifications.",
     "justNow": "Just now",
     "newOrder": "New order {orderNumber}",
-    "orderSummary": "{count, plural, one {# item} other {# items}} · {total} EGP"
+    "orderSummary": "{count, plural, one {# item} other {# items}} · {total} EGP",
+    "deliveryReport": {
+      "delivered": "Order {orderNumber} was delivered",
+      "not_delivered": "Order {orderNumber} was not delivered",
+      "from": "Reported by {store}"
+    }
   },
   "search": {
     "title": "Search results for \"{query}\"",
@@ -868,9 +873,35 @@
       "confirm": "Confirm",
       "cancel": "Cancel"
     },
+    "deliveryReport": {
+      "label": "Delivery report",
+      "action": "Report to admin",
+      "update": "Update report",
+      "afterConfirmation": "Available once confirmed",
+      "reportedOn": "Sent {date}",
+      "yourNote": "Your note to the admin",
+      "sent": "Your delivery report was sent to the admin.",
+      "status": {
+        "delivered": "Delivered",
+        "not_delivered": "Not delivered"
+      },
+      "modal": {
+        "title": "Report delivery to the admin",
+        "description": "Let the Hirfaah team know whether order {orderNumber} reached the customer. This goes to the admin only — the customer is not notified, and the order's status stays as it is until the admin updates it.",
+        "currentReport": "You previously reported this order as \"{status}\".",
+        "deliveredHint": "The customer received the items.",
+        "notDeliveredHint": "The delivery failed, was refused, or could not be completed.",
+        "noteLabel": "Note for the admin (optional)",
+        "notePlaceholder": "Anything the admin should know — a failed attempt, a wrong address, a delay...",
+        "submit": "Send to admin",
+        "sending": "Sending...",
+        "cancel": "Cancel"
+      }
+    },
     "errors": {
       "fetchFailed": "Failed to fetch orders",
-      "updateFailed": "Failed to update order status"
+      "updateFailed": "Failed to update order status",
+      "reportFailed": "Failed to send the delivery report"
     }
   },
   "adminDashboard": {
@@ -1013,6 +1044,20 @@
         "shipped": "Shipped",
         "delivered": "Delivered",
         "cancelled": "Cancelled"
+      },
+      "deliveryReport": {
+        "column": "Seller report",
+        "heading": "Seller delivery reports",
+        "hint": "Sellers report what happened on their side. The order's status above is still yours to set.",
+        "reportedBy": "Reported by {seller} · {date}",
+        "status": {
+          "delivered": "Delivered",
+          "not_delivered": "Not delivered"
+        },
+        "message": {
+          "delivered": "{store} reported this order as delivered to the customer.",
+          "not_delivered": "{store} reported that this order was not delivered."
+        }
       },
       "pagination": {
         "prev": "Previous",

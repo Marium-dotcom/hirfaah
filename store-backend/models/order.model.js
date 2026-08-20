@@ -39,6 +39,25 @@ const orderCommissionSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// A seller's own report on whether they got their part of the order to the
+// customer. Advisory only -- it notifies the admin, who still owns the
+// order's actual `status`. One entry per store, so a multi-store order keeps
+// each seller's report separate.
+const orderDeliveryReportSchema = new mongoose.Schema(
+  {
+    store: { type: mongoose.Schema.Types.ObjectId, ref: "Store", required: true },
+    seller: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    status: {
+      type: String,
+      enum: ["delivered", "not_delivered"],
+      required: true,
+    },
+    note: { type: String, default: "", maxlength: 500 },
+    reportedAt: { type: Date, default: Date.now },
+  },
+  { _id: false }
+);
+
 const orderSchema = new mongoose.Schema(
   {
     orderNumber: { type: String, unique: true },
@@ -83,6 +102,7 @@ const orderSchema = new mongoose.Schema(
       enum: ["pending", "confirmed", "shipped", "delivered", "cancelled"],
       default: "pending",
     },
+    deliveryReports: { type: [orderDeliveryReportSchema], default: [] },
   },
   { timestamps: true }
 );

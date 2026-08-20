@@ -14,3 +14,11 @@ export const getAdminStats = () => apiRequest("/orders/stats");
 
 export const updateOrderStatus = (orderId, status) =>
   apiRequest(`/orders/${orderId}/status`, { method: "PATCH", body: { status } });
+
+// Seller -> admin only. Reports whether the store got the order to the
+// customer; it does not change the order's status.
+export const reportOrderDelivery = (orderId, { status, note = "" }) =>
+  apiRequest(`/orders/${orderId}/delivery-report`, {
+    method: "PATCH",
+    body: { status, note },
+  });
