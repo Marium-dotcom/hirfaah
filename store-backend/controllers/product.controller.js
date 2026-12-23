@@ -18,6 +18,28 @@ const slugify = (value) =>
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+// Drops incomplete option groups (no name, or no non-empty values) instead
+// of rejecting the whole request -- a seller mid-edit of an option group
+// gets it silently cleaned up rather than a hard validation error.
+const sanitizeOptions = (options) => {
+  if (!Array.isArray(options)) return undefined;
+
+  return options
+    .map((opt) => ({
+      name: String(opt?.name || "").trim(),
+      nameAr: String(opt?.nameAr || "").trim(),
+      values: Array.isArray(opt?.values)
+        ? opt.values
+            .map((v) => ({
+              value: String(v?.value || "").trim(),
+              valueAr: String(v?.valueAr || "").trim(),
+            }))
+            .filter((v) => v.value)
+        : [],
+    }))
+    .filter((opt) => opt.name && opt.values.length > 0);
+};
+
 const getUniqueProductSlug = async (baseSlug, excludeProductId) => {
   const slugPattern = new RegExp(`^${escapeRegex(baseSlug)}(?:-\\d+)?$`);
   const query = { slug: slugPattern };
@@ -71,6 +93,7 @@ export const createProduct = async (req, res) => {
       sku,
       brand,
       tags,
+      options,
       category,
       isActive,
     } = req.body;
@@ -119,6 +142,7 @@ export const createProduct = async (req, res) => {
       sku,
       brand,
       tags,
+      options: sanitizeOptions(options) || [],
       isActive,
     });
 
@@ -350,6 +374,7 @@ export const updateMyProduct = async (req, res) => {
       sku,
       brand,
       tags,
+      options,
       category,
     } = req.body;
 
@@ -377,6 +402,7 @@ export const updateMyProduct = async (req, res) => {
     if (sku !== undefined) product.sku = sku;
     if (brand !== undefined) product.brand = brand;
     if (tags !== undefined) product.tags = tags;
+    if (options !== undefined) product.options = sanitizeOptions(options) || [];
     // Any edit by the seller resets acceptance so admin can re-review
     product.isAccepted = false;
 
@@ -464,7 +490,7 @@ export const adminUpdateProduct = async (req, res) => {
 
     const {
       name, nameAr, slug, shortDescription, shortDescriptionAr, description, descriptionAr,
-      images, price, compareAtPrice, stock, sku, brand, tags,
+      images, price, compareAtPrice, stock, sku, brand, tags, options,
       category, isActive, isAccepted, isFeatured,
     } = req.body;
 
@@ -489,6 +515,7 @@ export const adminUpdateProduct = async (req, res) => {
     if (sku !== undefined) product.sku = sku;
     if (brand !== undefined) product.brand = brand;
     if (tags !== undefined) product.tags = tags;
+    if (options !== undefined) product.options = sanitizeOptions(options) || [];
     if (isActive !== undefined) product.isActive = isActive;
     if (isAccepted !== undefined) product.isAccepted = isAccepted;
     if (isFeatured !== undefined) product.isFeatured = isFeatured;

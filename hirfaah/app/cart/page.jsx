@@ -77,7 +77,7 @@ export default function CartPage() {
           <div className="flex-1 divide-y divide-border border border-border bg-white">
             {items.map((item) => (
               <CartItem
-                key={item._id}
+                key={item.cartKey}
                 item={item}
                 locale={locale}
                 onUpdateQty={updateQty}
@@ -156,14 +156,26 @@ function CartItem({ item, locale, onUpdateQty, onRemove, currency }) {
 
       <div className="flex min-w-0 flex-1 flex-col justify-between">
         <div className="flex items-start justify-between gap-2">
-          <Link
-            href={`/products/${item.slug}`}
-            className="truncate text-sm font-semibold text-text hover:text-primary"
-          >
-            {displayName}
-          </Link>
+          <div className="min-w-0">
+            <Link
+              href={`/products/${item.slug}`}
+              className="truncate text-sm font-semibold text-text hover:text-primary"
+            >
+              {displayName}
+            </Link>
+            {item.selectedOptions?.length > 0 && (
+              <p className="mt-0.5 text-xs text-muted">
+                {item.selectedOptions
+                  .map(
+                    (option) =>
+                      `${loc(option, "name", locale)}: ${loc(option, "value", locale)}`
+                  )
+                  .join(" · ")}
+              </p>
+            )}
+          </div>
           <button
-            onClick={() => onRemove(item._id)}
+            onClick={() => onRemove(item.cartKey)}
             className="shrink-0 text-muted transition hover:text-red-500"
             aria-label="Remove item"
           >
@@ -174,7 +186,7 @@ function CartItem({ item, locale, onUpdateQty, onRemove, currency }) {
         <div className="mt-2 flex items-center justify-between">
           <div className="flex items-center border border-border">
             <button
-              onClick={() => onUpdateQty(item._id, item.qty - 1)}
+              onClick={() => onUpdateQty(item.cartKey, item.qty - 1)}
               className="flex h-8 w-8 items-center justify-center text-muted transition hover:bg-primary/10 hover:text-primary"
               aria-label="Decrease quantity"
             >
@@ -184,7 +196,7 @@ function CartItem({ item, locale, onUpdateQty, onRemove, currency }) {
               {item.qty}
             </span>
             <button
-              onClick={() => onUpdateQty(item._id, item.qty + 1)}
+              onClick={() => onUpdateQty(item.cartKey, item.qty + 1)}
               disabled={item.qty >= item.stock}
               className="flex h-8 w-8 items-center justify-center text-muted transition hover:bg-primary/10 hover:text-primary disabled:cursor-not-allowed disabled:opacity-30"
               aria-label="Increase quantity"

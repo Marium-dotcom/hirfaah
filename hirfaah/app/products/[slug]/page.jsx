@@ -3,7 +3,7 @@ import { FiHome, FiPackage, FiTag } from "react-icons/fi";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getProductBySlug } from "@/lib/api/products";
 import ProductGallery from "@/components/products/ProductGallery";
-import ProductActions from "@/components/products/ProductActions";
+import ProductBuyPanel from "@/components/products/ProductBuyPanel";
 import ProductReviews from "@/components/products/ProductReviews";
 import RatingStars from "@/components/products/RatingStars";
 import { loc } from "@/lib/i18n";
@@ -112,7 +112,7 @@ export default async function ProductDetailsPage({ params }) {
                 : t("stock.outOfStock")}
             </p>
 
-            <ProductActions product={product} inStock={inStock} />
+            <ProductBuyPanel product={product} inStock={inStock} />
 
             {product.store?.slug && (
               <Link

@@ -26,7 +26,7 @@ export const sendOrderReceived = async (order) => {
     .map(
       (i) => `
       <tr>
-        <td style="padding:8px 12px;border-bottom:1px solid #f0ede8;">${i.name}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid #f0ede8;">${i.name}${optionsLine(i)}</td>
         <td style="padding:8px 12px;border-bottom:1px solid #f0ede8;text-align:center;">${i.qty}</td>
         <td style="padding:8px 12px;border-bottom:1px solid #f0ede8;text-align:right;">${(i.price * i.qty).toFixed(2)} EGP</td>
       </tr>`
@@ -118,12 +118,29 @@ export const sendOrderReceived = async (order) => {
   });
 };
 
+const escapeHtml = (value) =>
+  String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+// "Size: M · Color: Red" under the item name, so whoever packs the order can
+// see the customer's picks without opening the dashboard. Escaped because
+// the text is seller-authored rather than ours.
+const optionsLine = (item) =>
+  item.selectedOptions?.length
+    ? `<br /><span style="font-size:12px;color:#6b6b6b;">${item.selectedOptions
+        .map((o) => `${escapeHtml(o.name)}: ${escapeHtml(o.value)}`)
+        .join(" &middot; ")}</span>`
+    : "";
+
 const buildItemRows = (items, showStore = false) =>
   items
     .map(
       (i) => `
       <tr>
-        <td style="padding:8px 12px;border-bottom:1px solid #f0ede8;">${i.name}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid #f0ede8;">${i.name}${optionsLine(i)}</td>
         ${showStore ? `<td style="padding:8px 12px;border-bottom:1px solid #f0ede8;color:#6b6b6b;">${i.storeName || "—"}</td>` : ""}
         <td style="padding:8px 12px;border-bottom:1px solid #f0ede8;text-align:center;">${i.qty}</td>
         <td style="padding:8px 12px;border-bottom:1px solid #f0ede8;text-align:right;">${(i.price * i.qty).toFixed(2)} EGP</td>

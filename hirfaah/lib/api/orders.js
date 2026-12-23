@@ -3,7 +3,8 @@ import { apiRequest } from "./client.js";
 export const placeOrder = (payload) =>
   apiRequest("/orders", { method: "POST", body: payload });
 
-export const getMyStoreOrders = () => apiRequest("/orders/my-store");
+export const getMyStoreOrders = ({ page = 1, limit = 20 } = {}) =>
+  apiRequest(`/orders/my-store?page=${page}&limit=${limit}`);
 
 export const getMyStoreStats = () => apiRequest("/orders/my-store/stats");
 

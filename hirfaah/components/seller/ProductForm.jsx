@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { FiFileText, FiImage, FiInfo, FiTag } from "react-icons/fi";
+import { FiFileText, FiImage, FiInfo, FiSliders, FiTag } from "react-icons/fi";
 import { getCategories } from "@/lib/api/categories";
 import { createProduct, updateMyProduct } from "@/lib/api/products";
 import ProductImageUploader from "@/components/shared/ProductImageUploader";
 import CategorySelect from "@/components/seller/CategorySelect";
+import ProductOptionsEditor from "@/components/seller/ProductOptionsEditor";
 
 const slugify = (value) =>
   value
@@ -68,6 +69,16 @@ export default function ProductForm({ product }) {
       : emptyForm
   );
   const [images, setImages] = useState(product?.images ?? []);
+  const [options, setOptions] = useState(() =>
+    (product?.options ?? []).map((opt) => ({
+      name: opt.name ?? "",
+      nameAr: opt.nameAr ?? "",
+      values: (opt.values ?? []).map((v) => ({
+        value: v.value ?? "",
+        valueAr: v.valueAr ?? "",
+      })),
+    }))
+  );
   const [categories, setCategories] = useState([]);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -146,6 +157,17 @@ export default function ProductForm({ product }) {
           .map((tag) => tag.trim().toLowerCase())
           .filter(Boolean),
         images,
+        // Blank rows are how a seller removes an option or a value in this
+        // editor, so they're dropped here rather than sent to the server.
+        options: options
+          .map((opt) => ({
+            name: opt.name.trim(),
+            nameAr: opt.nameAr.trim(),
+            values: opt.values
+              .map((v) => ({ value: v.value.trim(), valueAr: v.valueAr.trim() }))
+              .filter((v) => v.value),
+          }))
+          .filter((opt) => opt.name && opt.values.length > 0),
       };
 
       if (isEditMode) {
@@ -384,6 +406,14 @@ export default function ProductForm({ product }) {
               />
             </div>
           </div>
+        </section>
+
+        <section className="rounded-xl border border-border bg-bg/40 p-5">
+          <h3 className={sectionTitleClass}>
+            <FiSliders className="text-primary" size={16} />
+            {t("sections.options")}
+          </h3>
+          <ProductOptionsEditor options={options} onChange={setOptions} />
         </section>
 
         <section className="rounded-xl border border-border bg-bg/40 p-5">

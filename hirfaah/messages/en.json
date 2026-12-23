@@ -118,6 +118,10 @@
     "soldBy": "Sold by",
     "sku": "SKU",
     "description": "Description",
+    "options": {
+      "hint": "Your choice is sent to the seller with your order. It doesn't change the price.",
+      "required": "Please choose: {options}"
+    },
     "addToCart": "Add to cart",
     "buyNow": "Buy now",
     "reviews": {
@@ -755,7 +759,19 @@
     "sections": {
       "basicInfo": "Basic information",
       "descriptions": "Descriptions",
-      "pricingInventory": "Category, pricing & inventory"
+      "pricingInventory": "Category, pricing & inventory",
+      "options": "Options (size, color, ...)"
+    },
+    "options": {
+      "hint": "Add attributes like size, color, or material for shoppers to pick from. The customer's choice arrives with the order and in your order email. It doesn't change price or stock.",
+      "namePlaceholder": "Option name (e.g. Size)",
+      "nameArPlaceholder": "اسم الخيار بالعربية (مثال: المقاس)",
+      "valuePlaceholder": "Value (e.g. Medium)",
+      "valueArPlaceholder": "القيمة بالعربية (مثال: متوسط)",
+      "addValue": "Add value",
+      "addOption": "Add option",
+      "removeOption": "Remove option",
+      "removeValue": "Remove value"
     },
     "fields": {
       "name": "Product name",
@@ -897,6 +913,11 @@
         "sending": "Sending...",
         "cancel": "Cancel"
       }
+    },
+    "pagination": {
+      "prev": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} of {pages}"
     },
     "errors": {
       "fetchFailed": "Failed to fetch orders",

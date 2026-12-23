@@ -16,6 +16,32 @@ const productImageSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const productOptionValueSchema = new mongoose.Schema(
+  {
+    value: { type: String, required: true, trim: true, maxlength: 60 },
+    valueAr: { type: String, trim: true, maxlength: 60, default: "" },
+  },
+  { _id: false }
+);
+
+// A generic attribute group -- Size, Color, Material, whatever a seller's
+// craft needs. Purely descriptive: picking a value on the product page
+// doesn't affect price or stock, since nothing here is tracked per-variant.
+const productOptionSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 40 },
+    nameAr: { type: String, trim: true, maxlength: 40, default: "" },
+    values: {
+      type: [productOptionValueSchema],
+      validate: {
+        validator: (arr) => arr && arr.length > 0,
+        message: "An option must have at least one value",
+      },
+    },
+  },
+  { _id: false }
+);
+
 const productSchema = new mongoose.Schema(
   {
     seller: {
@@ -140,6 +166,11 @@ const productSchema = new mongoose.Schema(
         lowercase: true,
       },
     ],
+
+    options: {
+      type: [productOptionSchema],
+      default: [],
+    },
 
     isActive: {
       type: Boolean,

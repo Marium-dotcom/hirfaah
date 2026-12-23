@@ -72,6 +72,34 @@ export const sendOrderNotifications = (order) => {
   });
 };
 
+// The customer's option picks are the one part of a line the server can't
+// read off the product, so they arrive from the client. Match each pick back
+// against the product's own option groups and store the product's spelling
+// -- a raw client string must never reach a vendor's inbox. Anything that
+// doesn't match a real group/value is dropped.
+const resolveSelectedOptions = (product, selected) => {
+  if (!Array.isArray(selected) || !product.options?.length) return [];
+
+  return selected
+    .map((sel) => {
+      const group = product.options.find(
+        (o) => o.name === String(sel?.name ?? "").trim()
+      );
+      const match = group?.values.find(
+        (v) => v.value === String(sel?.value ?? "").trim()
+      );
+      if (!match) return null;
+
+      return {
+        name: group.name,
+        nameAr: group.nameAr || "",
+        value: match.value,
+        valueAr: match.valueAr || "",
+      };
+    })
+    .filter(Boolean);
+};
+
 export const placeOrder = async (req, res, next) => {
   try {
     const { items, customer, address, paymentMethod } = req.body;
@@ -131,6 +159,7 @@ export const placeOrder = async (req, res, next) => {
         price: product.price,
         qty: item.qty,
         image: product.images?.[0]?.url || item.image || "",
+        selectedOptions: resolveSelectedOptions(product, item.selectedOptions),
       });
     }
 
@@ -255,7 +284,16 @@ export const getMyStoreOrders = async (req, res, next) => {
       return res.status(400).json({ success: false, message: "You do not have a store" });
     }
 
-    const orders = await Order.find({ "items.store": storeId }).sort({ createdAt: -1 });
+    const limit = Math.min(Number(req.query.limit) || 20, 100);
+    const page = Math.max(Number(req.query.page) || 1, 1);
+
+    const filter = { "items.store": storeId };
+    const total = await Order.countDocuments(filter);
+
+    const orders = await Order.find(filter)
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit);
 
     // Only expose this store's line items, with a per-store subtotal. Shipping
     // comes from the snapshot taken when the order was placed, not the store's
@@ -275,9 +313,14 @@ export const getMyStoreOrders = async (req, res, next) => {
       return doc;
     });
 
-    return res
-      .status(200)
-      .json({ success: true, count: storeOrders.length, orders: storeOrders });
+    return res.status(200).json({
+      success: true,
+      count: storeOrders.length,
+      total,
+      page,
+      pages: Math.max(Math.ceil(total / limit), 1),
+      orders: storeOrders,
+    });
   } catch (error) {
     next(error);
   }

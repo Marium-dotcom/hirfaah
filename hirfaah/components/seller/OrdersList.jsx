@@ -34,10 +34,14 @@ const reportStyles = {
   not_delivered: "border-red-300 bg-red-50 text-red-700",
 };
 
+const PAGE_SIZE = 20;
+
 export default function OrdersList() {
   const t = useTranslations("sellerOrdersList");
   const locale = useLocale();
   const [orders, setOrders] = useState([]);
+  const [page, setPage] = useState(1);
+  const [pages, setPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -54,9 +58,14 @@ export default function OrdersList() {
     let cancelled = false;
 
     const fetchOrders = async () => {
+      setLoading(true);
+
       try {
-        const data = await getMyStoreOrders();
-        if (!cancelled) setOrders(data.orders || []);
+        const data = await getMyStoreOrders({ page, limit: PAGE_SIZE });
+        if (cancelled) return;
+        setOrders(data.orders || []);
+        setPages(data.pages || 1);
+        setError("");
       } catch (err) {
         if (!cancelled) setError(err.message || t("errors.fetchFailed"));
       } finally {
@@ -69,7 +78,7 @@ export default function OrdersList() {
     return () => {
       cancelled = true;
     };
-  }, [t]);
+  }, [page, t]);
 
   const handleStatusChange = async (orderId, status) => {
     setPendingId(orderId);
@@ -131,6 +140,8 @@ export default function OrdersList() {
       month: "short",
       day: "numeric",
     });
+
+  const formatNumber = (value) => new Intl.NumberFormat(locale).format(value);
 
   // A seller decides once, while the order is still pending. After that the
   // status is final for them and shows as a read-only badge.
@@ -232,17 +243,30 @@ export default function OrdersList() {
         <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
           {t("table.items")}
         </p>
-        <ul className="space-y-1">
+        <ul className="space-y-2">
           {order.items?.map((item, index) => (
             <li
               key={`${item.product}-${index}`}
-              className="flex items-center justify-between gap-4 text-sm text-text"
+              className="flex items-start justify-between gap-4 text-sm text-text"
             >
-              <span>
+              <span className="min-w-0">
                 {loc(item, "name", locale)}
                 <span className="text-muted"> × {item.qty}</span>
+
+                {/* What the customer picked -- the same line that goes out
+                    on the order email, so packing from here matches it */}
+                {item.selectedOptions?.length > 0 && (
+                  <span className="mt-0.5 block text-xs text-secondary">
+                    {item.selectedOptions
+                      .map(
+                        (option) =>
+                          `${loc(option, "name", locale)}: ${loc(option, "value", locale)}`
+                      )
+                      .join(" · ")}
+                  </span>
+                )}
               </span>
-              <span className="text-muted">{item.price * item.qty}</span>
+              <span className="shrink-0 text-muted">{item.price * item.qty}</span>
             </li>
           ))}
         </ul>
@@ -460,6 +484,41 @@ export default function OrdersList() {
             </table>
           </div>
         </>
+      )}
+
+      {!loading && pages > 1 && (
+        <nav className="mt-6 flex items-center justify-center gap-4">
+          <button
+            type="button"
+            disabled={page <= 1}
+            onClick={() => {
+              setExpandedId(null);
+              setPage((prev) => Math.max(prev - 1, 1));
+            }}
+            className="border border-border bg-white px-4 py-2 text-sm font-medium text-text transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:text-muted/50 disabled:hover:border-border"
+          >
+            {t("pagination.prev")}
+          </button>
+
+          <span className="text-sm text-muted">
+            {t("pagination.pageOf", {
+              page: formatNumber(page),
+              pages: formatNumber(pages),
+            })}
+          </span>
+
+          <button
+            type="button"
+            disabled={page >= pages}
+            onClick={() => {
+              setExpandedId(null);
+              setPage((prev) => Math.min(prev + 1, pages));
+            }}
+            className="border border-border bg-white px-4 py-2 text-sm font-medium text-text transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:text-muted/50 disabled:hover:border-border"
+          >
+            {t("pagination.next")}
+          </button>
+        </nav>
       )}
 
       <ConfirmModal

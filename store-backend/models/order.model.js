@@ -1,6 +1,20 @@
 import mongoose from "mongoose";
 import { getNextSequence } from "../utils/counter.js";
 
+// What the customer picked from the product's option groups (Size: M,
+// Color: Red). Snapshotted onto the line so the vendor's fulfillment email
+// and the order record keep the choice even if the seller later edits or
+// removes that option from the product.
+const orderItemOptionSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true },
+    nameAr: { type: String, default: "" },
+    value: { type: String, required: true },
+    valueAr: { type: String, default: "" },
+  },
+  { _id: false }
+);
+
 const orderItemSchema = new mongoose.Schema(
   {
     product: { type: mongoose.Schema.Types.ObjectId, ref: "Product", required: true },
@@ -12,6 +26,7 @@ const orderItemSchema = new mongoose.Schema(
     price: { type: Number, required: true },
     qty: { type: Number, required: true, min: 1 },
     image: { type: String, default: "" },
+    selectedOptions: { type: [orderItemOptionSchema], default: [] },
   },
   { _id: false }
 );

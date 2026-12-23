@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FiShoppingBag, FiShoppingCart, FiStar } from "react-icons/fi";
+import { FiShoppingBag, FiShoppingCart, FiSliders, FiStar } from "react-icons/fi";
 import { useCart } from "@/context/CartContext";
 import { useLocale } from "next-intl";
 import { loc } from "@/lib/i18n";
@@ -13,6 +13,7 @@ export default function ProductCard({ product }) {
   const image = product.images?.[0]?.url;
 
   const isOutOfStock = product.stock === 0;
+  const hasOptions = product.options?.length > 0;
   const hasDiscount =
     product.compareAtPrice && product.compareAtPrice > product.price;
   const discountPct = hasDiscount
@@ -84,16 +85,28 @@ export default function ProductCard({ product }) {
         </div>
       </Link>
 
-      {/* Add to cart — always visible */}
+      {/* Add to cart — always visible. Products with options can't be added
+          from here: the choice has to be made on the product page, otherwise
+          the vendor gets a line with no size or colour on it. */}
       <div className="mt-auto px-3 pb-3 pt-1">
-        <button
-          onClick={() => addToCart(product)}
-          disabled={isOutOfStock}
-          className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-primary py-2 text-xs font-semibold text-primary transition hover:bg-primary hover:text-white disabled:cursor-not-allowed disabled:border-border disabled:text-muted disabled:hover:bg-transparent"
-        >
-          <FiShoppingCart size={13} />
-          {locale === "ar" ? "أضف للسلة" : "Add to cart"}
-        </button>
+        {hasOptions ? (
+          <Link
+            href={`/products/${product.slug}`}
+            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-primary py-2 text-xs font-semibold text-primary transition hover:bg-primary hover:text-white"
+          >
+            <FiSliders size={13} />
+            {locale === "ar" ? "اختر الخيارات" : "Choose options"}
+          </Link>
+        ) : (
+          <button
+            onClick={() => addToCart(product)}
+            disabled={isOutOfStock}
+            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-primary py-2 text-xs font-semibold text-primary transition hover:bg-primary hover:text-white disabled:cursor-not-allowed disabled:border-border disabled:text-muted disabled:hover:bg-transparent"
+          >
+            <FiShoppingCart size={13} />
+            {locale === "ar" ? "أضف للسلة" : "Add to cart"}
+          </button>
+        )}
       </div>
     </div>
   );

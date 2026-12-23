@@ -106,6 +106,7 @@ export default function GuestCheckoutForm() {
           price: item.price,
           qty: item.qty,
           image: item.images?.[0]?.url || "",
+          selectedOptions: item.selectedOptions || [],
         })),
         customer: {
           fullName: form.fullName,
@@ -384,7 +385,7 @@ export default function GuestCheckoutForm() {
                   const name = loc(item, "name", locale);
                   const image = item.images?.[0]?.url;
                   return (
-                    <li key={item._id} className="flex gap-3 px-5 py-3">
+                    <li key={item.cartKey} className="flex gap-3 px-5 py-3">
                       <div className="relative h-14 w-14 shrink-0 overflow-hidden bg-primary/10">
                         {image ? (
                           <Image src={image} alt={name} fill sizes="56px" className="object-cover" />
@@ -398,7 +399,19 @@ export default function GuestCheckoutForm() {
                         </span>
                       </div>
                       <div className="flex flex-1 items-center justify-between gap-2 min-w-0">
-                        <p className="truncate text-sm font-medium text-text">{name}</p>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-text">{name}</p>
+                          {item.selectedOptions?.length > 0 && (
+                            <p className="truncate text-xs text-muted">
+                              {item.selectedOptions
+                                .map(
+                                  (option) =>
+                                    `${loc(option, "name", locale)}: ${loc(option, "value", locale)}`
+                                )
+                                .join(" · ")}
+                            </p>
+                          )}
+                        </div>
                         <p className="shrink-0 text-sm font-semibold text-secondary">
                           {(item.price * item.qty).toFixed(2)}
                         </p>
